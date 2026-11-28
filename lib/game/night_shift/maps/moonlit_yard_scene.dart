@@ -1,7 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
 import '../../../audio/game_audio.dart';
-import '../../meow_shelter_game.dart';
+import '../../purrlago_game.dart';
 import '../../components/cat_component.dart';
 import '../../components/darkness_component.dart';
 import '../../components/hud_component.dart';
@@ -14,7 +14,7 @@ import 'moonlit_yard_painter.dart';
 
 class MoonlitYardScene extends NightScene {
   MoonlitYardScene(this.game, {required this.onFirstLight});
-  final MeowShelterGame game;
+  final PurrlagoGame game;
   final void Function(Offset, double) onFirstLight;
   final yard = MoonlitYard();
   final _components = <Component>[];

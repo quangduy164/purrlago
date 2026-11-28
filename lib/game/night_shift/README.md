@@ -1,6 +1,6 @@
 # Ca trực đêm — điểm sửa và debug
 
-`MeowShelterGame` giữ mèo/ổ/cá dùng chung. `NightGame` nhận các sự kiện từ
+`PurrlagoGame` giữ mèo/ổ/cá dùng chung. `NightGame` nhận các sự kiện từ
 engine và điều phối riêng chế độ Ca trực đêm; màn bắt mèo thường không tạo controller này.
 
 ## Tìm đúng chỗ
@@ -42,7 +42,7 @@ Ví Nguyệt quang và cổ vật đặt lại khi chơi lại; xu trại vẫn 
   thêm hình trong `ui/widgets/night_card_icons.dart`.
 - **Thêm cổ vật:** khai báo giá/mô tả/combo trong `NightRelic`, triển khai trigger
   trong `NightRelicEffects`, thêm hình ở `ui/widgets/night_relic_icon.dart`.
-- **Tái hiện lỗi ngẫu nhiên:** truyền `Random(seed)` vào `MeowShelterGame`.
+- **Tái hiện lỗi ngẫu nhiên:** truyền `Random(seed)` vào `PurrlagoGame`.
   Theo dõi `game.night.phase`, `run.night`, `run.silver`, `cardOffer`, `shopOffer`.
 
 Kiểm tra bằng `flutter analyze` và build Android. Không thêm file test/công cụ

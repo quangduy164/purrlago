@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/painting.dart';
 import '../components/cat_component.dart';
-import '../meow_shelter_game.dart';
+import '../purrlago_game.dart';
 import 'night_cards.dart';
 import 'night_run.dart';
 import 'maps/moonlit_yard_scene.dart';
@@ -58,7 +58,7 @@ abstract class NightScene {
   Offset? spawnPosition(Size field, Size cat, Random random) => null;
 }
 
-NightScene createNightScene(NightMap map, MeowShelterGame game,
+NightScene createNightScene(NightMap map, PurrlagoGame game,
         {required void Function(Offset, double) onFirstLight}) =>
     switch (map) {
       NightMap.backyard => MoonlitYardScene(game, onFirstLight: onFirstLight),

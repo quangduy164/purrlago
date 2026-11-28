@@ -5,7 +5,7 @@ import '../../../audio/game_audio.dart';
 import '../../components/cat_component.dart';
 import '../../components/darkness_component.dart';
 import '../../components/hud_component.dart';
-import '../../meow_shelter_game.dart';
+import '../../purrlago_game.dart';
 import '../moonlight.dart';
 import '../moonlight_art.dart';
 import '../night_cards.dart';
@@ -23,7 +23,7 @@ class _TrapCat {
 
 class WarehouseTrapsScene extends NightScene {
   WarehouseTrapsScene(this.game, {required this.onFirstLight});
-  final MeowShelterGame game;
+  final PurrlagoGame game;
   final void Function(Offset, double) onFirstLight;
   final traps = WarehouseTraps();
   final moon = Moonlight();

@@ -4,7 +4,7 @@ import '../../../audio/game_audio.dart';
 import '../../components/cat_component.dart';
 import '../../components/darkness_component.dart';
 import '../../components/hud_component.dart';
-import '../../meow_shelter_game.dart';
+import '../../purrlago_game.dart';
 import '../night_cards.dart';
 import '../night_run.dart';
 import '../night_scene.dart';
@@ -14,7 +14,7 @@ import 'night_market_painter.dart';
 
 class NightMarketScene extends NightScene {
   NightMarketScene(this.game, {required this.onFirstLight});
-  final MeowShelterGame game;
+  final PurrlagoGame game;
   final void Function(Offset, double) onFirstLight;
   final market = NightMarket();
   final _components = <Component>[];

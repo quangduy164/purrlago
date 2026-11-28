@@ -112,8 +112,6 @@ abstract final class DS {
   static const double fontCardBadge = 9;
 
   // Artwork sizes are separate from readable interface text.
-  static const double fontLogo = 60;
-  static const double fontLogoCaption = 18;
   static const double fontSymbol = 28;
 
   static const fontBodyFamily = 'Nunito';

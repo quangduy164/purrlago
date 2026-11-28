@@ -15,8 +15,8 @@ abstract final class FirebaseWebOptions {
             'FIREBASE_MESSAGING_SENDER_ID',
             defaultValue: '149294632616',
           ),
-          projectId: 'meow-shelter-428db',
-          authDomain: 'meow-shelter-428db.firebaseapp.com',
-          storageBucket: 'meow-shelter-428db.firebasestorage.app',
+          projectId: 'purrlago',
+          authDomain: 'purrlago.firebaseapp.com',
+          storageBucket: 'purrlago.firebasestorage.app',
         );
 }

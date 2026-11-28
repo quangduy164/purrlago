@@ -1,4 +1,4 @@
-# Meow Shelter
+# Purrlago
 
 Game chăm sóc và giải cứu mèo viết bằng **Flutter** và **Flame**. Người chơi câu cá, dụ mèo về đúng ổ, vượt chướng ngại trên đường về nhà và dẫn cả đàn mèo qua nhiều khu vực. Trại mèo là nơi mua mèo, trang trí và tăng độ thân thiết.
 
@@ -55,7 +55,7 @@ con, thêm `--base-href /ten-thu-muc/` khi build. `firebase.json` cũng đã có
 hình Hosting; chỉ chạy deploy khi muốn xuất bản thật:
 
 ```sh
-firebase deploy --only hosting --project meow-shelter-428db
+firebase deploy --only hosting --project purrlago
 ```
 
 - Chưa điền Firebase Web thì vẫn chơi offline. Xem `firebase/README.md` để
@@ -182,7 +182,7 @@ lib/
 ├── fishing/                  # Luật câu cá, trạng thái và ánh sáng
 ├── levels/                   # Chương, màn, nhiệm vụ, sao và mở khóa
 ├── game/
-│   ├── meow_shelter_game.dart # Luồng chơi cứu hộ
+│   ├── purrlago_game.dart # Luồng chơi cứu hộ
 │   ├── cats/                 # Loài mèo, hoạt ảnh, luật bắt và kỹ năng
 │   ├── components/           # Mèo, cá, ổ, HUD và hướng dẫn cứu hộ
 │   ├── night_shift/          # Ca trực đêm: thẻ, cổ vật, trợ thủ và bản đồ
@@ -238,7 +238,7 @@ APK debug nằm tại `build/app/outputs/flutter-apk/app-debug.apk`.
 
 ### Ký và build bản release
 
-Application ID Android là `com.doron.meowshelter`. Bản release dùng khóa upload trong:
+Application ID Android là `com.doron.purrlago`. Bản release dùng khóa upload trong:
 
 - `android/upload-keystore.jks`
 - `android/key.properties`

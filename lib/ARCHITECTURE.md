@@ -28,7 +28,7 @@ their code:
   single source per breed (name, colour, bed, catch rule text, Adventure
   skill, sheet path); `cat_catch_rule.dart` holds catch-rule numbers.
 - `game/`: the rescue mode (Flame).
-  - `meow_shelter_game.dart`: catching engine, level flow, bait, beds,
+  - `purrlago_game.dart`: catching engine, level flow, bait, beds,
     results. `game.night` exists only for infinite levels.
   - `components/`: `cat_component.dart` (movement, dragging, escapes),
     `cat_catch_behaviour.dart` (per-breed rules).
@@ -130,9 +130,10 @@ outside the repo; do not add project-local tools or test files.
 
 ## Web
 
-- Web icons are rendered from `android/app/src/main/res/drawable/ic_launcher_logo.xml`,
-  matching the paw artwork in `CatBadgePainter`; legacy mipmap PNGs still contain
-  the Flutter placeholder and must not be used as the logo source.
+- Brand art: the home wordmark is `assets/images/brand/purrlago-logo.webp`.
+  The app icon (cream "P" with a cat tail on teal `#277A95`) is baked into the
+  Android mipmaps (adaptive `ic_launcher_foreground.png` + legacy `ic_launcher.png`),
+  `web/icons`, `web/favicon.png` and the iOS AppIcon set; regenerate them together.
 - `web/` owns the browser entry, manifest and app icons. Build/run commands
   and Firebase Web setup are in the root README and `firebase/README.md`.
 - Use the same gameplay, asset caches and responsive layout on Android/Web;

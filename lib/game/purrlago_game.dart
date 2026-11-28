@@ -31,8 +31,8 @@ import 'systems/storm_system.dart';
 import 'cats/cat_breed.dart';
 import 'cats/cat_catch_rule.dart';
 
-class MeowShelterGame extends FlameGame {
-  MeowShelterGame({required this.level, this.onNextLevel, Random? random})
+class PurrlagoGame extends FlameGame {
+  PurrlagoGame({required this.level, this.onNextLevel, Random? random})
       : random = random ?? Random();
 
   final LevelConfig level;

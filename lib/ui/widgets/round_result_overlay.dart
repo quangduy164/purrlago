@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../design.dart';
 import 'game_glyphs.dart';
 import '../../game/components/hud_component.dart';
-import '../../game/meow_shelter_game.dart';
+import '../../game/purrlago_game.dart';
 import '../../game/constants.dart';
 import '../../levels/levels.dart';
 import '../../camp/camp_state.dart';
@@ -19,7 +19,7 @@ class RoundResultOverlay extends StatefulWidget {
       required this.game,
       required this.onHome,
       this.nextLabel = 'MÀN TIẾP'});
-  final MeowShelterGame game;
+  final PurrlagoGame game;
   final VoidCallback onHome;
   final String nextLabel;
 
@@ -34,7 +34,7 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
   late final ui.Image _portrait;
   late final int _frameCount;
 
-  MeowShelterGame get _game => widget.game;
+  PurrlagoGame get _game => widget.game;
   bool get _won => _game.roundStatus == RoundStatus.won;
   bool get _scored =>
       _won && !_game.level.isInfinite && !_game.level.isTutorial;
@@ -411,7 +411,7 @@ class _Portrait extends StatelessWidget {
 /// Three medals: "finished" plus one per level goal, popping in one by one.
 class _StarRow extends StatelessWidget {
   const _StarRow({required this.game, required this.reveal});
-  final MeowShelterGame game;
+  final PurrlagoGame game;
   final Animation<double> reveal;
 
   @override

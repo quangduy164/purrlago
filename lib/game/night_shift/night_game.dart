@@ -4,7 +4,7 @@ import 'package:flutter/painting.dart';
 import '../../audio/game_audio.dart';
 import '../../camp/camp_state.dart';
 import '../../levels/level_config.dart';
-import '../meow_shelter_game.dart';
+import '../purrlago_game.dart';
 import '../components/cat_component.dart';
 import '../components/hud_component.dart';
 import '../cats/cat_catch_rule.dart';
@@ -18,10 +18,10 @@ import 'night_card_effects.dart';
 import 'night_helper_effects.dart';
 import 'night_variants.dart';
 
-/// Owns the night-shift rules; MeowShelterGame only hosts shared cats/fields.
+/// Owns the night-shift rules; PurrlagoGame only hosts shared cats/fields.
 class NightGame {
   NightGame(this.game) : random = game.random;
-  final MeowShelterGame game;
+  final PurrlagoGame game;
   final Random random;
   List<String> helpers = const ['orange'];
   NightRun? run;
@@ -288,7 +288,7 @@ class NightGame {
         if (night == 1) 'Mèo trong vùng sáng ngoan hơn, chờ bế lâu gấp đôi',
         if (_thickClouds) 'Mây dày: trăng bị che lâu hơn',
         if (_bedTwist)
-          'Các ổ dời chỗ sau mỗi ${MeowShelterGame.bedInterval.round()} giây',
+          'Các ổ dời chỗ sau mỗi ${PurrlagoGame.bedInterval.round()} giây',
         if (game.bait.limited) 'Chỉ có ${game.bait.fishCount} cá mồi cả đêm',
         if (run.bossNight) 'Con mèo cuối cùng là mèo trùm',
       ]

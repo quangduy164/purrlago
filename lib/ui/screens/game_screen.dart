@@ -1,7 +1,7 @@
 import '../design.dart';
 import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../game/meow_shelter_game.dart';
+import '../../game/purrlago_game.dart';
 import '../../camp/camp_state.dart';
 import '../../levels/level_config.dart';
 import '../../levels/levels.dart';
@@ -26,7 +26,7 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
-  MeowShelterGame? _game;
+  PurrlagoGame? _game;
   late final _tutorial =
       requiredCatchTutorial(widget.level, CampState.instance.levelStars);
   late final _level = _tutorial ?? widget.level;
@@ -39,7 +39,7 @@ class _GameScreenState extends State<GameScreen> {
         : index >= 0 && index < gameLevels.length - 1
             ? gameLevels[index + 1]
             : null;
-    _game ??= MeowShelterGame(
+    _game ??= PurrlagoGame(
         level: _level,
         onNextLevel: nextLevel != null
             ? () => Navigator.of(context).pushReplacement(
@@ -50,7 +50,7 @@ class _GameScreenState extends State<GameScreen> {
       body: GameLoadingCurtain(
           game: _game!,
           child:
-              GameWidget<MeowShelterGame>(game: _game!, initialActiveOverlays: [
+              GameWidget<PurrlagoGame>(game: _game!, initialActiveOverlays: [
             'home',
             // The night shift starts by choosing helper cats.
             if (_level.isInfinite) 'nightSetup',
@@ -130,7 +130,7 @@ class _PausedGuide extends StatefulWidget {
       required this.types,
       required this.onDone,
       this.onPractice});
-  final MeowShelterGame game;
+  final PurrlagoGame game;
   final List<String> types;
   final VoidCallback onDone;
   final void Function(String type)? onPractice;

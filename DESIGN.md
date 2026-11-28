@@ -1,4 +1,4 @@
-# Meow Shelter – Design
+# Purrlago – Design
 
 Shared foundation for menus, dialogs, overlays and HUD labels. Tokens live in
 `lib/ui/design.dart`; `main.dart` installs `DS.theme` once. Prefer the shared
@@ -159,8 +159,8 @@ Never add a new numeric `fontSize` to a screen. Update the relevant token here
 and in `design.dart` when changing the scale. Prefer wrapping or ellipsis for
 long text rather than introducing an extra font size for one screen.
 
-Logo lettering and drawn symbols are artwork, not UI text:
-`DS.fontLogo` (60), `DS.fontLogoCaption` (18), `DS.fontSymbol` (28).
+The logo is a painted image (`assets/images/brand/purrlago-logo.webp`), not text.
+Drawn symbols are artwork, not UI text: `DS.fontSymbol` (28).
 The fish journal's mystery mark scales with its illustration. These sizes
 must not be used for normal labels or titles.
 
@@ -233,8 +233,8 @@ File: `lib/ui/screens/home_screen.dart`
 
 ```
 ┌────────────────────────────────────────────────────────────┐
-│  (paw) MEOW                ┌───────────┐ ┌───────────┐      │
-│        SHELTER             │ 🐟        │ │ 🚩        │      │
+│  Purrlago~ (logo)          ┌───────────┐ ┌───────────┐      │
+│                            │ 🐟        │ │ 🚩        │      │
 │  [ ▶  BẮT ĐẦU        ]     │ CÂU CÁ    │ │ MÈO PHIÊU LƯU│   │
 │  [▦ CHỌN MÀN]             └───────────┘ └───────────┘      │
 │                            ┌───────────┐ ┌───────────┐      │

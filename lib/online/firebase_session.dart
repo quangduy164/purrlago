@@ -16,7 +16,7 @@ class FirebaseSession {
   FirebaseSession._();
   static final instance = FirebaseSession._();
   static const databaseUrl =
-      'https://meow-shelter-428db-default-rtdb.asia-southeast1.firebasedatabase.app';
+      'https://purrlago-default-rtdb.asia-southeast1.firebasedatabase.app';
 
   final status = ValueNotifier(FirebaseSessionStatus.unavailable);
   String? get uid => _auth?.currentUser?.uid;

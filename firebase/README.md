@@ -1,6 +1,6 @@
 # Firebase Realtime Database setup
 
-Project: `meow-shelter-428db` (Singapore).
+Project: `purrlago` (Singapore).
 
 1. Open Firebase Console > Realtime Database > Rules.
 2. Replace the editor contents with `database.rules.json` in this folder.
@@ -16,7 +16,7 @@ Project: `meow-shelter-428db` (Singapore).
 Alternatively, with Firebase CLI authenticated to the project:
 
 ```powershell
-firebase deploy --only database --project meow-shelter-428db
+firebase deploy --only database --project purrlago
 ```
 
 The rules were verified against the local Database Emulator. They allow only
@@ -94,11 +94,11 @@ registered **Web app** in the same Firebase project; never reuse the Android
 app ID and never put a service account/private key in the client.
 
 1. Firebase Console > Project settings > General > Your apps > Add app > Web
-   (`</>`). Name it `Meow Shelter Web`. Hosting registration is optional.
+   (`</>`). Name it `Purrlago Web`. Hosting registration is optional.
 2. Copy the Web `firebaseConfig` values into `firebase/web-config.json`:
    `apiKey` -> `FIREBASE_API_KEY`, `appId` -> `FIREBASE_APP_ID`, and
    `messagingSenderId` -> `FIREBASE_MESSAGING_SENDER_ID`. The project ID,
-   auth domain and database URL already match `meow-shelter-428db`.
+   auth domain and database URL already match `purrlago`.
    Client configuration is public; access is protected by Auth and RTDB Rules.
 3. Authentication > Settings > Authorized domains: add `localhost` for local
    testing and your deployment domain if absent. Keep Anonymous sign-in enabled.

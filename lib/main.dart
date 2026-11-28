@@ -32,6 +32,7 @@ Future<void> main() async {
   }
 
   runApp(MaterialApp(
+    title: 'Purrlago',
     debugShowCheckedModeBanner: false,
     theme: DS.theme,
     navigatorObservers: [homeRouteObserver],
