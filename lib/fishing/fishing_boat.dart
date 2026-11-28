@@ -25,7 +25,7 @@ enum FishingBoat {
   /// Seat positions relative to the boat point, boat facing right. Seat 0
   /// (the driver) is the boat point itself, so the local cat, oar and rod
   /// keep their anchors; the passenger sits behind.
-  static const _swanSeats = [Offset.zero, Offset(-46, 0)];
+  static const _swanSeats = [Offset.zero, Offset(-32, 0)];
   Offset seatOffset(int seat, {bool facingRight = true}) {
     final o = this == swan && seat < _swanSeats.length
         ? _swanSeats[seat]

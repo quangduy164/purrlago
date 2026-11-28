@@ -33,8 +33,42 @@ class FishingBoatRides extends ChangeNotifier {
       .where((r) => r.driver == uid && r.driverConnection == connection)
       .firstOrNull;
 
+  /// True while the guest holds the helm of [ride]'s swan: the owner is
+  /// ashore/indoors, or came back and sat behind (`display.seated`).
+  bool ownerAway(FishingBoatRide ride) {
+    final owner = snapshot(ride.driver, ride.driverConnection);
+    return owner?.location != FishingPlayerLocation.water ||
+        owner?.display['seated'] == true;
+  }
+
+  /// Guest driving the swan an owner sits in (owner aboard, rear seat).
+  FishingPeer? helmOf(String owner, Iterable<FishingPeer> peers) {
+    final ride = active
+        .where((r) =>
+            r.driver == owner &&
+            snapshot(r.driver, r.driverConnection)?.location ==
+                FishingPlayerLocation.water &&
+            ownerAway(r))
+        .firstOrNull;
+    return ride == null
+        ? null
+        : peers
+            .where((p) =>
+                p.uid == ride.passenger &&
+                p.connection == ride.passengerConnection)
+            .firstOrNull;
+  }
+
+  /// The owner's parked swan is being driven by a guest: draw the guest's boat
+  /// only, never the owner's copy.
+  bool lent(String owner) =>
+      active.any((r) => r.driver == owner && ownerAway(r));
+
+  /// Driver whose rear seat [passenger] sits in (owner aboard only).
   FishingPeer? driverOf(String passenger, Iterable<FishingPeer> peers) {
-    final ride = active.where((r) => r.passenger == passenger).firstOrNull;
+    final ride = active
+        .where((r) => r.passenger == passenger && !ownerAway(r))
+        .firstOrNull;
     return ride == null
         ? null
         : peers
@@ -44,7 +78,7 @@ class FishingBoatRides extends ChangeNotifier {
   }
 
   Offset positionOf(FishingPeer peer, Iterable<FishingPeer> peers) {
-    final driver = driverOf(peer.uid, peers);
+    final driver = driverOf(peer.uid, peers) ?? helmOf(peer.uid, peers);
     return driver == null
         ? peer.position
         : driver.boatPosition +
@@ -61,10 +95,10 @@ class FishingBoatRides extends ChangeNotifier {
   bool isActive(FishingBoatRide ride) {
     final driver = snapshot(ride.driver, ride.driverConnection);
     final guest = snapshot(ride.passenger, ride.passengerConnection);
+    // The owner may be ashore or indoors: the guest then drives the swan.
     return driver != null &&
         guest != null &&
         driver.boat == FishingBoat.swan &&
-        driver.location == FishingPlayerLocation.water &&
         guest.location == FishingPlayerLocation.water;
   }
 

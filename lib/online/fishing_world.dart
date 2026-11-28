@@ -67,11 +67,31 @@ class FishingWorld extends ChangeNotifier {
     return _localState!;
   }
 
+  /// Owner sits behind a guest who holds the helm of the owner's swan.
+  bool helmYielded = false;
+
   FishingPeerSnapshot _outgoing(int now) {
     final state = capture(now), ride = rides.passengerRide;
+    if (helmYielded &&
+        ride == null &&
+        state.location == FishingPlayerLocation.water) {
+      return FishingPeerSnapshot(
+          cat: state.cat,
+          location: state.location,
+          position: state.position,
+          facingRight: state.facingRight,
+          pose: state.pose,
+          boat: state.boat,
+          boatPosition: state.boatPosition,
+          boatRight: state.boatRight,
+          rowing: state.rowing,
+          stamp: state.stamp,
+          display: {...state.display, 'seated': true});
+    }
     if (ride == null || state.location != FishingPlayerLocation.water)
       return state;
     final driver = snapshotFor(ride.driver, ride.driverConnection);
+    // Owner away: this guest drives the swan and sends its own boat.
     if (driver == null ||
         driver.location != FishingPlayerLocation.water ||
         driver.boat != FishingBoat.swan) return state;
@@ -89,7 +109,9 @@ class FishingWorld extends ChangeNotifier {
         boatRight: driver.boatRight,
         rowing: driver.rowing,
         stamp: now,
-        display: state.display);
+        // Marks seat-relative packets so viewers snap (not slide) when the
+        // rider leaves or takes the helm.
+        display: {...state.display, 'ride': ride.driver});
   }
 
   // Last sent presence, so an idle player only sends a heartbeat.

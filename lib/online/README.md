@@ -78,6 +78,22 @@ credential. Joining needs the same `mapVersion` and a live host.
   waking player cancels it.
 - Visitors never save their trip over the home trip.
 
+## Shared swan (`fishing_boat_rides.dart`, `fishing_boat_ride.dart`)
+
+- Tap another player's swan (on water or parked) to take its one spare seat
+  at `sessions/{world}/rides/{owner}/{connection}` (transaction + Rules).
+- Owner aboard: owner drives, guest rides seat 1 and sends seat packets
+  flagged `display.ride`. Owner ashore/indoors: the guest takes the helm of
+  the same swan; the owner's copy follows the guest and is hidden for
+  others. Whoever holds the helm keeps it: a returning owner sits in the
+  rear seat (`display.seated`) until the ride ends, but only if the swan is
+  within 250 units of where it was parked. Farther away the owner calls it
+  back: the ride ends, the guest gets their own boat where they are and the
+  swan returns to its parking spot.
+- The ride ends on the guest's own-boat button, the owner switching boat or
+  going offline, or the guest going ashore; the guest gets their own boat
+  beside the swan.
+
 ## Chat
 
 - Attached only after presence is acknowledged; detached on leave, room

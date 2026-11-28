@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 
 import '../fishing/fishing_boat.dart';
 import '../fishing/fishing_controller.dart';
+import '../fishing/fishing_island.dart';
 import '../fishing/fishing_player.dart';
 import '../fishing/fishing_river.dart';
 import 'fishing_boat_rides.dart';
@@ -21,7 +22,8 @@ class FishingBoatRideController {
   bool _syncing = false;
   final _members = <String, FishingPlayerState>{};
   Set<String> get localCrew => {
-        if (_riding != null) _riding!.driver,
+        if (_riding != null && (!_drivingShared || _ownerSeated))
+          _riding!.driver,
         if (world.rides.ownPassenger case final ride?) ride.passenger,
       };
   bool get sharing => _riding != null || world.rides.ownPassenger != null;
@@ -38,7 +40,6 @@ class FishingBoatRideController {
     for (final peer in world.peers.values) {
       if (peer.connection == null ||
           peer.target.boat != FishingBoat.swan ||
-          peer.target.location != FishingPlayerLocation.water ||
           occupied.contains(peer.uid)) continue;
       // A passenger's duplicated presence is not another available boat.
       if (world.rides.active.any((r) => r.passenger == peer.uid)) continue;
@@ -93,6 +94,22 @@ class FishingBoatRideController {
     return member;
   }
 
+  /// Guest drives the swan while its owner is ashore / indoors.
+  bool _drivingShared = false;
+
+  /// While the guest drives: the owner came back and sits in the rear seat.
+  bool _ownerSeated = false;
+
+  /// Owner side: the swan is lent to the guest while the owner is away.
+  bool _lent = false;
+
+  /// Where the owner parked before lending; a far-away swan returns here.
+  Offset? _homeSpot;
+
+  /// A returning owner only joins the guest when the swan is this close to
+  /// where it was parked; farther away the owner calls it back.
+  static const _joinReach = 250.0;
+
   void sync({bool latest = false}) {
     if (_syncing) return;
     _syncing = true;
@@ -116,20 +133,64 @@ class FishingBoatRideController {
           river.crew.leave(controller.player.id);
           river.boatStyle = FishingBoat.swan;
           _riding = ride;
+          _drivingShared = false;
+          _ownerSeated = false;
         }
         final peer = world.peers[ride.driver];
         final state = world.snapshotFor(ride.driver, ride.driverConnection)!;
+        if (state.location != FishingPlayerLocation.water ||
+            state.display['seated'] == true) {
+          // The owner got off (or came back and sat behind): the guest keeps
+          // the helm of the same swan.
+          if (!_drivingShared) {
+            _drivingShared = true;
+            controller.cancelCast();
+            river.boat = latest
+                ? state.boatPosition
+                : peer?.boatPosition ?? state.boatPosition;
+            _clearCrew();
+            river.catFacingRight = null;
+            river.sharedRowing = false;
+          }
+          // A returning owner sits behind the guest in this local boat.
+          _ownerSeated = state.location == FishingPlayerLocation.water;
+          if (_ownerSeated) {
+            final owner = _member(
+                ride.driver, latest ? state : peer?.visual ?? state, peer);
+            if (river.crew.seatOf(owner.id) == null) river.crew.board(owner);
+          } else if (_members.remove(ride.driver) case final owner?) {
+            river.crew.leave(owner.id);
+          }
+          controller.syncLocalPlayer();
+          return;
+        }
+        if (_drivingShared) {
+          // Owner is back aboard: hand the helm back, guest takes the rear seat.
+          _drivingShared = false;
+          _ownerSeated = false;
+          controller.cancelCast();
+          river.stop();
+          river.chasing = false;
+          river.steering = Offset.zero;
+          _clearCrew();
+          river.crew.leave(controller.player.id);
+        }
         final driver =
             _member(ride.driver, latest ? state : peer?.visual ?? state, peer);
-        if (river.crew.seatOf(driver.id) == null) river.crew.board(driver);
-        if (river.crew.seatOf(controller.player.id) == null)
+        if (river.crew.seatOf(driver.id) == null) {
+          river.crew.leave(controller.player.id);
+          river.crew.board(driver);
+        }
+        if (river.crew.seatOf(controller.player.id) == null) {
           river.crew.board(controller.player);
+        }
         river.boat = latest
             ? state.boatPosition
             : peer?.boatPosition ?? state.boatPosition;
         // Heading and position come from the same (interpolated) sample.
-        final right =
-            latest ? state.boatRight : peer?.visual.boatRight ?? state.boatRight;
+        final right = latest
+            ? state.boatRight
+            : peer?.visual.boatRight ?? state.boatRight;
         river.heading = Offset(right ? 1 : -1, 0);
         river.catFacingRight = right;
         river.sharedRowing =
@@ -138,10 +199,12 @@ class FishingBoatRideController {
         return;
       }
       if (_riding != null) {
-        // The driver left (cabin, shore, other boat, offline): the rider gets
-        // their own boat back beside the swan instead of keeping a copy of it.
+        // The owner left for good (other boat, offline) or this rider went
+        // ashore: the rider gets their own boat back beside the swan.
         final beside = world.online && !away;
         _riding = null;
+        _drivingShared = false;
+        _ownerSeated = false;
         controller.cancelCast();
         _clearCrew();
         river.boatStyle = _personalBoat ?? FishingBoat.basket;
@@ -156,15 +219,21 @@ class FishingBoatRideController {
         if (seats.passengerRide != null) unawaited(seats.leave());
       }
       final passenger = seats.ownPassenger;
+      // Getting off (shore, cabin) lends the swan; only a boat change or
+      // going offline frees the seat.
       if (passenger != null &&
-          (!world.online || away || river.boatStyle != FishingBoat.swan)) {
+          (!world.online || river.boatStyle != FishingBoat.swan)) {
         unawaited(seats.releasePassenger());
       }
-      final current = !away && river.boatStyle == FishingBoat.swan
-          ? seats.ownPassenger
+      final current = river.boatStyle == FishingBoat.swan && world.online
+          ? passenger
           : null;
       if (current == null) {
-        if (_members.isNotEmpty) _clearCrew();
+        if (_members.isNotEmpty || _lent) _clearCrew();
+        if (_lent) river.sharedRowing = false;
+        _lent = false;
+        _homeSpot = null;
+        world.helmYielded = false;
       } else {
         for (final uid in _members.keys.toList()) {
           if (uid != current.passenger) {
@@ -173,9 +242,69 @@ class FishingBoatRideController {
         }
         final state =
             world.snapshotFor(current.passenger, current.passengerConnection)!;
-        final member =
-            _member(current.passenger, state, world.peers[current.passenger]);
-        river.crew.board(member);
+        final guest = world.peers[current.passenger];
+        final member = _member(current.passenger, state, guest);
+        if (away || _lent) {
+          // Whoever holds the helm keeps it: once the guest took over (owner
+          // ashore/indoors), the owner's swan follows the guest, and a
+          // returning owner sits in the rear seat until the ride ends.
+          if (!_lent) _homeSpot = river.boat;
+          _lent = true;
+          final guestBoat = latest
+              ? state.boatPosition
+              : guest?.boatPosition ?? state.boatPosition;
+          final returning = !away ||
+              river.island.boardRequested ||
+              river.island.phase == IslandVisitPhase.boarding;
+          final home = _homeSpot;
+          if (returning &&
+              home != null &&
+              (guestBoat - home).distance > _joinReach) {
+            // Owner calls the swan back from far away: the guest is put in
+            // their own boat where they are, the swan returns to its spot.
+            river.boat = river.props.resolve(home);
+            _lent = false;
+            _homeSpot = null;
+            world.helmYielded = false;
+            river.sharedRowing = false;
+            river.crew.leave(member.id);
+            _members.remove(current.passenger);
+            if (!away && river.crew.seatOf(controller.player.id) == null) {
+              river.crew.board(controller.player);
+            }
+            unawaited(seats.releasePassenger());
+            controller.syncLocalPlayer();
+            return;
+          }
+          river.boat = latest
+              ? state.boatPosition
+              : guest?.boatPosition ?? state.boatPosition;
+          river.heading = Offset(
+              (latest
+                      ? state.boatRight
+                      : guest?.visual.boatRight ?? state.boatRight)
+                  ? 1
+                  : -1,
+              0);
+          river.sharedRowing =
+              latest ? state.rowing : guest?.visual.rowing ?? state.rowing;
+          if (river.crew.seatOf(member.id) != 0) {
+            river.crew.leave(controller.player.id);
+            river.crew.leave(member.id);
+            river.crew.board(member);
+            if (!away) river.crew.board(controller.player);
+          }
+          if (!away && river.crew.seatOf(controller.player.id) == null) {
+            river.crew.board(controller.player);
+          }
+          if (!away) {
+            controller.cancelNavigation();
+            river.chasing = false;
+          }
+        } else {
+          river.crew.board(member);
+        }
+        world.helmYielded = _lent && !away;
       }
       controller.syncLocalPlayer();
     } finally {
@@ -186,6 +315,11 @@ class FishingBoatRideController {
   void leave() {
     controller.cancelCast();
     controller.cancelNavigation();
+    _drivingShared = false;
+    _ownerSeated = false;
+    _lent = false;
+    _homeSpot = null;
+    world.helmYielded = false;
     if (_riding != null) {
       final boat = _personalBoat ?? FishingBoat.basket;
       _riding = null;
@@ -208,6 +342,11 @@ class FishingBoatRideController {
 
   void reset() {
     _riding = null;
+    _drivingShared = false;
+    _ownerSeated = false;
+    _lent = false;
+    _homeSpot = null;
+    world.helmYielded = false;
     _clearCrew();
     if (_personalBoat != null) river.boatStyle = _personalBoat!;
     _personalBoat = null;

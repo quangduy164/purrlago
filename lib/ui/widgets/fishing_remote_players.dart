@@ -35,9 +35,18 @@ class FishingRemotePlayers extends StatelessWidget {
   /// World point of a peer seated in the local boat (drawn by the player
   /// layer); used to attach that peer's rod to the right seat.
   final Offset? Function(String uid)? crewPoint;
-  FishingPeer? _driver(FishingPeer peer) => rides?.driverOf(peer.uid, peers);
+  /// Who drives the swan this peer sits in: the owner for a guest, or the
+  /// guest holding the helm for an owner sitting behind.
+  FishingPeer? _driver(FishingPeer peer) =>
+      rides?.driverOf(peer.uid, peers) ?? rides?.helmOf(peer.uid, peers);
   Offset _point(FishingPeer peer) =>
       rides?.positionOf(peer, peers) ?? peer.position;
+  /// Draw this peer's own boat: not while seated in someone's swan, not from
+  /// stale seat packets, and not an owner's swan that a guest is driving.
+  bool _ownBoat(FishingPeer peer) =>
+      _driver(peer) == null &&
+      peer.visual.display['ride'] == null &&
+      !(rides?.lent(peer.uid) ?? false);
   FishingBoat _style(FishingPeer peer) =>
       _driver(peer) == null ? peer.visual.boat : FishingBoat.swan;
   bool _right(FishingPeer peer) => peer.pose.$1.startsWith('fish-')
@@ -67,13 +76,13 @@ class FishingRemotePlayers extends StatelessWidget {
         child: Stack(clipBehavior: Clip.none, children: [
       for (final peer in shown)
         if (seatedIn(peer) == null) ...[
-          if (_driver(peer) == null && view.contains(peer.boatPosition))
+          if (_ownBoat(peer) && view.contains(peer.boatPosition))
             _boat(peer, false, scale),
           if (outdoors(peer)) _cat(peer, scale),
           for (final rider in shown)
             if (seatedIn(rider)?.uid == peer.uid && outdoors(rider))
               _cat(rider, scale),
-          if (_driver(peer) == null && view.contains(peer.boatPosition))
+          if (_ownBoat(peer) && view.contains(peer.boatPosition))
             _boat(peer, true, scale),
         ],
       // Rods of every fishing peer, including the partner in the local boat.

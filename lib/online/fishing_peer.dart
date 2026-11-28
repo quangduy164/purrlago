@@ -164,9 +164,10 @@ class FishingPeer {
         _visual = target,
         _samples = [target],
         _clock = (nowMs ?? target.stamp).toDouble();
-  // Single-flight Firebase writes arrive ~250 ms apart in live testing.
-  // Buffer two intervals without increasing network writes.
-  static const interpolationDelayMs = 500;
+  // Moving peers send every 125 ms; buffering ~2 packets keeps motion smooth
+  // without the visible lag of a longer buffer (turns used to show ~0.5 s
+  // late, more on web). Gaps beyond this just hold the last position.
+  static const interpolationDelayMs = 300;
   final String uid;
   final String? connection;
   FishingPeerSnapshot target;
@@ -217,6 +218,8 @@ class FishingPeer {
     // Roster changes can deliver the same snapshot again for another player.
     if (next.stamp <= target.stamp) return;
     if (next.location != target.location ||
+        next.display['ride'] != target.display['ride'] ||
+        next.display['seated'] != target.display['seated'] ||
         (next.position - target.position).distance > 600 ||
         (next.boatPosition - target.boatPosition).distance > 600) {
       _samples.clear();
@@ -268,7 +271,9 @@ class FishingPeer {
         ? to.stamp - 125
         : from.stamp;
     final t = ((renderAt - fromStamp) / (to.stamp - fromStamp)).clamp(0.0, 1.0);
-    _selectVisual(startsMoving && t > 0 ? to : from);
+    // Switch facing/pose halfway between packets, not only once the older
+    // packet is fully consumed, so turns show up sooner.
+    _selectVisual(t >= .5 || (startsMoving && t > 0) ? to : from);
     position = Offset.lerp(from.position, to.position, t)!;
     boatPosition = Offset.lerp(from.boatPosition, to.boatPosition, t)!;
   }
