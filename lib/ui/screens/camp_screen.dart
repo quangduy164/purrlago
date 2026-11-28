@@ -193,9 +193,10 @@ class _CampScreenState extends State<CampScreen>
 
   Future<void> _loadSheet(String path) async {
     if (!_requested.add(path)) return;
-    final dpr = WidgetsBinding
-            .instance.platformDispatcher.implicitView?.devicePixelRatio ??
-        2;
+    // UiScaleBox folds its design-unit scale into this ratio. The raw screen
+    // ratio is 1 on most desktop browsers while a big window scales the camp
+    // up ~3x, which made web cats blurry.
+    final dpr = mounted ? MediaQuery.devicePixelRatioOf(context) : 2.0;
     try {
       final data = await rootBundle.load('assets/images/$path');
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),

@@ -99,9 +99,7 @@ class HerdGame extends FlameGame {
     }
     _background?.dispose();
     _home?.dispose();
-    final ratio =
-        (ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 2.0)
-            .clamp(1.0, 3.0);
+    final ratio = UiScale.pixelRatio.clamp(1.0, 3.0);
     _background = renderHerdBackground(viewport, round, ratio);
     final home = ui.PictureRecorder();
     paintHerdHome(Canvas(home), round.home.toOffset(), round.map.kind);

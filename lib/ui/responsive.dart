@@ -23,6 +23,17 @@ abstract final class UiScale {
   static double forSize(Size size) =>
       (size.shortestSide / designHeight).clamp(minScale, maxScale);
 
+  /// Physical pixels per design unit, for images rasterised without a
+  /// BuildContext. Desktop browsers report a screen ratio of 1, yet a big
+  /// window stretches design units up to [maxScale]x; using only the raw
+  /// screen ratio there leaves cached art blurry.
+  static double get pixelRatio {
+    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+    if (view == null) return 2;
+    final ratio = view.devicePixelRatio;
+    return ratio * forSize(view.physicalSize / ratio);
+  }
+
   /// Scale currently applied to the app (1 inside tests without the box).
   static double of(BuildContext context) => _UiScaleScope.maybeOf(context) ?? 1;
 }

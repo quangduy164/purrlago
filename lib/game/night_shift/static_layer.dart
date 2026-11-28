@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
+import '../../ui/responsive.dart';
 
 /// Static scenery rasterised once into an image. Replaying a recorded
 /// Picture still re-runs every path, gradient and layer each frame; an image
@@ -20,10 +21,7 @@ class StaticLayer {
     var image = _image;
     if (image == null || _size != size) {
       clear();
-      final views = WidgetsBinding.instance.platformDispatcher.views;
-      final ratio = math
-          .min(2.0, views.isEmpty ? 1.0 : views.first.devicePixelRatio)
-          .toDouble();
+      final ratio = math.min(2.0, UiScale.pixelRatio).toDouble();
       final recorder = ui.PictureRecorder();
       final c = Canvas(recorder)..scale(ratio);
       paint(c);

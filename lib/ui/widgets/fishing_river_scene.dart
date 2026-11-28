@@ -613,7 +613,7 @@ class FishingRiverBoatPainter extends CustomPainter {
       if (rowing) paintFishingOarWater(canvas, oar, round.clock);
       if (pedals) {
         paintSwanPaddleWheel(canvas, round.clock,
-            moving: round.moving,
+            moving: round.rowing && !fishing,
             facingRight: round.catFacingRight ?? round.heading.dx >= 0);
       }
       if (round.wake > .02) {

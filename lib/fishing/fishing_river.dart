@@ -368,7 +368,8 @@ class FishingRiverRound {
   }
 
   bool get moving => destination != null;
-  bool get rowing => moving || chasing;
+  bool sharedRowing = false;
+  bool get rowing => moving || chasing || sharedRowing;
 
   /// Camera zoom: 1 normally, eases out to [lookoutZoom] on the lighthouse.
   double zoom = 1;

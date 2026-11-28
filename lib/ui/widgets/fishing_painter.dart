@@ -23,7 +23,11 @@ class FishingPainter extends CustomPainter {
       this.drift = 0,
       this.sweetCenter = .45,
       this.combo = 0,
+      this.gauge = true,
       this.rod = FishingRod.classic});
+
+  /// Tension bar while reeling; off for other players' rods.
+  final bool gauge;
   final FishingRod rod;
   final FishingPhase phase;
   final FishSpecies fish;
@@ -111,7 +115,7 @@ class FishingPainter extends CustomPainter {
         Rect.fromCenter(
             center: bobber - const Offset(0, 3), width: 9, height: 9),
         _kFishingPainter1);
-    if (phase == FishingPhase.reeling) {
+    if (phase == FishingPhase.reeling && gauge) {
       _drawTensionBar(canvas, bobber, size);
     }
     if (phase == FishingPhase.bite || phase == FishingPhase.caught) {

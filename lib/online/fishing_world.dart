@@ -15,6 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase_session.dart';
 import 'fishing_peer.dart';
+import 'fishing_boat_rides.dart';
+import '../fishing/fishing_boat.dart';
 
 /// One live visit. Firebase UIDs authorize writes; installation IDs never do.
 class FishingWorld extends ChangeNotifier {
@@ -37,6 +39,59 @@ class FishingWorld extends ChangeNotifier {
   bool _playersReady = false;
   // Latest live snapshot per remote player, kept from child events.
   final Map<String, FishingPeerSnapshot> _room = {};
+  final Map<String, String> _roomConnections = {};
+  late final rides = FishingBoatRides(snapshot: snapshotFor)
+    ..addListener(_notify);
+
+  FishingPeerSnapshot? _localState;
+  int _localStateAt = 0;
+
+  FishingPeerSnapshot? snapshotFor(String uid, String connection) {
+    if (!online) return null;
+    final value = uid == _uid && connection == _presence?.key
+        ? _localSnapshot()
+        : _roomConnections[uid] == connection
+            ? _room[uid]
+            : null;
+    return value != null && serverNow - value.stamp <= 15000 ? value : null;
+  }
+
+  /// Seat checks ask for the local state many times per frame; capture once
+  /// per 50 ms instead of re-running the controller sync each time.
+  FishingPeerSnapshot _localSnapshot() {
+    final now = serverNow;
+    if (_localState == null || (now - _localStateAt).abs() > 50) {
+      _localState = capture(now);
+      _localStateAt = now;
+    }
+    return _localState!;
+  }
+
+  FishingPeerSnapshot _outgoing(int now) {
+    final state = capture(now), ride = rides.passengerRide;
+    if (ride == null || state.location != FishingPlayerLocation.water)
+      return state;
+    final driver = snapshotFor(ride.driver, ride.driverConnection);
+    if (driver == null ||
+        driver.location != FishingPlayerLocation.water ||
+        driver.boat != FishingBoat.swan) return state;
+    return FishingPeerSnapshot(
+        cat: state.cat,
+        location: state.location,
+        position: driver.boatPosition +
+            FishingBoat.swan.seatOffset(1, facingRight: driver.boatRight),
+        facingRight: state.pose.$1.startsWith('fish-')
+            ? state.facingRight
+            : driver.boatRight,
+        pose: state.pose,
+        boat: FishingBoat.swan,
+        boatPosition: driver.boatPosition,
+        boatRight: driver.boatRight,
+        rowing: driver.rowing,
+        stamp: now,
+        display: state.display);
+  }
+
   // Last sent presence, so an idle player only sends a heartbeat.
   final _sendGate = FishingPresenceGate();
   DatabaseReference? _sentRef;
@@ -239,6 +294,8 @@ class FishingWorld extends ChangeNotifier {
       peers.removeWhere((_, p) => serverNow - p.target.stamp > 15000);
       if (peers.length != before) _notify();
       if (visiting && !busy && serverNow - _lastHostSeen > 15000) {
+        error = hostLeftMessage;
+        _hostMissing = true;
         unawaited(goHome());
       }
       unawaited(_publish());
@@ -307,7 +364,7 @@ class FishingWorld extends ChangeNotifier {
       worldId = id;
       if (wasVisiting != visiting) onVisitChanged(visiting);
       await presence
-          .set(capture(serverNow).toJson())
+          .set(_outgoing(serverNow).toJson())
           .timeout(const Duration(seconds: 10));
       if (!_valid(epoch)) {
         await _remove(ref: presence, host: host);
@@ -325,6 +382,7 @@ class FishingWorld extends ChangeNotifier {
       _hostMissing = false;
       _lastHostSeen = serverNow;
       _room.clear();
+      _roomConnections.clear();
       final players = _db!.ref('sessions/$id/players');
       void playersFailed(Object e) {
         if (_valid(epoch)) {
@@ -340,6 +398,7 @@ class FishingWorld extends ChangeNotifier {
         if (key == null || key == _uid) return;
         if (event.type == DatabaseEventType.childRemoved) {
           _room.remove(key);
+          _roomConnections.remove(key);
         } else {
           _readPlayer(event.snapshot);
         }
@@ -364,6 +423,8 @@ class FishingWorld extends ChangeNotifier {
           if (!_valid(epoch)) return;
           final value = _readEnvironment(event.snapshot.value);
           if (value == null) {
+            error = hostLeftMessage;
+            _hostMissing = true;
             unawaited(goHome());
             return;
           }
@@ -381,7 +442,7 @@ class FishingWorld extends ChangeNotifier {
         });
         _hostSub = _db!.ref('worlds/$id/hosts').onValue.listen((event) {
           if (_valid(epoch) && !event.snapshot.exists) {
-            error = 'Chủ phòng đã rời đi.';
+            error = hostLeftMessage;
             _hostMissing = true;
             unawaited(goHome());
           }
@@ -393,6 +454,7 @@ class FishingWorld extends ChangeNotifier {
         });
       }
       chat.attach(_db!.ref('sessions/$id/chat'), _uid!, owner: id == _uid);
+      rides.attach(_db!.ref('sessions/$id/rides'), _uid!, presence.key!);
       error = null;
       _notify();
     } catch (_) {
@@ -612,15 +674,21 @@ class FishingWorld extends ChangeNotifier {
     final key = player.key!, now = serverNow;
     if (key == _uid) return;
     FishingPeerSnapshot? best;
+    String? bestConnection;
     for (final connection in player.children) {
       final value = FishingPeerSnapshot.parse(connection.value);
       if (value == null || value.stamp > now + 5000) continue;
-      if (best == null || value.stamp > best.stamp) best = value;
+      if (best == null || value.stamp > best.stamp) {
+        best = value;
+        bestConnection = connection.key;
+      }
     }
     if (best == null) {
       _room.remove(key);
+      _roomConnections.remove(key);
     } else {
       _room[key] = best;
+      _roomConnections[key] = bestConnection!;
     }
   }
 
@@ -640,10 +708,12 @@ class FishingWorld extends ChangeNotifier {
     if (latest.containsKey(hostId)) _lastHostSeen = latest[hostId]!.stamp;
     peers.removeWhere((uid, _) => !latest.containsKey(uid));
     for (final entry in latest.entries) {
-      if (peers.containsKey(entry.key)) {
+      if (peers.containsKey(entry.key) &&
+          peers[entry.key]!.connection == _roomConnections[entry.key]) {
         peers[entry.key]!.accept(entry.value);
       } else {
-        peers[entry.key] = FishingPeer(entry.key, entry.value, nowMs: now);
+        peers[entry.key] = FishingPeer(entry.key, entry.value,
+            nowMs: now, connection: _roomConnections[entry.key]);
       }
     }
     _notify();
@@ -661,7 +731,7 @@ class FishingWorld extends ChangeNotifier {
     }
     if (!_sendGate.sampleDue(now, shared: visiting || peers.isNotEmpty)) return;
     final heartbeatOnly = _sendGate.heartbeatOnly;
-    final state = heartbeatOnly ? null : capture(now).toJson();
+    final state = heartbeatOnly ? null : _outgoing(now).toJson();
     if (state != null && !_sendGate.shouldSend(state, now)) return;
     final epoch = _epoch;
     _sendGate.attempted(now);
@@ -707,11 +777,13 @@ class FishingWorld extends ChangeNotifier {
   }
 
   void _disconnected() {
+    unawaited(rides.detach());
     chat.detach();
     connected = false;
     sleep.reset();
     _playersReady = false;
     _room.clear();
+    _roomConnections.clear();
     _arrivals.reset();
     _arrivalNames.clear();
     _publishedSleepStart = null;
@@ -735,14 +807,23 @@ class FishingWorld extends ChangeNotifier {
     _notify();
   }
 
+  static const hostLeftMessage = 'Chủ phòng đã rời đi.';
+  static const networkMessage = 'Lỗi kết nối mạng.';
+
+  /// Players only ever see "host left" or "network error" (plus lobby code
+  /// checks). A visitor loses read access once the host's world closes, so
+  /// permission errors while visiting mean the host left.
   void _fail(Object e) {
     debugPrint('FishingWorld: $e');
+    if (_hostMissing && visiting) return;
+    final denied = e is FirebaseException &&
+        (e.code == 'permission-denied' || e.code == 'permission_denied');
     error = e is FormatException
         ? e.message.toString()
-        : e is FirebaseException &&
-                (e.code == 'permission-denied' || e.code == 'permission_denied')
-            ? 'Firebase chưa cho phép truy cập. Cần áp dụng Rules của game.'
-            : 'Chưa kết nối được phòng. Bạn vẫn có thể chơi offline.';
+        : denied && visiting
+            ? hostLeftMessage
+            : networkMessage;
+    if (error == hostLeftMessage) _hostMissing = true;
     _notify();
   }
 
@@ -765,6 +846,7 @@ class FishingWorld extends ChangeNotifier {
 
   Future<void> _removePresence() async {
     chat.detach();
+    await rides.detach();
     final playersSub = _playersSub,
         hostSub = _hostSub,
         environmentSub = _environmentSub;
@@ -784,6 +866,7 @@ class FishingWorld extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     chat.dispose();
+    rides.dispose();
     ++_epoch;
     _timer?.cancel();
     unawaited(_connectionSub?.cancel());

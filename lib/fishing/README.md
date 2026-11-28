@@ -25,8 +25,9 @@ in `lib/online/`.
 - `river_props.dart`, `river_navigation.dart`: seeded props, solid rocks,
   floating props, A* detours. `fishing_crew.dart`: boat seats by player ID.
 - `fishing_trip.dart`: saves cat, boat spot, heading and fog
-  (`fishing_trip_v1`) after changes, on pause and on exit. Restored spots are
-  clamped to water.
+  (`fishing_trip_v1`) after changes, on pause and on exit. In a friend's room
+  only the boat spot is saved, per room (`fishing_visit_v1_<world>`), never
+  over the home trip. Restored spots are clamped to water.
 
 ## Adding things
 

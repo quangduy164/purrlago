@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import '../../collection/fish_collection.dart';
 import '../../fishing/fishing_cave.dart';
+import '../../fishing/fishing_player.dart';
+import '../../online/fishing_peer.dart';
 import '../../game/constants.dart';
 import '../design.dart';
 import 'cat_sprite.dart';
@@ -16,8 +18,16 @@ import 'round_button.dart';
 /// follows the cat and the far wall scrolls slower for depth.
 class FishingCaveRun extends StatefulWidget {
   const FishingCaveRun(
-      {super.key, required this.cave, required this.cat, required this.onExit});
+      {super.key,
+      required this.cave,
+      required this.cat,
+      required this.onExit,
+      this.peers = const []});
   final FishingCave cave;
+
+  /// Other players running the cave; drawn as see-through ghosts behind the
+  /// local cat. Each run stays separate (no collision, rewards or hazards).
+  final Iterable<FishingPeer> peers;
   final String cat;
   final VoidCallback onExit;
   @override
@@ -86,6 +96,44 @@ class _FishingCaveRunState extends State<FishingCaveRun> {
         ]);
   }
 
+  List<Widget> _ghost(
+      FishingPeer peer, double camera, double scale, double size) {
+    final p = Offset(
+        (peer.position.dx - camera) * scale, peer.position.dy * scale);
+    final (action, frames, frame) = peer.pose;
+    return [
+      Positioned(
+          left: p.dx - size / 2,
+          top: p.dy - size * .8,
+          child: IgnorePointer(
+              child: Opacity(
+                  opacity: .55,
+                  child: CatSprite(
+                      key: ValueKey('cave-peer:${peer.uid}'),
+                      type: peer.visual.cat,
+                      size: size,
+                      action: action,
+                      frames: frames,
+                      frame: frame)))),
+      Positioned(
+          left: p.dx - 75,
+          top: p.dy - size * .8 - 18,
+          width: 150,
+          child: IgnorePointer(
+              child: Center(
+                  child: Text(peer.visual.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: Color(0xCCFFFFFF),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          shadows: [
+                            Shadow(color: Color(0xFF1C1A22), blurRadius: 3)
+                          ]))))),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final cave = widget.cave;
@@ -121,6 +169,12 @@ class _FishingCaveRunState extends State<FishingCaveRun> {
                         child: CustomPaint(
                             painter: _CavePainter(
                                 cave, _back, _level, scale, camera)))),
+                for (final peer in widget.peers)
+                  if (peer.visual.location == FishingPlayerLocation.parkour &&
+                      (peer.position.dx - camera) * scale > -catSize &&
+                      (peer.position.dx - camera) * scale <
+                          box.maxWidth + catSize)
+                    ..._ghost(peer, camera, scale, catSize),
                 Positioned(
                     left: screenCat.dx - catSize / 2,
                     top: screenCat.dy - catSize * .8 + pose.$3 * catSize,

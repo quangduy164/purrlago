@@ -1,6 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-enum FishingTool { back, basket, float, rod, hook, reel, save, boat, bait }
+enum FishingTool {
+  back,
+  basket,
+  float,
+  rod,
+  hook,
+  reel,
+  save,
+  boat,
+  bait,
+  ownBoat
+}
 
 class FishingToolArt extends CustomPainter {
   const FishingToolArt(
@@ -111,6 +122,48 @@ class FishingToolArt extends CustomPainter {
               ..quadraticBezierTo(22, 79, 36, 86)
               ..quadraticBezierTo(50, 93, 64, 86)
               ..quadraticBezierTo(78, 79, 92, 86),
+            const Color(0xFF4FA6C8),
+            4);
+      case FishingTool.ownBoat:
+        // Hop from the shared ride back into your own little boat.
+        final hull = Path()
+          ..moveTo(34, 60)
+          ..lineTo(94, 60)
+          ..quadraticBezierTo(89, 79, 74, 80)
+          ..lineTo(53, 80)
+          ..quadraticBezierTo(38, 79, 34, 60)
+          ..close();
+        _shape(canvas, hull.shift(const Offset(0, 4)), const Color(0xFF6E4A2E));
+        _shape(canvas, hull, const Color(0xFFC08A4E));
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                const Rect.fromLTWH(32, 56, 64, 7), const Radius.circular(3.5)),
+            Paint()..color = const Color(0xFF8A5A33));
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                const Rect.fromLTWH(32, 56, 64, 7), const Radius.circular(3.5)),
+            Paint()
+              ..color = ink
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.5);
+        final hop = Path()
+          ..moveTo(12, 58)
+          ..quadraticBezierTo(22, 8, 60, 34);
+        _line(canvas, hop, ink, 9);
+        _line(canvas, hop, const Color(0xFF7FC48F), 4.5);
+        final head = Path()
+          ..moveTo(70, 42)
+          ..lineTo(50, 42)
+          ..lineTo(64, 24)
+          ..close();
+        _shape(canvas, head, const Color(0xFF7FC48F));
+        _line(
+            canvas,
+            Path()
+              ..moveTo(26, 88)
+              ..quadraticBezierTo(40, 81, 54, 88)
+              ..quadraticBezierTo(68, 95, 82, 88)
+              ..quadraticBezierTo(90, 84, 96, 88),
             const Color(0xFF4FA6C8),
             4);
       case FishingTool.back:

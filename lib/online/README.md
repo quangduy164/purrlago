@@ -36,10 +36,11 @@ credential. Joining needs the same `mapVersion` and a live host.
 
 ## Presence
 
-- Starts after choosing a cat; ends on exit or app suspension. Arm
+- Starts after choosing a cat; ends on mode exit or app close. Hiding the
+  app or tab keeps the room. Arm
   `onDisconnect().remove()` before publishing; new connection ID after each
   reconnect; ignore states older than 15 s. A visitor who loses the room
-  (host left, network, error, app sent to background) leaves the fishing
+  (host left, network, error) leaves the fishing
   mode and sees the reason in a dialog; the home trip is not saved over.
 - Sending: at most one write in flight, decisions every 125 ms. Ignore sprite
   frame/stamp changes and movement under 3 units; send the exact final spot
@@ -56,11 +57,16 @@ credential. Joining needs the same `mapVersion` and a live host.
   and out-of-order packets are ignored. Scene changes/teleports reset the
   buffer; missing packets hold the last endpoint without predicting collisions.
 - Remote cats animate locally; packets only carry state changes.
+- Fishing peers send `display.pose` (phase), `display.spot` (float offset
+  from the cat, 10-unit steps) and `display.rod`; `FishingRemotePlayers`
+  draws their rod, line and float without the tension bar.
 - Remote boats reuse the local oar/water artwork (toy oar for paper boats,
   paddle wheel for swans) and the peer's animation clock. Rowing follows the
   buffered visual state and stops during fishing/ashore; no extra network field.
-- Interiors (cabin, cave) are separate location values; remote cats are
-  drawn outdoors only.
+- Interiors are separate location values in room coordinates. Cabin and
+  bedroom peers are drawn inside `FishingCabinRoom` (a peer on the left bed
+  spot shows on the right one). Cave parkour peers are see-through ghosts in
+  `FishingCaveRun`; every run stays separate.
 
 ## Shared world
 

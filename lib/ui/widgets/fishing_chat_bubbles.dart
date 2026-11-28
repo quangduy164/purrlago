@@ -45,7 +45,8 @@ class FishingChatBubbles extends StatelessWidget {
                     if (location == FishingPlayerLocation.water ||
                         location == FishingPlayerLocation.land) {
                       cats[peer.uid] = (
-                        position: peer.position,
+                        position:
+                            world.rides.positionOf(peer, world.peers.values),
                         land: location == FishingPlayerLocation.land,
                         cat: peer.visual.cat,
                         local: false

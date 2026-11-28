@@ -35,6 +35,39 @@ class FishingTrip {
     );
   }
 
+  /// Boat spot in a friend's room, kept per room on this device so a return
+  /// visit resumes there instead of at the start dock.
+  static String visitKey(String world) => 'fishing_visit_v1_$world';
+
+  static void restoreVisit(
+      SharedPreferences preferences, FishingRiverRound round, String world) {
+    Object? x, y, heading;
+    final saved = preferences.getString(visitKey(world));
+    if (saved != null) {
+      try {
+        final data = jsonDecode(saved) as Map<String, dynamic>;
+        (x, y, heading) = (data['x'], data['y'], data['h']);
+      } catch (error) {
+        debugPrint('FishingTrip: unreadable visit spot ($error)');
+      }
+    }
+    round.restore(
+        boat: x is num && y is num
+            ? Offset(x.toDouble(), y.toDouble())
+            : FishingRiver.startBoat,
+        heading: heading is num ? heading.toDouble() : 0);
+  }
+
+  static Future<void> saveVisit(SharedPreferences preferences,
+          FishingRiverRound round, String world) =>
+      preferences.setString(
+          visitKey(world),
+          jsonEncode({
+            'x': round.boat.dx.roundToDouble(),
+            'y': round.boat.dy.roundToDouble(),
+            'h': round.heading.direction,
+          }));
+
   static Future<void> save(SharedPreferences preferences,
       FishingRiverRound round, String cat) async {
     round.exploration.changed = false;

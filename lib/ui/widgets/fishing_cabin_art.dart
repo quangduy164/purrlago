@@ -10,6 +10,8 @@ import '../../collection/fish_collection.dart';
 import '../../collection/fish_species.dart';
 import '../../fishing/fishing_cabin.dart';
 import '../../fishing/fishing_cabin_chest.dart';
+import '../../fishing/fishing_player.dart';
+import '../../online/fishing_peer.dart';
 import '../../fishing/fishing_lighting.dart';
 import 'fishing_art_kit.dart';
 import 'fishing_action_button.dart';

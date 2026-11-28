@@ -3,10 +3,15 @@ import '../../game/constants.dart';
 import 'fishing_showcase_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../collection/fish_species.dart';
 import '../../fishing/fishing_boat.dart';
+import '../../fishing/fishing_controller.dart';
+import '../../fishing/fishing_rod.dart';
+import 'fishing_painter.dart';
 import '../../fishing/fishing_player.dart';
 import '../../fishing/fishing_river.dart';
 import '../../online/fishing_peer.dart';
+import '../../online/fishing_boat_rides.dart';
 import 'cat_sprite.dart';
 import 'fishing_boats.dart';
 import 'fishing_oar_art.dart';
@@ -14,10 +19,30 @@ import 'fishing_oar_art.dart';
 /// Peers are display-only and never take part in local collision/rewards.
 class FishingRemotePlayers extends StatelessWidget {
   const FishingRemotePlayers(
-      {super.key, required this.round, required this.peers, this.serverNow});
+      {super.key,
+      required this.round,
+      required this.peers,
+      this.serverNow,
+      this.rides,
+      this.crewPoint,
+      this.hidden = const {}});
   final FishingRiverRound round;
   final Iterable<FishingPeer> peers;
   final int? serverNow;
+  final FishingBoatRides? rides;
+  final Set<String> hidden;
+
+  /// World point of a peer seated in the local boat (drawn by the player
+  /// layer); used to attach that peer's rod to the right seat.
+  final Offset? Function(String uid)? crewPoint;
+  FishingPeer? _driver(FishingPeer peer) => rides?.driverOf(peer.uid, peers);
+  Offset _point(FishingPeer peer) =>
+      rides?.positionOf(peer, peers) ?? peer.position;
+  FishingBoat _style(FishingPeer peer) =>
+      _driver(peer) == null ? peer.visual.boat : FishingBoat.swan;
+  bool _right(FishingPeer peer) => peer.pose.$1.startsWith('fish-')
+      ? peer.visual.facingRight
+      : _driver(peer)?.visual.boatRight ?? peer.visual.facingRight;
   int get _now => serverNow ?? DateTime.now().millisecondsSinceEpoch;
   FishingShowcase? _showcase(FishingPeer peer) =>
       FishingShowcase.parse(peer.visual.display['showcase'], _now);
@@ -27,18 +52,43 @@ class FishingRemotePlayers extends StatelessWidget {
     final view = Rect.fromLTWH(round.cameraLeft, round.cameraTop,
             round.visibleWidth, round.visibleHeight)
         .inflate(180);
+    bool outdoors(FishingPeer p) =>
+        (p.visual.location == FishingPlayerLocation.water ||
+            p.visual.location == FishingPlayerLocation.land) &&
+        view.contains(_point(p));
+    final shown = peers.where((p) => !hidden.contains(p.uid)).toList();
+    // A passenger is drawn inside its driver's swan: between back and front.
+    FishingPeer? seatedIn(FishingPeer p) {
+      final driver = _driver(p);
+      return driver != null && shown.contains(driver) ? driver : null;
+    }
+
     return IgnorePointer(
         child: Stack(clipBehavior: Clip.none, children: [
-      for (final peer in peers) ...[
-        if (view.contains(peer.boatPosition)) _boat(peer, false, scale),
+      for (final peer in shown)
+        if (seatedIn(peer) == null) ...[
+          if (_driver(peer) == null && view.contains(peer.boatPosition))
+            _boat(peer, false, scale),
+          if (outdoors(peer)) _cat(peer, scale),
+          for (final rider in shown)
+            if (seatedIn(rider)?.uid == peer.uid && outdoors(rider))
+              _cat(rider, scale),
+          if (_driver(peer) == null && view.contains(peer.boatPosition))
+            _boat(peer, true, scale),
+        ],
+      // Rods of every fishing peer, including the partner in the local boat.
+      for (final peer in peers)
+        if ((hidden.contains(peer.uid)
+                ? crewPoint?.call(peer.uid)
+                : outdoors(peer)
+                    ? _point(peer)
+                    : null)
+            case final point?)
+          if (_rod(peer, point, scale) case final rod?) rod,
+      for (final peer in shown) ...[
         if ((peer.visual.location == FishingPlayerLocation.water ||
                 peer.visual.location == FishingPlayerLocation.land) &&
-            view.contains(peer.position))
-          _cat(peer, scale),
-        if (view.contains(peer.boatPosition)) _boat(peer, true, scale),
-        if ((peer.visual.location == FishingPlayerLocation.water ||
-                peer.visual.location == FishingPlayerLocation.land) &&
-            view.contains(peer.position))
+            view.contains(_point(peer)))
           _name(peer, scale),
         if ((peer.visual.location == FishingPlayerLocation.water ||
                 peer.visual.location == FishingPlayerLocation.land) &&
@@ -46,13 +96,13 @@ class FishingRemotePlayers extends StatelessWidget {
           if (_showcase(peer) case final showcase?)
             FishingShowcaseView(
                 showcase: showcase,
-                point: round.toScreen(peer.position),
+                point: round.toScreen(_point(peer)),
                 catSize: (peer.visual.location == FishingPlayerLocation.land
                         ? 84
                         : 114) *
                     scale,
                 land: peer.visual.location == FishingPlayerLocation.land,
-                facingRight: peer.visual.facingRight,
+                facingRight: _right(peer),
                 frame: peer.pose.$1 == 'fish-hold' ? peer.pose.$3 : 1,
                 scale: scale),
       ],
@@ -60,7 +110,7 @@ class FishingRemotePlayers extends StatelessWidget {
   }
 
   Widget _cat(FishingPeer peer, double scale) {
-    final p = round.toScreen(peer.position);
+    final p = round.toScreen(_point(peer));
     final land = peer.visual.location == FishingPlayerLocation.land;
     final size = (land ? 84 : 114) * scale;
     final expired =
@@ -68,10 +118,9 @@ class FishingRemotePlayers extends StatelessWidget {
     final pose = expired && peer.pose.$1 == 'fish-hold'
         ? ('idle', framesIdle, (round.clock * 7).floor() % framesIdle)
         : peer.pose;
-    final lift =
-        !land && peer.visual.boat == FishingBoat.swan && pose.$1 == 'idle'
-            ? 10 * scale
-            : 0.0;
+    final lift = !land && _style(peer) == FishingBoat.swan && pose.$1 == 'idle'
+        ? 10 * scale
+        : 0.0;
     return Positioned(
         left: p.dx - size / 2,
         top: p.dy - size * (land ? .78 : .69) - lift,
@@ -82,14 +131,59 @@ class FishingRemotePlayers extends StatelessWidget {
             action: pose.$1,
             frames: pose.$2,
             frame: pose.$3,
-            flip: !peer.visual.facingRight));
+            flip: !_right(peer)));
+  }
+
+  /// Rod, line and float of a fishing peer, from `display.pose/spot/rod`.
+  Widget? _rod(FishingPeer peer, Offset at, double scale) {
+    final display = peer.visual.display;
+    final phase =
+        FishingPhase.values.where((p) => p.name == display['pose']).firstOrNull;
+    final spot = display['spot'];
+    if (phase == null ||
+        phase == FishingPhase.ready ||
+        phase == FishingPhase.lost ||
+        spot is! List ||
+        spot.length != 2 ||
+        spot[0] is! num ||
+        spot[1] is! num) {
+      return null;
+    }
+    final size = round.viewport;
+    if (size.isEmpty) return null;
+    final cat = round.toScreen(at);
+    final float = round.toScreen(at +
+        Offset((spot[0] as num).toDouble(), (spot[1] as num).toDouble()));
+    final pulling = display['animating'] != false;
+    return Positioned.fill(
+        child: CustomPaint(
+            painter: FishingPainter(
+                rod: FishingRod.values
+                        .where((r) => r.name == display['rod'])
+                        .firstOrNull ??
+                    FishingRod.classic,
+                phase: phase,
+                fish: FishSpecies.perch,
+                boat: Offset(cat.dx / size.width, cat.dy / size.height),
+                spot: Offset(float.dx / size.width, float.dy / size.height),
+                facingRight: peer.visual.facingRight,
+                artScale: scale *
+                    (peer.visual.location == FishingPlayerLocation.land
+                        ? .74
+                        : 1),
+                clock: round.clock,
+                elapsed: peer.animationClock,
+                progress: .5,
+                tension: pulling ? .5 : .25,
+                pulling: pulling,
+                gauge: false)));
   }
 
   Widget _name(FishingPeer peer, double scale) {
-    final p = round.toScreen(peer.position);
+    final p = round.toScreen(_point(peer));
     final land = peer.visual.location == FishingPlayerLocation.land;
     final lift = !land &&
-            peer.visual.boat == FishingBoat.swan &&
+            _style(peer) == FishingBoat.swan &&
             peer.visual.pose.$1 == 'idle'
         ? 10 * scale
         : 0.0;

@@ -6,8 +6,12 @@ class FishingCabinRoom extends StatefulWidget {
       required this.round,
       required this.cat,
       required this.onExit,
+      this.peers = const [],
       this.hour = 12});
   final FishingCabin round;
+
+  /// Other players in the same world; only those in this room are drawn.
+  final Iterable<FishingPeer> peers;
 
   /// Real local hour; the cabin follows the same day/night as outside.
   final double hour;
@@ -66,6 +70,51 @@ class _FishingCabinRoomState extends State<FishingCabinRoom> {
                                 ]))));
               }),
         ])));
+  }
+
+  /// Another player's cat in this room (display only, no collision).
+  /// Every client sleeps on the left bed spot, so peers show on the right one.
+  List<Widget> _peer(
+      FishingPeer peer, Offset offset, double size, double scale) {
+    final spot = peer.position;
+    final onBed = widget.round.room == 1 &&
+        (spot - FishingCabin.bedSpots[0]).distance < 8;
+    final point =
+        offset + (onBed ? FishingCabin.bedSpots[1] : spot) * scale;
+    final (action, frames, frame) = peer.pose;
+    return [
+      Positioned(
+          left: point.dx - size / 2,
+          top: point.dy - size * .79,
+          child: IgnorePointer(
+              child: CatSprite(
+                  key: ValueKey('cabin-peer:${peer.uid}'),
+                  type: peer.visual.cat,
+                  size: size,
+                  action: action,
+                  frames: frames,
+                  frame: frame,
+                  flip: onBed ? false : !peer.visual.facingRight))),
+      Positioned(
+          left: point.dx - 75,
+          top: point.dy - size * .79 - 20,
+          width: 150,
+          child: IgnorePointer(
+              child: Center(
+                  child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                          color: const Color(0xAA24373D),
+                          borderRadius: BorderRadius.circular(8)),
+                      child: Text(peer.visual.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600)))))),
+    ];
   }
 
   late final _pictures = [_record(_room), _record(_bedroom)];
@@ -174,6 +223,12 @@ class _FishingCabinRoomState extends State<FishingCabinRoom> {
                           decoration: const BoxDecoration(
                               color: Color(0x335E4937),
                               shape: BoxShape.circle)))),
+              for (final peer in widget.peers)
+                if (peer.visual.location ==
+                    (widget.round.room == 0
+                        ? FishingPlayerLocation.cabin
+                        : FishingPlayerLocation.bedroom))
+                  ..._peer(peer, offset, catSize, scale),
               _cat(point, catSize, scale),
               Positioned.fill(
                   child: IgnorePointer(

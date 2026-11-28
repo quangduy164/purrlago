@@ -77,6 +77,15 @@ class FishingPeerSnapshot {
           'name': CampState.instance.nameOf(p.cat),
           'animating': p.pose.$1 != 'fish-reel' || c.pulling,
           'pose': c.phase.name,
+          // Float position relative to the cat (10-unit steps, so reeling
+          // sends only occasional packets) and the rod, for remote rod art.
+          if (c.fishingPose != null) ...{
+            'spot': [
+              ((c.spot.dx - p.position.dx) / 10).round() * 10,
+              ((c.spot.dy - p.position.dy) / 10).round() * 10,
+            ],
+            'rod': c.rod.name,
+          },
           if (c.showcase != null) 'showcase': c.showcase!.toJson()
         });
   }
@@ -148,7 +157,7 @@ class FishingPeerSnapshot {
 
 /// Interpolated display state; never feeds back into local physics.
 class FishingPeer {
-  FishingPeer(this.uid, this.target, {int? nowMs})
+  FishingPeer(this.uid, this.target, {int? nowMs, this.connection})
       : position = target.position,
         boatPosition = target.boatPosition,
         _firstFrame = target.pose.$3,
@@ -159,6 +168,7 @@ class FishingPeer {
   // Buffer two intervals without increasing network writes.
   static const interpolationDelayMs = 500;
   final String uid;
+  final String? connection;
   FishingPeerSnapshot target;
   FishingPeerSnapshot _visual;
   FishingPeerSnapshot get visual => _visual;

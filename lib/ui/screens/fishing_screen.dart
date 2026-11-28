@@ -9,6 +9,7 @@ import '../widgets/fishing_arrival_notice.dart';
 import '../../fishing/fishing_environment.dart';
 import '../../online/fishing_world.dart';
 import '../../online/fishing_peer.dart';
+import '../../online/fishing_boat_ride.dart';
 import '../widgets/fishing_world_lobby.dart';
 import '../widgets/fishing_remote_players.dart';
 import 'dart:async';
@@ -72,6 +73,7 @@ class _FishingScreenState extends State<FishingScreen>
   final _landscape = FishingLandscapeCache();
   late final Ticker _ticker;
   late final FishingWorld _world;
+  late final FishingBoatRideController _sharedBoat;
   Duration? _lastTick;
   bool _collectionOpen = false, _paused = false, _choosingCat = true;
   bool _loadingCat = false, _chatOpen = false;
@@ -94,6 +96,9 @@ class _FishingScreenState extends State<FishingScreen>
         _area,
         _controller.tutorialStep,
         _questToast,
+        _sharedBoat.sharing,
+        _sharedBoat.candidate,
+        _world.rides.busy,
       );
 
   /// Step just finished, shown as a banner for a few seconds.
@@ -224,6 +229,8 @@ class _FishingScreenState extends State<FishingScreen>
           return FishingPeerSnapshot.local(_controller, stamp);
         },
         onVisitChanged: _worldChanged);
+    _sharedBoat = FishingBoatRideController(_controller, _world);
+    _world.addListener(_syncSharedBoat);
     unawaited(FirebaseSession.instance.connect());
     final preferences = FishCollection.instance.preferences;
     final now = DateTime.now();
@@ -257,8 +264,9 @@ class _FishingScreenState extends State<FishingScreen>
         ? (_river.clock * 9 / (2 * math.pi)).floor()
         : ((_river.clock / 1.65) % 1);
     _river.cabin.canSkipNight = !_world.online && !_world.visiting;
-    _controller.update(dt);
     _world.update(dt);
+    _sharedBoat.sync();
+    _controller.update(dt);
     _river.cabin.sharedSleepDark =
         _world.online ? _world.sharedSleepDark : null;
     final strokeAfter = swan
@@ -304,11 +312,20 @@ class _FishingScreenState extends State<FishingScreen>
     }
   }
 
+  /// Friend's room currently shown; its boat spot is saved separately.
+  String? _visitWorld;
+
   void _saveTrip() {
     // After a kick the river still holds the friend's map; never save it.
-    if (_choosingCat || _world.visiting || _kicked) return;
+    if (_choosingCat || _kicked) return;
     _sinceSave = 0;
     _savedBoat = _river.boat;
+    if (_visitWorld case final world?) {
+      unawaited(FishingTrip.saveVisit(
+          FishCollection.instance.preferences, _river, world));
+      return;
+    }
+    if (_world.visiting) return;
     FishingTrip.save(FishCollection.instance.preferences, _river, _cat);
   }
 
@@ -318,10 +335,14 @@ class _FishingScreenState extends State<FishingScreen>
     if (_paused) {
       _controller.hideFish();
       _saveTrip();
-      if (!_choosingCat) unawaited(_world.setActive(false));
+      // Stay in the room while hidden (other tab, home button, notification
+      // shade); only a closing app leaves. A real network loss still ends a
+      // visit through the world's connection listener.
+      if (state == AppLifecycleState.detached && !_choosingCat) {
+        unawaited(_world.setActive(false));
+      }
     } else {
       unawaited(FirebaseSession.instance.connect());
-      if (!_choosingCat) unawaited(_world.setActive(true));
     }
     _controller.setPulling(false);
     _controller.stopSteering();
@@ -330,13 +351,32 @@ class _FishingScreenState extends State<FishingScreen>
 
   bool _kicked = false;
 
+  void _syncSharedBoat() {
+    if (!mounted || _choosingCat || _kicked) return;
+    _sharedBoat.sync(latest: _collectionOpen);
+    _hud.value = _hudState;
+  }
+
+  Future<void> _boardSharedBoat(String uid) async {
+    final result = await _sharedBoat.board(uid);
+    if (!mounted) return;
+    if (!result) {
+      final message = _world.rides.error;
+      if (message != null)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+    }
+    _hud.value = _hudState;
+  }
+
   /// Losing a friend's room during play leaves the mode instead of loading
   /// the home map, then explains why on the previous screen.
   void _leaveRoom() {
     if (_kicked || !mounted) return;
+    _saveTrip();
     _kicked = true;
     _ticker.stop();
-    final message = _world.error ?? 'Mất kết nối với phòng của bạn bè.';
+    final message = _world.error ?? FishingWorld.networkMessage;
     final navigator = Navigator.of(context);
     final route = ModalRoute.of(context);
     navigator.popUntil((r) => r == route);
@@ -356,6 +396,7 @@ class _FishingScreenState extends State<FishingScreen>
   }
 
   void _worldChanged(bool visiting) {
+    _sharedBoat.reset();
     if (!visiting && !_choosingCat) {
       _leaveRoom();
       return;
@@ -369,7 +410,11 @@ class _FishingScreenState extends State<FishingScreen>
     _river.island.phase = IslandVisitPhase.aboard;
     _river.island.dockRequested = false;
     _river.island.boardRequested = false;
-    if (visiting) {
+    _visitWorld = visiting ? _world.worldId : null;
+    if (_visitWorld case final world?) {
+      FishingTrip.restoreVisit(
+          FishCollection.instance.preferences, _river, world);
+    } else if (visiting) {
       _river.restore(boat: FishingRiver.startBoat, heading: 0);
     } else {
       FishingTrip.restore(FishCollection.instance.preferences, _river);
@@ -601,6 +646,8 @@ class _FishingScreenState extends State<FishingScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _world.removeListener(_syncSharedBoat);
+    _sharedBoat.reset();
     _world.dispose();
     _visitCode.dispose();
     GameAudio.instance.setAmbient(null);
@@ -770,6 +817,7 @@ class _FishingScreenState extends State<FishingScreen>
                                 round: _river.cabin,
                                 cat: _cat,
                                 onExit: _river.cabin.requestExit,
+                                peers: _world.peers.values,
                                 hour: _river.hour));
                       }
                       if (_shownCave) {
@@ -778,6 +826,7 @@ class _FishingScreenState extends State<FishingScreen>
                             builder: (context, _) => FishingCaveRun(
                                 cave: _river.cave,
                                 cat: _cat,
+                                peers: _world.peers.values,
                                 onExit: () => setState(_river.cave.exit)));
                       }
                       // Painters repaint themselves through [_frames]; only the
@@ -809,7 +858,13 @@ class _FishingScreenState extends State<FishingScreen>
                               onTapUp: (event) {
                                 if (!_modalOpen) {
                                   _setHour(DateTime.now());
-                                  _controller.tapRiver(event.localPosition);
+                                  final boat =
+                                      _sharedBoat.boatAt(event.localPosition);
+                                  if (boat != null) {
+                                    unawaited(_boardSharedBoat(boat));
+                                  } else {
+                                    _controller.tapRiver(event.localPosition);
+                                  }
                                 }
                               },
                               onPanUpdate: (event) => _controller.steerBoat(
@@ -826,6 +881,23 @@ class _FishingScreenState extends State<FishingScreen>
                                                 FishingRemotePlayers(
                                                     round: _river,
                                                     peers: _world.peers.values,
+                                                    rides: _world.rides,
+                                                    crewPoint: (uid) {
+                                                      for (final m in _river
+                                                          .crew.seats
+                                                          .whereType<
+                                                              FishingPlayerState>()) {
+                                                        if (m.id ==
+                                                            'online:$uid') {
+                                                          return _river
+                                                              .playerPosition(
+                                                                  m);
+                                                        }
+                                                      }
+                                                      return null;
+                                                    },
+                                                    hidden:
+                                                        _sharedBoat.localCrew,
                                                     serverNow:
                                                         _world.serverNow),
                                                 FishingPlayerLayer(
@@ -987,6 +1059,23 @@ class _FishingScreenState extends State<FishingScreen>
                                             alignment: Alignment.topLeft,
                                             child: FishingQuestChip(
                                                 onTap: _openQuests))),
+                                  // Boarding: tap another player's swan. Leaving uses this
+                                  // icon in the free bottom-right slot.
+                                  if (_sharedBoat.sharing &&
+                                      !_river.island.ashore)
+                                    Positioned(
+                                        right: padding.right + 164,
+                                        bottom: padding.bottom + 22,
+                                        child: FishingActionButton(
+                                            tool: FishingTool.ownBoat,
+                                            tooltip: 'Về thuyền riêng',
+                                            onPressed: !_controller.canSail ||
+                                                    _world.rides.busy
+                                                ? null
+                                                : () {
+                                                    _sharedBoat.leave();
+                                                    _hud.value = _hudState;
+                                                  })),
                                   if (_questToast case final quest?)
                                     Positioned(
                                         top: padding.top + 12,
