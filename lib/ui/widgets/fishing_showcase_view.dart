@@ -10,6 +10,7 @@ class FishingShowcaseView extends StatelessWidget {
   const FishingShowcaseView(
       {super.key,
       required this.showcase,
+      required this.cat,
       required this.point,
       required this.catSize,
       required this.land,
@@ -18,13 +19,16 @@ class FishingShowcaseView extends StatelessWidget {
       required this.scale,
       this.bob = 0});
   final FishingShowcase showcase;
+
+  /// Breed id, for where its paws are in the fish-hold sheet.
+  final String cat;
   final Offset point;
   final double catSize, scale, bob;
   final bool land, facingRight;
   final int frame;
   @override
   Widget build(BuildContext context) {
-    final paws = fishHoldPaws[frame.clamp(0, fishHoldPaws.length - 1)];
+    final paws = fishHoldPaws(cat, frame);
     final top = point.dy - catSize * (land ? .78 : .69) + bob;
     final width = showcase.width * scale, height = width * .64;
     final center = Offset(

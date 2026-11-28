@@ -35,12 +35,14 @@ class FishingRemotePlayers extends StatelessWidget {
   /// World point of a peer seated in the local boat (drawn by the player
   /// layer); used to attach that peer's rod to the right seat.
   final Offset? Function(String uid)? crewPoint;
+
   /// Who drives the swan this peer sits in: the owner for a guest, or the
   /// guest holding the helm for an owner sitting behind.
   FishingPeer? _driver(FishingPeer peer) =>
       rides?.driverOf(peer.uid, peers) ?? rides?.helmOf(peer.uid, peers);
   Offset _point(FishingPeer peer) =>
       rides?.positionOf(peer, peers) ?? peer.position;
+
   /// Draw this peer's own boat: not while seated in someone's swan, not from
   /// stale seat packets, and not an owner's swan that a guest is driving.
   bool _ownBoat(FishingPeer peer) =>
@@ -105,6 +107,7 @@ class FishingRemotePlayers extends StatelessWidget {
           if (_showcase(peer) case final showcase?)
             FishingShowcaseView(
                 showcase: showcase,
+                cat: peer.visual.cat,
                 point: round.toScreen(_point(peer)),
                 catSize: (peer.visual.location == FishingPlayerLocation.land
                         ? 84
@@ -161,8 +164,8 @@ class FishingRemotePlayers extends StatelessWidget {
     final size = round.viewport;
     if (size.isEmpty) return null;
     final cat = round.toScreen(at);
-    final float = round.toScreen(at +
-        Offset((spot[0] as num).toDouble(), (spot[1] as num).toDouble()));
+    final float = round.toScreen(
+        at + Offset((spot[0] as num).toDouble(), (spot[1] as num).toDouble()));
     final pulling = display['animating'] != false;
     return Positioned.fill(
         child: CustomPaint(

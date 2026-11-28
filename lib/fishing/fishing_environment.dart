@@ -66,11 +66,17 @@ class FishingEnvironment {
       {'shiftMs': shiftMs, 'sunnyUntil': sunnyUntil};
   static FishingEnvironment? parse(Object? value) {
     if (value is! Map) return null;
-    final shift = value['shiftMs'], sunny = value['sunnyUntil'];
-    if (shift is! int ||
+    // Web/Wasm can deliver Firebase integers as doubles (e.g. 12.0).
+    int? whole(Object? n) => n is int
+        ? n
+        : n is double && n.isFinite && n == n.roundToDouble()
+            ? n.toInt()
+            : null;
+    final shift = whole(value['shiftMs']), sunny = whole(value['sunnyUntil']);
+    if (shift == null ||
         shift < 0 ||
         shift >= FishingLighting.dayLength.inMilliseconds ||
-        sunny is! int ||
+        sunny == null ||
         sunny < 0 ||
         sunny > 8640000000000000) {
       return null;

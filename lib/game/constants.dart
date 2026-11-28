@@ -28,14 +28,23 @@ const int framesFishHold = 4;
 const int framesRow = 6;
 const int framesSleep = 6;
 
-/// Centre of the cupped front paws in each fish-hold frame, in sheet pixels
-/// (one frame is 256 x 256, cat facing right). The caught fish is drawn here.
-const fishHoldPaws = [
-  (148.0, 160.0),
-  (163.0, 128.0),
-  (150.0, 135.0),
-  (148.0, 163.0),
-];
+/// Where the caught fish is drawn in each fish-hold frame, per breed, in
+/// sheet pixels (one frame is 256 x 256, cat facing right). Frame 0 holds it
+/// in the paws at the chest; in frames 1-3 the cat cheers with its arms up
+/// and the fish floats just above its head.
+const fishHoldPawsByBreed = {
+  'orange': [(150.0, 160.0), (134.0, 46.0), (134.5, 39.0), (134.5, 47.0)],
+  'black': [(159.0, 165.0), (136.5, 57.0), (136.0, 54.0), (136.0, 60.0)],
+  'himalaya': [(158.0, 155.0), (138.0, 32.0), (137.0, 26.0), (137.0, 33.0)],
+  'scottish': [(152.0, 155.0), (140.5, 33.0), (138.5, 27.0), (141.0, 33.0)],
+  'calico': [(151.0, 150.0), (134.0, 32.0), (132.5, 21.0), (132.5, 31.0)],
+};
+
+/// Paw point of [frame] in the fish-hold sheet of breed [cat].
+(double, double) fishHoldPaws(String cat, int frame) {
+  final paws = fishHoldPawsByBreed[cat] ?? fishHoldPawsByBreed['orange']!;
+  return paws[frame.clamp(0, paws.length - 1)];
+}
 
 /// How high each jump-sheet frame already draws the cat, as a share of the
 /// sprite size. Code that moves the cat itself subtracts this so the feet

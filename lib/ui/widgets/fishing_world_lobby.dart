@@ -17,7 +17,13 @@ class FishingWorldLobby extends StatelessWidget {
       required this.onEnter,
       this.enabled = true,
       this.error,
+      this.lastRoom,
+      this.onRejoin,
       this.onClose});
+
+  /// Most recent friend's room, offered as a one-tap rejoin in the header.
+  final String? lastRoom;
+  final VoidCallback? onRejoin;
   final FishingWorld world;
   final TextEditingController code;
   final bool enabled;
@@ -66,7 +72,7 @@ class FishingWorldLobby extends StatelessWidget {
                                 key: const ValueKey('room-header'),
                                 top: 0,
                                 left: 0,
-                                right: 0,
+                                right: onClose != null ? 42 : 0,
                                 height: 32,
                                 child: Row(children: [
                                   Container(
@@ -79,12 +85,19 @@ class FishingWorldLobby extends StatelessWidget {
                                       child: const Icon(Icons.explore_rounded,
                                           size: 20, color: DS.cream)),
                                   const SizedBox(width: 9),
-                                  const Expanded(
-                                      child: Text('PHÒNG CHƠI',
-                                          style: TextStyle(
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w900,
-                                              color: _ink))),
+                                  const Text('PHÒNG CHƠI',
+                                      style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w900,
+                                          color: _ink)),
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                      child: Align(
+                                          alignment: Alignment.centerRight,
+                                          child: lastRoom != null &&
+                                                  onRejoin != null
+                                              ? _rejoin(lastRoom!)
+                                              : null)),
                                 ])),
                           if (showPhoto)
                             Positioned(
@@ -213,6 +226,26 @@ class FishingWorldLobby extends StatelessWidget {
                 style: const TextStyle(fontSize: 11, color: DS.wood))),
     ]);
   }
+
+  Widget _rejoin(String room) => Tooltip(
+      message: 'Vào lại phòng gần nhất',
+      child: OutlinedButton.icon(
+          onPressed: enabled ? onRejoin : null,
+          style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: _ink,
+              side: const BorderSide(color: Color(0xFFD8CEB8)),
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10))),
+          icon: const Icon(Icons.history_rounded, size: 17),
+          label: Text('Vào lại $room',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.w900))));
 
   Widget _postcard() => ClipRRect(
       borderRadius: BorderRadius.circular(14),

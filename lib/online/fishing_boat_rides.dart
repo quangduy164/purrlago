@@ -28,7 +28,18 @@ class FishingBoatRides extends ChangeNotifier {
   final Map<String, FishingBoatRide> _rides = {};
   FishingBoatRide? passengerRide;
 
-  Iterable<FishingBoatRide> get active => _rides.values.where(isActive);
+  // Rendering asks about seats ~10 times per peer per frame; evaluate the
+  // active rides once per ~frame instead of re-checking every row each time.
+  List<FishingBoatRide>? _activeCache;
+  int _activeAt = 0;
+  Iterable<FishingBoatRide> get active {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (_activeCache == null || now - _activeAt > 10 || now < _activeAt) {
+      _activeCache = _rides.values.where(isActive).toList(growable: false);
+      _activeAt = now;
+    }
+    return _activeCache!;
+  }
   FishingBoatRide? get ownPassenger => active
       .where((r) => r.driver == uid && r.driverConnection == connection)
       .firstOrNull;
@@ -118,7 +129,7 @@ class FishingBoatRides extends ChangeNotifier {
           if (value is! Map ||
               value['uid'] is! String ||
               value['connection'] is! String ||
-              value['stamp'] is! int ||
+              value['stamp'] is! num ||
               driver.key == value['uid']) continue;
           final ride = FishingBoatRide(driver.key!, seat.key!,
               value['uid'] as String, value['connection'] as String);
@@ -266,6 +277,7 @@ class FishingBoatRides extends ChangeNotifier {
   }
 
   void _notify() {
+    _activeCache = null;
     if (!_disposed) notifyListeners();
   }
 

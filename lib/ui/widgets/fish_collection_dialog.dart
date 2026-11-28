@@ -748,8 +748,7 @@ class _DetailPanel extends StatelessWidget {
                               child: ElevatedButton.icon(
                                   style: DS.primary,
                                   onPressed: locked ? null : onShowFish,
-                                  icon: const Icon(Icons.set_meal_rounded,
-                                      size: 18),
+                                  icon: const ShowFishIcon(size: 22),
                                   label: Text(
                                       locked ? 'Chưa câu được' : 'Giơ cá lên',
                                       style: const TextStyle(
@@ -870,4 +869,78 @@ class _MysteryArt extends StatelessWidget {
             ),
         ],
       );
+}
+
+/// Two cat paws lifting a fish, with a little sparkle: the "Giơ cá lên"
+/// action. Uses the surrounding icon colour so the disabled state greys out.
+class ShowFishIcon extends StatelessWidget {
+  const ShowFishIcon({super.key, this.size = 22});
+  final double size;
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+      size: Size.square(size),
+      painter: _ShowFishPainter(IconTheme.of(context).color ?? DS.ink));
+}
+
+class _ShowFishPainter extends CustomPainter {
+  _ShowFishPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24, size.height / 24);
+    final fill = Paint()..color = color;
+    final hole = Paint()
+      ..color = color
+      ..blendMode = BlendMode.clear;
+    canvas.saveLayer(const Rect.fromLTWH(0, 0, 24, 24), Paint());
+    // Fish held up, slightly tilted, tail to the right.
+    canvas.save();
+    canvas.translate(11.4, 9.4);
+    canvas.rotate(-.1);
+    canvas.drawOval(const Rect.fromLTWH(-8.6, -3.7, 14.0, 7.4), fill);
+    canvas.drawPath(
+        Path()
+          ..moveTo(4.0, 0)
+          ..lineTo(9.6, -4.0)
+          ..quadraticBezierTo(8.2, 0, 9.6, 4.0)
+          ..close(),
+        fill);
+    canvas.drawCircle(const Offset(-5.4, -.8), 1.05, hole);
+    canvas.drawPath(
+        Path()
+          ..moveTo(-3.2, -2.6)
+          ..quadraticBezierTo(-1.6, 0, -3.2, 2.6),
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.1
+          ..blendMode = BlendMode.clear);
+    canvas.restore();
+    canvas.restore();
+    // Two paw prints lifting it from below: a wide pad and four toe beans.
+    for (final (x, tilt) in [(5.4, .22), (17.6, -.22)]) {
+      canvas.save();
+      canvas.translate(x, 19.6);
+      canvas.rotate(tilt);
+      canvas.drawOval(const Rect.fromLTWH(-3.0, -1.0, 6.0, 4.4), fill);
+      for (final (dx, dy) in [
+        (-3.0, -2.4), (-1.1, -3.8), (1.1, -3.8), (3.0, -2.4)
+      ]) {
+        canvas.drawCircle(Offset(dx, dy), 1.05, fill);
+      }
+      canvas.restore();
+    }
+    // Sparkles above the catch.
+    final spark = Paint()
+      ..color = color
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(4.2, .8), const Offset(4.2, 3.6), spark);
+    canvas.drawLine(const Offset(2.8, 2.2), const Offset(5.6, 2.2), spark);
+    canvas.drawLine(const Offset(12.2, .6), const Offset(12.2, 2.0), spark);
+  }
+
+  @override
+  bool shouldRepaint(_ShowFishPainter old) => old.color != color;
 }

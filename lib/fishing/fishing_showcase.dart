@@ -34,11 +34,16 @@ class FishingShowcase {
     if (value is! Map) return null;
     final fish =
         FishSpecies.values.where((f) => f.name == value['fish']).firstOrNull;
-    final grams = value['grams'], started = value['startedAt'];
+    int? whole(Object? n) => n is int
+        ? n
+        : n is double && n.isFinite && n == n.roundToDouble()
+            ? n.toInt()
+            : null;
+    final grams = whole(value['grams']), started = whole(value['startedAt']);
     if (fish == null ||
         fish.isJunk ||
-        grams is! int ||
-        started is! int ||
+        grams == null ||
+        started == null ||
         started < 0 ||
         grams < fish.weightRange.$1 ||
         grams > fish.weightRange.$2) {

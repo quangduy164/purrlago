@@ -115,7 +115,13 @@ class FishingPeerSnapshot {
         .firstOrNull;
     final boat =
         FishingBoat.values.where((v) => v.name == value['boat']).firstOrNull;
-    final frame = value['frame'], stamp = value['stamp'];
+    // Web/Wasm can deliver Firebase integers as doubles (e.g. 12.0).
+    int? whole(Object? n) => n is int
+        ? n
+        : n is double && n.isFinite && n == n.roundToDouble()
+            ? n.toInt()
+            : null;
+    final frame = whole(value['frame']), stamp = whole(value['stamp']);
     bool coordinate(Object? n, double max) =>
         n is num && n.isFinite && n >= 0 && n <= max;
     if (cat is! String ||
@@ -124,10 +130,10 @@ class FishingPeerSnapshot {
         framesFor(action) == 0 ||
         location == null ||
         boat == null ||
-        frame is! int ||
+        frame == null ||
         frame < 0 ||
         frame >= framesFor(action) ||
-        stamp is! int ||
+        stamp == null ||
         stamp < 0 ||
         value['right'] is! bool ||
         value['boatRight'] is! bool ||

@@ -52,10 +52,14 @@ class FishingSleep {
       ? null
       : {'startedAt': startedAt!, 'committed': committed};
   void read(Object? value, int now) {
-    if (value is Map &&
-        value['startedAt'] is int &&
-        value['committed'] is bool) {
-      final start = value['startedAt'] as int;
+    final raw = value is Map ? value['startedAt'] : null;
+    final whole = raw is int
+        ? raw
+        : raw is double && raw.isFinite && raw == raw.roundToDouble()
+            ? raw.toInt()
+            : null;
+    if (value is Map && whole != null && value['committed'] is bool) {
+      final start = whole;
       if (start >= now - 10000 && start <= now + 2000) {
         startedAt = start;
         committed = value['committed'] as bool;

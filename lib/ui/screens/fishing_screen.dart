@@ -353,6 +353,9 @@ class _FishingScreenState extends State<FishingScreen>
 
   void _syncSharedBoat() {
     if (!mounted || _choosingCat || _kicked) return;
+    // The frame tick already syncs every frame; room events (one per peer
+    // packet) only need handling while the tick is paused by a dialog.
+    if (!_collectionOpen && !_paused) return;
     _sharedBoat.sync(latest: _collectionOpen);
     _hud.value = _hudState;
   }
@@ -714,6 +717,10 @@ class _FishingScreenState extends State<FishingScreen>
           await _world.leaveGameplay();
           return;
         }
+        // Only the most recent friend's room is remembered.
+        unawaited(FishCollection.instance.preferences
+            .setString(_lastRoomKey, code));
+        _lastRoom = code;
       }
       if (!mounted) return;
       setState(() {
@@ -749,6 +756,23 @@ class _FishingScreenState extends State<FishingScreen>
     }
   }
 
+  static const _lastRoomKey = 'fishing_last_room_v1';
+  late String? _lastRoom = () {
+    final saved =
+        FishCollection.instance.preferences.getString(_lastRoomKey);
+    return saved != null && FishingWorld.validCode(saved) ? saved : null;
+  }();
+
+  Future<void> _enterWithLastCat() async {
+    final remembered = _lastCat;
+    final type = remembered != null &&
+            CatBreed.all.any((breed) => breed.id == remembered) &&
+            CampState.instance.unlocked(remembered)
+        ? remembered
+        : _cat;
+    await _startWithCat(type);
+  }
+
   Future<void> _openLobby() async {
     if (_loadingCat || _modalOpen) return;
     setState(() => _collectionOpen = true);
@@ -767,6 +791,14 @@ class _FishingScreenState extends State<FishingScreen>
                           enabled: !_loadingCat,
                           error: _lobbyError,
                           onClose: () => Navigator.pop(dialogContext),
+                          lastRoom: _lastRoom,
+                          // One tap: back into the most recent friend's room
+                          // with the last played cat.
+                          onRejoin: () {
+                            _visitCode.text = _lastRoom!;
+                            _lobbyError = null;
+                            Navigator.pop(dialogContext, true);
+                          },
                           onEnter: () => Navigator.pop(dialogContext, true),
                           onChanged: (_) {
                             setState(() {
@@ -779,13 +811,7 @@ class _FishingScreenState extends State<FishingScreen>
       if (mounted) setState(() => _collectionOpen = false);
     }
     if (!mounted || !enter) return;
-    final remembered = _lastCat;
-    final type = remembered != null &&
-            CatBreed.all.any((breed) => breed.id == remembered) &&
-            CampState.instance.unlocked(remembered)
-        ? remembered
-        : _cat;
-    await _startWithCat(type);
+    await _enterWithLastCat();
   }
 
   @override

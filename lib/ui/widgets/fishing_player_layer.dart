@@ -28,6 +28,7 @@ class FishingPlayerLayer extends StatelessWidget {
         if (_controller.showcase case final showcase?)
           FishingShowcaseView(
               showcase: showcase,
+              cat: _controller.player.cat,
               point: _river.toScreen(_controller.angler),
               catSize: (_river.island.ashore ? 84 : 114) * _river.scale,
               land: _river.island.ashore,
@@ -150,7 +151,8 @@ class FishingPlayerLayer extends StatelessWidget {
           // The catch flies into the cupped paws, then rides along with them.
           final t =
               Curves.easeInOut.transform(_controller.elapsed.clamp(0.0, 1.0));
-          final paws = _anglerSheetPoint(fishHoldPaws[_holdFrame]);
+          final paws = _anglerSheetPoint(
+              fishHoldPaws(_controller.player.cat, _holdFrame));
           final position =
               Offset.lerp(_river.toScreen(_controller.spot), paws, t)! -
                   Offset(0, math.sin(t * math.pi) * 45);
