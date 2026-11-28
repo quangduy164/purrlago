@@ -3,6 +3,7 @@ import 'dart:async';
 import '../design.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import '../../audio/game_audio.dart';
 import '../widgets/audio_settings_button.dart';
 
@@ -37,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   bool _exiting = false;
 
   Future<void> _exit() async {
-    if (_exiting) return;
+    if (kIsWeb || _exiting) return;
     _exiting = true;
     await GameAudio.instance.stopForExit();
     if (mounted) await SystemNavigator.pop();

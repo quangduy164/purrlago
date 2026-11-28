@@ -7,19 +7,25 @@ import '../../fishing/fishing_exploration.dart';
 import '../../fishing/fishing_island.dart';
 import '../../fishing/fishing_river.dart';
 import '../../fishing/river_sea_land.dart';
+import '../../fishing/fishing_player.dart';
+import '../../online/fishing_world.dart';
 import '../design.dart';
 
 /// Square minimap (a 3600-unit window following the player) or, with [full],
 /// the whole world at [size] wide. Fog hides cells not explored yet.
 class FishingMinimap extends StatefulWidget {
+  static const localColor = Color(0xFFFF8A3D);
+  static const peerColor = Color(0xFF49C7ED);
   const FishingMinimap(
       {super.key,
       required this.round,
       required this.frames,
+      this.world,
       this.size = 80,
       this.full = false});
   final FishingRiverRound round;
   final Listenable frames;
+  final FishingWorld? world;
   final double size;
   final bool full;
 
@@ -59,6 +65,7 @@ class _FishingMinimapState extends State<FishingMinimap> {
   void initState() {
     super.initState();
     widget.frames.addListener(_onFrame);
+    widget.world?.addListener(_onFrame);
   }
 
   @override
@@ -67,6 +74,10 @@ class _FishingMinimapState extends State<FishingMinimap> {
     if (old.frames != widget.frames) {
       old.frames.removeListener(_onFrame);
       widget.frames.addListener(_onFrame);
+    }
+    if (old.world != widget.world) {
+      old.world?.removeListener(_onFrame);
+      widget.world?.addListener(_onFrame);
     }
     _shown = null;
     _repaint.value++;
@@ -133,6 +144,7 @@ class _FishingMinimapState extends State<FishingMinimap> {
   @override
   void dispose() {
     widget.frames.removeListener(_onFrame);
+    widget.world?.removeListener(_onFrame);
     _repaint.dispose();
     _base.dispose();
     super.dispose();
@@ -153,15 +165,141 @@ class _FishingMinimapState extends State<FishingMinimap> {
       padding: const EdgeInsets.all(3),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(DS.radiusSm - 2),
-        child: RepaintBoundary(
-          child: CustomPaint(
-              size: Size(widget.size, height),
-              painter:
-                  _MinimapPainter(widget.round, _base, _repaint, widget.full)),
+        child: SizedBox(
+          width: widget.size,
+          height: height,
+          child: Stack(fit: StackFit.expand, children: [
+            RepaintBoundary(
+              child: CustomPaint(
+                  painter: _MinimapPainter(
+                      widget.round, _base, _repaint, widget.full)),
+            ),
+            _MinimapPlayers(
+                round: widget.round,
+                world: widget.world,
+                frames: _repaint,
+                full: widget.full),
+          ]),
         ),
       ),
     );
   }
+}
+
+({double scale, double left}) _mapView(
+    FishingRiverRound round, Size size, bool full) {
+  final span = full ? FishingRiver.length : FishingRiver.height;
+  return (
+    scale: size.width / span,
+    left: full
+        ? 0.0
+        : (round.cameraFocus.dx - span / 2)
+            .clamp(0.0, FishingRiver.length - span)
+            .toDouble()
+  );
+}
+
+/// Network markers have their own layer so a peer move never redraws the fog.
+class _MinimapPlayers extends StatelessWidget {
+  const _MinimapPlayers(
+      {required this.round,
+      required this.world,
+      required this.frames,
+      required this.full});
+  final FishingRiverRound round;
+  final FishingWorld? world;
+  final Listenable frames;
+  final bool full;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final size = Size(box.maxWidth, box.maxHeight);
+        return ListenableBuilder(
+            listenable: Listenable.merge([frames, world]),
+            builder: (context, _) {
+              final view = _mapView(round, size, full);
+              Offset project(Offset p) =>
+                  Offset((p.dx - view.left) * view.scale, p.dy * view.scale);
+              final children = <Widget>[];
+              if (world?.online == true) {
+                for (final peer in world!.peers.values) {
+                  final state = peer.target;
+                  // Indoor coordinates belong to another scene; show its entrance.
+                  final point = project(switch (state.location) {
+                    FishingPlayerLocation.cabin ||
+                    FishingPlayerLocation.bedroom =>
+                      FishingVisit.cabinShip.anchor,
+                    FishingPlayerLocation.parkour =>
+                      FishingIslandVisit.mountain,
+                    _ => state.position,
+                  });
+                  if (!Rect.fromLTWH(0, 0, size.width, size.height)
+                      .inflate(6)
+                      .contains(point)) {
+                    continue;
+                  }
+                  final indoors =
+                      state.location != FishingPlayerLocation.water &&
+                          state.location != FishingPlayerLocation.land;
+                  if (full) {
+                    final suffix =
+                        state.location == FishingPlayerLocation.parkour
+                            ? ' · Trong hang'
+                            : indoors
+                                ? ' · Trong thuyền'
+                                : '';
+                    children.add(Positioned(
+                      left: (point.dx - 60)
+                          .clamp(2.0, math.max(2.0, size.width - 122)),
+                      top: (point.dy - 24)
+                          .clamp(2.0, math.max(2.0, size.height - 22)),
+                      width: 120,
+                      child: Center(
+                          child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 4, vertical: 1),
+                        decoration: BoxDecoration(
+                            color: const Color(0xCC203F4C),
+                            borderRadius: BorderRadius.circular(4)),
+                        child: Text('${state.displayName}$suffix',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700)),
+                      )),
+                    ));
+                  }
+                  children.add(_dot(point,
+                      color: FishingMinimap.peerColor,
+                      hollow: indoors,
+                      key: ValueKey('map-peer:${peer.uid}')));
+                }
+              }
+              children.add(_dot(project(round.cameraFocus),
+                  color: FishingMinimap.localColor,
+                  key: const ValueKey('map-local')));
+              return IgnorePointer(
+                  child: Stack(clipBehavior: Clip.none, children: children));
+            });
+      });
+
+  Widget _dot(Offset point,
+          {required Color color, required Key key, bool hollow = false}) =>
+      Positioned(
+        key: key,
+        left: point.dx - 4.5,
+        top: point.dy - 4.5,
+        width: 9,
+        height: 9,
+        child: DecoratedBox(
+            decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: hollow ? Colors.white : color,
+          border: Border.all(color: hollow ? color : Colors.white, width: 1.5),
+        )),
+      );
 }
 
 class _MinimapPainter extends CustomPainter {
@@ -175,8 +313,6 @@ class _MinimapPainter extends CustomPainter {
     ..color = const Color(0xCCFFFFFF)
     ..style = PaintingStyle.stroke
     ..strokeWidth = 1.2;
-  static final _dot = Paint()..color = const Color(0xFFFF8A3D);
-  static final _dotRing = Paint()..color = const Color(0xFFFFFFFF);
   static final _quest = Paint()..color = const Color(0xFFFFD36B);
   static final _questEdge = Paint()
     ..color = const Color(0xFF6E4429)
@@ -185,13 +321,8 @@ class _MinimapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final span = full ? FishingRiver.length : FishingRiver.height;
-    final s = size.width / span;
-    final focus = round.cameraFocus;
-    final left = full
-        ? 0.0
-        : (focus.dx - span / 2)
-            .clamp(0.0, FishingRiver.length - span)
-            .toDouble();
+    final view = _mapView(round, size, full);
+    final s = view.scale, left = view.left;
     canvas.save();
     canvas.scale(s);
     canvas.translate(-left, 0);
@@ -233,8 +364,6 @@ class _MinimapPainter extends CustomPainter {
       canvas.drawPath(star, _quest);
       canvas.drawPath(star, _questEdge..strokeWidth = 1.2 / s);
     }
-    canvas.drawCircle(focus, 4.5 / s, _dotRing);
-    canvas.drawCircle(focus, 3 / s, _dot);
     canvas.restore();
   }
 

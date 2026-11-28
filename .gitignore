@@ -46,5 +46,4 @@ app.*.map.json
 # Platforms không dùng
 /linux/
 /macos/
-/web/
 /windows/

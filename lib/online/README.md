@@ -5,10 +5,14 @@ quests and daily rewards stay personal and local; nothing here can award them.
 
 ## Files
 
-- `firebase_session.dart`: Android-only Core/Auth/RTDB start in the
+- `firebase_session.dart`: Android/Web Core/Auth/RTDB start in the
   background after `runApp`; anonymous login, shared retry future. Failure
   never blocks offline play.
-- `fishing_world_directory.dart`: room codes (7 chars), home-code
+- `firebase_web_options.dart`: optional Web client options supplied with
+  `--dart-define-from-file=firebase/web-config.json`. Missing API key/app ID
+  keeps Web offline. Android still uses `google-services.json`. Setup and
+  authorized hosting domains: `firebase/README.md`.
+- `fishing_world_directory.dart`: room codes (7 digits), home-code
   reservation by transaction, world metadata, destination lookup. Starts no
   timers or subscriptions.
 - `fishing_world.dart`: live presence, admission (8 players, client-side),
@@ -34,8 +38,9 @@ credential. Joining needs the same `mapVersion` and a live host.
 
 - Starts after choosing a cat; ends on exit or app suspension. Arm
   `onDisconnect().remove()` before publishing; new connection ID after each
-  reconnect; ignore states older than 15 s. Losing the host or network
-  returns a visitor home.
+  reconnect; ignore states older than 15 s. A visitor who loses the room
+  (host left, network, error, app sent to background) leaves the fishing
+  mode and sees the reason in a dialog; the home trip is not saved over.
 - Sending: at most one write in flight, decisions every 125 ms. Ignore sprite
   frame/stamp changes and movement under 3 units; send the exact final spot
   when stopping. Idle heartbeat 1 s. Alone in the room: one full state, then
@@ -44,7 +49,16 @@ credential. Joining needs the same `mapVersion` and a live host.
 - Receiving: listen to child events on `sessions/{world}/players` (one player
   per event), skip your own UID, and read the full roster once so existing
   players are not announced as arrivals.
+- Remote positions interpolate between timestamped snapshots with a 500 ms
+  display buffer (at most 16 snapshots per peer), using server time rather than
+  a new ease-out on every packet. Facing and animation state follow the same
+  display timeline; freshness/sleep still read the latest `target`. Duplicate
+  and out-of-order packets are ignored. Scene changes/teleports reset the
+  buffer; missing packets hold the last endpoint without predicting collisions.
 - Remote cats animate locally; packets only carry state changes.
+- Remote boats reuse the local oar/water artwork (toy oar for paper boats,
+  paddle wheel for swans) and the peer's animation clock. Rowing follows the
+  buffered visual state and stops during fishing/ashore; no extra network field.
 - Interiors (cabin, cave) are separate location values; remote cats are
   drawn outdoors only.
 
@@ -77,3 +91,25 @@ credential. Joining needs the same `mapVersion` and a live host.
   top-level snapshot fields. Unknown display keys are preserved and ignored.
 - Never sync inventory, rewards, quests, camera or physics.
 - New shared authority needs explicit Rules.
+
+## Numeric room codes
+
+New clients allocate seven ASCII digits, stored as strings so leading zeros
+survive copying, lookup and persistence. The room field uses the numeric
+keyboard and digit-only input. Publish the numeric-code Rules before releasing
+these clients: legacy alphanumeric metadata migrates once to a reserved numeric
+code, preserving the same UID/world, creation time, host connections and display.
+Numeric codes are then stable. Reservation collisions retry; failed metadata
+writes reuse the saved reservation. Concurrent tabs keep the winning numeric
+code in a transaction. Old mappings are retained for older clients, but the new
+entry form accepts only digits. No inventory/progress data is rewritten.
+
+## Map presence
+
+The small and expanded fishing maps show online peers over the fog without
+revealing terrain or changing exploration saves. Outdoor markers use the latest
+validated world position; cabin/bedroom and parkour markers use their world
+entrances, never interior coordinates. The full map adds names and the current
+room code (host code when visiting) with a copy action. It listens to room
+updates even while gameplay is paused by the map. Peer markers are a separate
+widget layer; peer-only movement does not repaint the cached terrain/fog.

@@ -4,6 +4,7 @@ import 'fishing/player_identity.dart';
 import 'online/firebase_session.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'audio/game_audio.dart';
 
 import 'ui/design.dart';
@@ -21,12 +22,14 @@ Future<void> main() async {
   GameAudio.instance.initialize(preferences);
   // Khóa màn hình ngang và ẩn thanh hệ thống trước khung hình đầu tiên, để
   // trang chủ không bị dàn lại khi cửa sổ đổi kích thước.
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
-  // Ẩn status bar & navigation bar
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  if (!kIsWeb) {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+    // Ẩn status bar & navigation bar
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
 
   runApp(MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -34,7 +37,21 @@ Future<void> main() async {
     navigatorObservers: [homeRouteObserver],
     // Every route, dialog and game canvas is laid out in design units and
     // scaled to the real screen; see lib/ui/responsive.dart.
-    builder: (context, child) => UiScaleBox(child: child!),
+    builder: (context, child) {
+      final scaled = UiScaleBox(child: child!);
+      if (!kIsWeb) return scaled;
+      return Listener(
+        onPointerDown: (_) => GameAudio.instance.onUserGesture(),
+        child: Focus(
+          canRequestFocus: false,
+          onKeyEvent: (_, event) {
+            if (event is KeyDownEvent) GameAudio.instance.onUserGesture();
+            return KeyEventResult.ignored;
+          },
+          child: scaled,
+        ),
+      );
+    },
     home: const HomeScreen(),
   ));
   // Guest sign-in runs in the background; Home never waits for the network.

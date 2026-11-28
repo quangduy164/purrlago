@@ -41,13 +41,13 @@ class FishingChatBubbles extends StatelessWidget {
                     );
                   }
                   for (final peer in world.peers.values) {
-                    final location = peer.target.location;
+                    final location = peer.visual.location;
                     if (location == FishingPlayerLocation.water ||
                         location == FishingPlayerLocation.land) {
                       cats[peer.uid] = (
                         position: peer.position,
                         land: location == FishingPlayerLocation.land,
-                        cat: peer.target.cat,
+                        cat: peer.visual.cat,
                         local: false
                       );
                     }

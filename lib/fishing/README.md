@@ -54,11 +54,11 @@ in `lib/online/`.
   sightings in a 120° forward cone.
 - Legendary fish bite only in their home region. Legendary bait is x6;
   bad-luck protection multiplies by `1 + misses/30` up to x4
-  (`fishing_legend_misses_v1`). Bait is debited at the waiting-to-bite step:
+  (`fishing_legend_misses_v1`). After `legendPity` (60) misses the next cast
+  there is a guaranteed legendary and keeps the bait. Bait is debited at the waiting-to-bite step:
   cancelling before that is free, a failed debit fails the cast.
-- Clue hunts (`fishing_legendary_hunts.dart`) guarantee the species after a
-  qualifying cast and do not spend bait. Failed attempts never fall through
-  to another rare fish. All three legends must stay catchable.
+- No clue mini-games: legends come only from these odds. Moonfish gains no
+  line only while diving. All three legends must stay catchable.
 - `castPoint` follows the current heading and clips at obstacles and cave
   walls; never search opposite angles for a longer cast.
 - Fish-pulled boat motion uses `RiverProps.slide`; never `resolve`, which is
@@ -106,3 +106,6 @@ in `lib/online/`.
 - Cat selection warms only the chosen cat's needed sheets at normal decode
   sizes; never preload every breed.
 - After editing static art, hot restart or re-enter the mode to see it.
+
+Legendary hints live in the quest descriptions and journal notes. Do not show
+an automatic instruction banner when entering a legendary area.

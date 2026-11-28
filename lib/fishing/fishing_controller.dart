@@ -1,4 +1,3 @@
-import 'fishing_legendary_hunts.dart';
 import 'fishing_showcase.dart';
 import 'fishing_navigation.dart';
 export 'fishing_place.dart' show FishingVisit;
@@ -109,40 +108,6 @@ class FishingController extends ChangeNotifier {
   }
 
   final activities = FishingActivities();
-  final legendaryHunts = FishingLegendaryHunts();
-  FishingLegendarySign? _huntCast;
-  bool get huntsUnlocked =>
-      quests.isCompleted(FishingQuest.exploreWorld) ||
-      FishSpecies.legendary.any((fish) => collection.countOf(fish) > 0);
-  String? get legendaryCue {
-    if (!canSail || shoreFishing || river.cabin.inside || river.cave.inside) {
-      return null;
-    }
-    if (legendaryHunts.notice case final notice?) return notice;
-    final sign = legendaryHunts.nearby(angler);
-    if (sign == null) return null;
-    if ((sign.position - angler).distance < 110) {
-      return 'Lùi thuyền một chút để thả câu vào dấu vết';
-    }
-    if (sign.ready &&
-        sign.fish != FishSpecies.moonfish &&
-        _huntTarget == null) {
-      return 'Hướng thuyền về dấu vết, tìm góc thả câu không bị cản';
-    }
-    return sign.cue;
-  }
-
-  FishingLegendarySign? get _huntTarget => shoreFishing
-      ? null
-      : legendaryHunts.castTarget(angler, _castDirection,
-          canReach: (p) =>
-              river.props.clearLine(angler, p) &&
-              (river.clipCast(angler, p,
-                              caveOnly: FishingRiver.inCave(angler)) -
-                          p)
-                      .distance <
-                  8);
-
   bool _activeWater = false, _shoreCastPending = false;
   FishFightMove? _soundMove;
 
@@ -427,24 +392,16 @@ class FishingController extends ChangeNotifier {
     if (canSail && (river.boat - FishingIslandVisit.mooring).distance < 600) {
       return 'Bấm cầu gỗ trên đảo để cập bến khám phá';
     }
-    if (canSail && !island.ashore) {
-      final sign = legendaryHunts.nearby(angler);
-      if (sign != null) return sign.cue;
-    }
     return switch (_phase) {
       FishingPhase.ready => river.moving
           ? 'Đang chèo · Bấm cần câu góc phải để câu tại đây'
           : _nearbyCastActivity(angler, _castDirection) != null
               ? 'Có cá động gần đây! Bấm cần câu để thử vận may'
               : 'Bấm nước để chèo · Bấm bờ để xuống đi bộ',
-      FishingPhase.casting => _huntCast != null
-          ? 'Thả câu đúng dấu vết huyền thoại…'
-          : _activeWater
-              ? 'Thả vào chỗ cá động · Cơ hội cá hiếm tăng!'
-              : 'Mèo đang thả cần…',
-      FishingPhase.waiting => _huntCast != null
-          ? 'Giữ yên, chờ phao chìm rồi giật cần'
-          : 'Chờ phao động rồi bấm giật cần',
+      FishingPhase.casting => _activeWater
+          ? 'Thả vào chỗ cá động · Cơ hội cá hiếm tăng!'
+          : 'Mèo đang thả cần…',
+      FishingPhase.waiting => 'Chờ phao động rồi bấm giật cần',
       FishingPhase.bite => 'Cá cắn! Bấm nút giật cần!',
       FishingPhase.reeling => '',
       FishingPhase.saving => _error ?? 'Đang cất cá vào giỏ…',
@@ -484,7 +441,6 @@ class FishingController extends ChangeNotifier {
 
   void cancelCast() {
     if (_preparingCast) return;
-    _huntCast = null;
     _castBaited = false;
     _shoreCastPending = false;
     if (!active || _phase == FishingPhase.saving) return;
@@ -613,17 +569,6 @@ class FishingController extends ChangeNotifier {
   }
 
   void update(double dt) {
-    legendaryHunts.update(dt,
-        clock: FishingActivities.worldClock(),
-        hour: _worldHour,
-        player: angler,
-        moving: river.moving || river.island.walking,
-        speed: river.speed,
-        enabled: huntsUnlocked &&
-            !shoreFishing &&
-            !river.cabin.inside &&
-            !river.cave.inside &&
-            canSail);
     if (showcase != null) {
       _showcaseLeft -= dt;
       if (_showcaseLeft <= 0 || river.cabin.inside || river.cave.inside) {
@@ -716,8 +661,9 @@ class FishingController extends ChangeNotifier {
           _comboTime = 0;
           if (_tension > _sweetCenter + sweetWidth) _combo = 0;
         }
+        // Moonfish gains no line only while it is diving out of sight.
         final moonHidden = _fish == FishSpecies.moonfish &&
-            behavior.move != FishFightMove.rest;
+            behavior.move == FishFightMove.dive;
         final baseReelRate = _pulling && moonHidden
             ? 0.0
             : !_pulling
@@ -840,7 +786,9 @@ class FishingController extends ChangeNotifier {
               (!FishingRiver.inCave(location) || FishingRiver.inCave(target)));
 
   /// Bad-luck protection: casts in legendary water without one. Each miss
-  /// adds 1/30 to the legendary odds (up to x4); a legendary catch resets it.
+  /// adds 1/30 to the legendary odds (up to x4); after [legendPity] misses the
+  /// next cast there is a legendary. A legendary catch resets it.
+  static const legendPity = 60;
   static const legendMissKey = 'fishing_legend_misses_v1';
   late int _legendMisses = collection.preferences.getInt(legendMissKey) ?? 0;
   double get legendaryBoost => 1 + math.min(_legendMisses, 90) / 30;
@@ -882,7 +830,6 @@ class FishingController extends ChangeNotifier {
       }
       if (_disposed) return;
       _castBaited = false;
-      if (_huntCast case final sign?) legendaryHunts.consume(sign);
       _setPhase(FishingPhase.bite);
       _vibrate(HapticFeedback.mediumImpact);
     } catch (_) {
@@ -909,28 +856,15 @@ class FishingController extends ChangeNotifier {
     if (shoreFishing) {
       river.island.facingRight = _spot.dx >= location.dx;
     }
-    final attempt = legendaryHunts.attempt(location, direction,
-        canReach: (p) =>
-            river.props.clearLine(location, p) &&
-            (river.clipCast(location, p,
-                            caveOnly: FishingRiver.inCave(location)) -
-                        p)
-                    .distance <
-                8);
-    if (attempt.error case final error?) {
-      _castBaited = false;
-      _huntCast = null;
-      _lose(error);
-      notifyListeners();
-      return;
-    }
-    _huntCast = attempt.target;
-    // Clue casts already guarantee a legendary; save optional bait for random casts.
-    _castBaited = baited && _huntCast == null;
-    final activity = _huntCast == null && !shoreFishing
-        ? _nearbyCastActivity(location, direction)
+    final weights =
+        FishingRiver.catchWeights(location.dx, _worldHour, y: location.dy);
+    final pity = !beginner && _legendMisses >= legendPity
+        ? FishSpecies.legendary.where((f) => (weights[f] ?? 0) > 0).firstOrNull
         : null;
-    if (_huntCast case final sign?) _spot = sign.position;
+    // A guaranteed catch keeps the optional bait for a later random cast.
+    _castBaited = baited && pity == null;
+    final activity =
+        !shoreFishing ? _nearbyCastActivity(location, direction) : null;
     _activeWater = activity != null;
     if (activity != null) {
       if ((activity.position - location).distance >= 110) {
@@ -941,7 +875,7 @@ class FishingController extends ChangeNotifier {
     _castOffset = _spot - location;
     // The boat's casting location owns the pool, even if the float lands
     // across a regional boundary or the fish later pulls the boat elsewhere.
-    _fish = _huntCast?.fish ??
+    _fish = pity ??
         (beginner && !baited
             ? (FishingRiver.caveBlend(location.dx, y: location.dy) > .1
                 ? FishSpecies.catfish

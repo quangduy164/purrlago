@@ -1,0 +1,36 @@
+{
+  "name": "Meow Shelter",
+  "short_name": "Meow Shelter",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFF4DA",
+  "theme_color": "#F08A3A",
+  "description": "Chăm trại mèo, câu cá và khám phá cùng bạn bè.",
+  "orientation": "landscape",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/Icon-192.png?v=meow-paw",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png?v=meow-paw",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png?v=meow-paw",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png?v=meow-paw",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "vi"
+}

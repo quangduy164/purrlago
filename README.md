@@ -2,7 +2,7 @@
 
 Game chăm sóc và giải cứu mèo viết bằng **Flutter** và **Flame**. Người chơi câu cá, dụ mèo về đúng ổ, vượt chướng ngại trên đường về nhà và dẫn cả đàn mèo qua nhiều khu vực. Trại mèo là nơi mua mèo, trang trí và tăng độ thân thiết.
 
-Ứng dụng dùng giao diện tiếng Việt, khóa chiều ngang và ẩn thanh trạng thái/điều hướng hệ thống. Tiến trình được lưu cục bộ; hiện không có tài khoản hay máy chủ đồng bộ dữ liệu.
+Ứng dụng dùng giao diện tiếng Việt, ưu tiên màn hình ngang. Android khóa chiều ngang và ẩn thanh hệ thống; bản web theo kích thước cửa sổ trình duyệt. Tiến trình được lưu cục bộ; Firebase hỗ trợ phòng câu cá, vị trí người chơi, thời gian/thời tiết và chat, không đồng bộ kho đồ hay xu.
 
 ## Công nghệ và môi trường
 
@@ -15,7 +15,7 @@ Game chăm sóc và giải cứu mèo viết bằng **Flutter** và **Flame**. N
 | `flame_audio` `^2.12.2` | Nhạc nền và hiệu ứng âm thanh |
 | `CustomPainter` / `Canvas` | Phong cảnh, vật cản, icon và hiệu ứng kỹ năng |
 
-Repo có cấu hình **Android** và **iOS**. Môi trường đã kiểm tra dùng Flutter **3.50.0**, Dart **3.14.0**; giới hạn Dart trong `pubspec.yaml` là `>=3.4.4 <4.0.0`. Chưa có cấu hình Web hoặc desktop trong repo.
+Repo có cấu hình **Android**, **Web** và **iOS**. Môi trường đã kiểm tra dùng Flutter **3.50.0**, Dart **3.14.0**; giới hạn Dart trong `pubspec.yaml` là `>=3.4.4 <4.0.0`. Chưa có cấu hình desktop trong repo.
 
 ## Cài đặt và chạy
 
@@ -35,6 +35,38 @@ flutter run -d <device-id>
 ```
 
 Chạy iOS cần macOS, Xcode và môi trường CocoaPods phù hợp. Repo có thư mục `ios/`, nhưng chưa xác nhận bản iOS đã được kiểm thử trên thiết bị.
+
+## Chạy và build Web
+
+```sh
+flutter run -d chrome --dart-define-from-file=firebase/web-config.json
+flutter build web --release --no-web-resources-cdn --dart-define-from-file=firebase/web-config.json
+```
+
+Bản web xuất ra `build/web/`. Để thử bản release trên máy:
+
+```sh
+python -m http.server 8080 --directory build/web --bind 127.0.0.1
+```
+
+Mở `http://localhost:8080`; không mở trực tiếp `index.html` bằng `file://`.
+Có thể đưa toàn bộ `build/web/` lên hosting tĩnh có HTTPS. Nếu đặt trong thư mục
+con, thêm `--base-href /ten-thu-muc/` khi build. `firebase.json` cũng đã có cấu
+hình Hosting; chỉ chạy deploy khi muốn xuất bản thật:
+
+```sh
+firebase deploy --only hosting --project meow-shelter-428db
+```
+
+- Chưa điền Firebase Web thì vẫn chơi offline. Xem `firebase/README.md` để
+  đăng ký ứng dụng Web và điền `firebase/web-config.json` trước khi chơi online.
+- Âm thanh bắt đầu sau lần chạm/click hoặc nhấn phím đầu tiên; chuyển tab sẽ
+  tạm tắt âm thanh. Game dùng chung thao tác chuột/chạm với bản Android.
+- Lưu game nằm trong bộ nhớ trình duyệt theo từng tên miền/cổng, độc lập với
+  Android. Xóa dữ liệu trang hoặc dùng chế độ riêng tư có thể làm mất tiến trình.
+- Nên chơi ở cửa sổ ngang; trình duyệt không đảm bảo khóa hướng màn hình.
+- Chơi offline nghĩa là luật chơi không cần Firebase; chưa có service worker
+  để đảm bảo mở lại trang khi hoàn toàn mất mạng.
 
 ## Chế độ chơi
 

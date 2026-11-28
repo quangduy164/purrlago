@@ -3,11 +3,13 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 
+import 'firebase_web_options.dart';
+
 /// Authenticated is an identity state, not proof of an active connection.
 /// World presence will use RTDB .info/connected when world sync is added.
 enum FirebaseSessionStatus { unavailable, connecting, authenticated }
 
-/// Android guest login, independent of game rules and local save data.
+/// Android/Web guest login, independent of game rules and local save data.
 /// Starts at app launch. Entering/resuming fishing retries failures;
 /// no network work blocks play.
 class FirebaseSession {
@@ -28,12 +30,20 @@ class FirebaseSession {
       });
 
   Future<bool> _connect() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
+    if (!kIsWeb && defaultTargetPlatform != TargetPlatform.android) {
+      return false;
+    }
+    final options = kIsWeb ? FirebaseWebOptions.current : null;
+    if (kIsWeb && options == null) {
+      debugPrint('Firebase Web is not configured; continuing offline. '
+          'See firebase/README.md.');
+      return false;
+    }
     status.value = FirebaseSessionStatus.connecting;
     try {
       // Android options come from google-services.json via the Gradle plugin.
       final app = Firebase.apps.isEmpty
-          ? await Firebase.initializeApp()
+          ? await Firebase.initializeApp(options: options)
           : Firebase.app();
       _auth = FirebaseAuth.instanceFor(app: app);
       _database =

@@ -157,7 +157,7 @@ class FishingFight {
               pullMultiplier: .65);
         }
         return FishingFight(FishFightMove.orbit, .3,
-            'Ánh bạc còn mờ · Ghìm thuyền, chờ sáng mới kéo',
+            'Cá lượn vòng · Ghìm thuyền rồi kéo đều',
             lateral: math.sin((t - 4.6) * math.pi / 1.6) * .7);
       default:
         return const FishingFight(

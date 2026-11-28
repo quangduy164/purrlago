@@ -148,19 +148,30 @@ class FishingPeerSnapshot {
 
 /// Interpolated display state; never feeds back into local physics.
 class FishingPeer {
-  FishingPeer(this.uid, this.target)
+  FishingPeer(this.uid, this.target, {int? nowMs})
       : position = target.position,
         boatPosition = target.boatPosition,
-        _firstFrame = target.pose.$3;
+        _firstFrame = target.pose.$3,
+        _visual = target,
+        _samples = [target],
+        _clock = (nowMs ?? target.stamp).toDouble();
+  // Single-flight Firebase writes arrive ~250 ms apart in live testing.
+  // Buffer two intervals without increasing network writes.
+  static const interpolationDelayMs = 500;
   final String uid;
   FishingPeerSnapshot target;
+  FishingPeerSnapshot _visual;
+  FishingPeerSnapshot get visual => _visual;
+  final List<FishingPeerSnapshot> _samples;
+  double _clock;
   Offset position, boatPosition;
   double _animationTime = 0;
+  double get animationClock => _animationTime;
   int _firstFrame;
 
   FishingPlayerPose get pose {
-    final (action, frames, _) = target.pose;
-    if (target.display['animating'] == false) return target.pose;
+    final (action, frames, _) = visual.pose;
+    if (visual.display['animating'] == false) return visual.pose;
     final fps = switch (action) {
       'idle' => 7.0,
       'walk' || 'run' => 10.0,
@@ -175,7 +186,7 @@ class FishingPeer {
     final frame = _firstFrame + (_animationTime * fps).floor();
     final once =
         const {'jump', 'roll', 'fish-cast', 'drop-wrong'}.contains(action);
-    if (action == 'fish-hold' && target.display['showcase'] != null) {
+    if (action == 'fish-hold' && visual.display['showcase'] != null) {
       return (action, frames, 1 + (_animationTime * 3).floor() % 2);
     }
     if (action == 'fish-hold') {
@@ -193,29 +204,62 @@ class FishingPeer {
   }
 
   void accept(FishingPeerSnapshot next) {
-    if (next.stamp < target.stamp) return;
+    // Roster changes can deliver the same snapshot again for another player.
+    if (next.stamp <= target.stamp) return;
     if (next.location != target.location ||
-        (next.position - position).distance > 600) {
+        (next.position - target.position).distance > 600 ||
+        (next.boatPosition - target.boatPosition).distance > 600) {
+      _samples.clear();
       position = next.position;
-    }
-    if ((next.boatPosition - boatPosition).distance > 600) {
       boatPosition = next.boatPosition;
+      _selectVisual(next);
     }
-    if (next.cat != target.cat ||
-        next.location != target.location ||
-        next.pose.$1 != target.pose.$1 ||
-        next.display['animating'] != target.display['animating'] ||
-        next.display['pose'] != target.display['pose']) {
+    target = next;
+    _samples.add(next);
+    // Bound memory while a collection dialog pauses rendering.
+    if (_samples.length > 16) _samples.removeAt(0);
+  }
+
+  void _selectVisual(FishingPeerSnapshot next) {
+    if (next.cat != visual.cat ||
+        next.location != visual.location ||
+        next.pose.$1 != visual.pose.$1 ||
+        next.display['animating'] != visual.display['animating'] ||
+        next.display['pose'] != visual.display['pose']) {
       _animationTime = 0;
       _firstFrame = next.pose.$3;
     }
-    target = next;
+    _visual = next;
   }
 
-  void update(double dt) {
+  void update(double dt, {int? nowMs}) {
+    if (!dt.isFinite || dt < 0) return;
     _animationTime += dt;
-    final k = 1 - math.exp(-14 * dt);
-    position = Offset.lerp(position, target.position, k)!;
-    boatPosition = Offset.lerp(boatPosition, target.boatPosition, k)!;
+    _clock = math.max(_clock, nowMs?.toDouble() ?? _clock + dt * 1000);
+    final renderAt = _clock - interpolationDelayMs;
+    while (_samples.length > 1 && _samples[1].stamp <= renderAt) {
+      _samples.removeAt(0);
+    }
+    final from = _samples.first;
+    if (_samples.length == 1) {
+      _selectVisual(from);
+      // Hold the endpoint if packets stop; never invent motion through terrain.
+      position = from.position;
+      boatPosition = from.boatPosition;
+      return;
+    }
+    final to = _samples[1];
+    bool traveling(FishingPeerSnapshot s) =>
+        s.rowing || const {'walk', 'run'}.contains(s.pose.$1);
+    // Idle heartbeats are 1 s apart: motion starts near the new packet,
+    // not all the way back at the last idle heartbeat.
+    final startsMoving = !traveling(from) && traveling(to);
+    final fromStamp = startsMoving && to.stamp - from.stamp > 250
+        ? to.stamp - 125
+        : from.stamp;
+    final t = ((renderAt - fromStamp) / (to.stamp - fromStamp)).clamp(0.0, 1.0);
+    _selectVisual(startsMoving && t > 0 ? to : from);
+    position = Offset.lerp(from.position, to.position, t)!;
+    boatPosition = Offset.lerp(from.boatPosition, to.boatPosition, t)!;
   }
 }

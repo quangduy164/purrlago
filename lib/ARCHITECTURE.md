@@ -125,8 +125,27 @@ option, a system and a painter in `world/`:
 - Input dialogs follow the `GameDialog` keyboard contract in DESIGN.md; keep
   focused fields mounted and never switch the scroll wrapper on keyboard state.
 
-Validation: `flutter analyze lib` and Android builds. Use temporary tests
+Validation: `flutter analyze lib`, Android and Web builds. Use temporary tests
 outside the repo; do not add project-local tools or test files.
+
+## Web
+
+- Web icons are rendered from `android/app/src/main/res/drawable/ic_launcher_logo.xml`,
+  matching the paw artwork in `CatBadgePainter`; legacy mipmap PNGs still contain
+  the Flutter placeholder and must not be used as the logo source.
+- `web/` owns the browser entry, manifest and app icons. Build/run commands
+  and Firebase Web setup are in the root README and `firebase/README.md`.
+- Use the same gameplay, asset caches and responsive layout on Android/Web;
+  no duplicate game loop or platform-specific save keys. Web preferences live
+  in browser storage, separate from Android and other browser origins.
+- Native orientation/system-UI calls and app exit are skipped in browsers.
+  Web audio starts after pointer/keyboard input and uses one effect player
+  instead of prewarming one AudioContext per sound. Keep native low-latency
+  players unchanged. Lifecycle muting applies to both platforms.
+- Firebase Web needs its own registered app ID, not the Android app ID.
+  Missing Web options must leave offline play available. Never embed service
+  account credentials; Web client config is public and RTDB Rules authorize
+  access. Web and Android use the same room schema and map version.
 
 ## Assets
 

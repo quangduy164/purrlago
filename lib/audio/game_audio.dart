@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum GameSound {
@@ -172,6 +173,7 @@ class GameAudio with WidgetsBindingObserver {
   bool _reeling = false;
   bool _foreground = true, _musicLoaded = false, _homeActive = false;
   bool _exiting = false;
+  bool _userActivated = !kIsWeb;
   Future<void> _pending = Future.value();
   Future<void> _effectPending = Future.value();
   // One operation chain per sound so a slow sound never delays another.
@@ -206,7 +208,15 @@ class GameAudio with WidgetsBindingObserver {
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
     _enqueue(_sync);
-    _warmup = _warmEffects();
+    // Web effects share one player; do not create 93 browser AudioContexts.
+    if (!kIsWeb) _warmup = _warmEffects();
+  }
+
+  /// Browsers require user activation before audio playback.
+  void onUserGesture() {
+    if (_userActivated || _preferences == null) return;
+    _userActivated = true;
+    unawaited(_enqueue(_sync));
   }
 
   Future<void> setMusicVolume(double value) {
@@ -256,6 +266,7 @@ class GameAudio with WidgetsBindingObserver {
   }
 
   Future<void> _sync() async {
+    if (!_userActivated) return;
     if (!_foreground) {
       await _silence();
       return;
@@ -351,6 +362,7 @@ class GameAudio with WidgetsBindingObserver {
 
   Future<void> _syncReel() async {
     if (!_reeling ||
+        !_userActivated ||
         !_foreground ||
         effectsVolume.value == 0 ||
         _preferences == null) {
@@ -384,6 +396,7 @@ class GameAudio with WidgetsBindingObserver {
   Future<void> _syncAmbient() async {
     final name = _ambient;
     if (name == null ||
+        !_userActivated ||
         !_foreground ||
         effectsVolume.value == 0 ||
         _preferences == null) {
@@ -459,7 +472,10 @@ class GameAudio with WidgetsBindingObserver {
   }
 
   bool get _effectsAudible =>
-      _preferences != null && _foreground && effectsVolume.value > 0;
+      _preferences != null &&
+      _userActivated &&
+      _foreground &&
+      effectsVolume.value > 0;
 
   // Only touches the platform when the volume really changed.
   Future<void> _applyEffectVolume(AudioPlayer player) async {
@@ -484,6 +500,22 @@ class GameAudio with WidgetsBindingObserver {
     final requested = _rescueClock.elapsedMilliseconds;
     if (sound == GameSound.click && requested < _gameplaySoundUntil) return;
     final request = ++_effectRequest;
+    if (kIsWeb) {
+      unawaited(_enqueueEffect(() async {
+        bool stale() => !_effectsAudible || request != _effectRequest;
+        if (stale()) return;
+        final effect =
+            _effect ??= AudioPlayer()..audioCache = FlameAudio.audioCache;
+        await effect.stop();
+        await effect.setReleaseMode(ReleaseMode.stop);
+        await effect.setSource(AssetSource('${sound.name}.wav'));
+        if (stale()) return;
+        await _applyEffectVolume(effect);
+        await effect.resume();
+        if (stale()) await effect.stop();
+      }));
+      return;
+    }
     unawaited(_onEffectChain(sound, () async {
       bool stale() =>
           !_effectsAudible ||
@@ -565,6 +597,7 @@ class GameAudio with WidgetsBindingObserver {
     _effectChains.clear();
     _effectVolumes.clear();
     await _music?.dispose();
+    if (kIsWeb) await _effect?.dispose();
     for (final player in _effectPlayers.values.toList()) {
       await (await player).dispose();
     }

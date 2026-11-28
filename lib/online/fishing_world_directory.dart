@@ -11,13 +11,13 @@ class FishingWorldDirectory {
   Map<String, dynamic> get homeDisplay => _homeDisplay;
 
   static String newCode() {
-    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     final rng = Random.secure();
-    return List.generate(7, (_) => letters[rng.nextInt(letters.length)]).join();
+    return List.generate(7, (_) => rng.nextInt(10)).join();
   }
 
-  static String normalizeCode(String code) => code.trim().toUpperCase();
-  static bool validCode(String code) =>
+  static String normalizeCode(String code) => code.trim();
+  static bool validCode(String code) => RegExp(r'^[0-9]{7}$').hasMatch(code);
+  static bool _legacyCode(String code) =>
       RegExp(r'^[A-HJ-NP-Z2-9]{7}$').hasMatch(code);
 
   Future<String> ensureHome(FirebaseDatabase database, String uid,
@@ -27,15 +27,18 @@ class FishingWorldDirectory {
     final existing = await ref.get().timeout(const Duration(seconds: 10));
     if (existing.exists) {
       final code = existing.child('code').value;
-      if (code is! String || !validCode(code)) {
+      if (code is! String || (!validCode(code) && !_legacyCode(code))) {
         throw StateError('Invalid world code');
       }
       _homeDisplay = VisualState.decode(existing.child('display').value) ?? {};
-      await ref.update({
-        'mapVersion': mapVersion,
-        'display': encodeDisplay()
-      }).timeout(const Duration(seconds: 10));
-      return code;
+      if (validCode(code)) {
+        await ref.update({
+          'mapVersion': mapVersion,
+          'display': encodeDisplay()
+        }).timeout(const Duration(seconds: 10));
+        await preferences.setString('fishing_world_code_$uid', code);
+        return code;
+      }
     }
     final cached = preferences.getString('fishing_world_code_$uid');
     for (var attempt = 0; attempt < 8; attempt++) {
@@ -50,13 +53,34 @@ class FishingWorldDirectory {
       if (!reserved.committed) continue;
       // Remember a reservation before creating metadata, so retries reuse it.
       await preferences.setString('fishing_world_code_$uid', code);
-      await ref.update({
-        'code': code,
-        'mapVersion': mapVersion,
-        'createdAt': ServerValue.timestamp,
-        'display': encodeDisplay()
+      // A second tab may migrate the same UID first. Keep its numeric code
+      // and preserve creation time, host connections and all other metadata.
+      final saved = await ref.runTransaction((value) {
+        if (value != null && value is! Map) return Transaction.abort();
+        final state = value == null
+            ? <String, dynamic>{}
+            : Map<String, dynamic>.from(value as Map);
+        final current = state['code'];
+        if (current != null &&
+            (current is! String ||
+                (!validCode(current) && !_legacyCode(current)))) {
+          return Transaction.abort();
+        }
+        return Transaction.success({
+          ...state,
+          'code': current is String && validCode(current) ? current : code,
+          'mapVersion': mapVersion,
+          if (!state.containsKey('createdAt'))
+            'createdAt': ServerValue.timestamp,
+          'display': encodeDisplay(),
+        });
       }).timeout(const Duration(seconds: 10));
-      return code;
+      final result = saved.snapshot.child('code').value;
+      if (!saved.committed || result is! String || !validCode(result)) {
+        throw StateError('Could not save numeric world code');
+      }
+      await preferences.setString('fishing_world_code_$uid', result);
+      return result;
     }
     throw StateError('Could not allocate a world code');
   }

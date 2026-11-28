@@ -6,7 +6,7 @@ Project: `meow-shelter-428db` (Singapore).
 2. Replace the editor contents with `database.rules.json` in this folder.
 3. Click Publish. Anonymous Authentication must already be enabled.
 4. Install the new APK on two devices and open the fishing cat-selection screen.
-5. Tap the social button below Home to open the destination dialog. Copy device A's seven-character world code, then
+5. Tap the social button below Home to open the destination dialog. Copy device A's seven-digit world code, then
    choose a cat on A to start its home world. On B open the map/code dialog, enter A's code, close it
    and choose a cat. The host must be actively fishing for a guest to enter.
 6. Move each boat, go ashore and test airplane mode. Leave via Home and reopen
@@ -86,3 +86,41 @@ check a typed message, quick phrase, unread badge and 4-second outdoor bubble.
 Names should match the camp nicknames. Test leaving/rejoining, airplane mode
 and typing with a landscape keyboard. Chat in the cabin/parkour is available
 through the panel; speech bubbles follow outdoor avatars only.
+
+## Firebase Web
+
+Android continues to use `android/app/google-services.json`. Web needs a
+registered **Web app** in the same Firebase project; never reuse the Android
+app ID and never put a service account/private key in the client.
+
+1. Firebase Console > Project settings > General > Your apps > Add app > Web
+   (`</>`). Name it `Meow Shelter Web`. Hosting registration is optional.
+2. Copy the Web `firebaseConfig` values into `firebase/web-config.json`:
+   `apiKey` -> `FIREBASE_API_KEY`, `appId` -> `FIREBASE_APP_ID`, and
+   `messagingSenderId` -> `FIREBASE_MESSAGING_SENDER_ID`. The project ID,
+   auth domain and database URL already match `meow-shelter-428db`.
+   Client configuration is public; access is protected by Auth and RTDB Rules.
+3. Authentication > Settings > Authorized domains: add `localhost` for local
+   testing and your deployment domain if absent. Keep Anonymous sign-in enabled.
+4. Run/build with `--dart-define-from-file=firebase/web-config.json` (root
+   README). FlutterFire loads its Web SDK; do not add duplicate Firebase scripts
+   to `web/index.html` or install npm packages in this Flutter project.
+5. Test Android and Web in the same room: move, chat, disconnect and leave.
+   No database schema/rule change is needed just to add Web.
+
+Empty Web API key/app ID leaves the game offline without blocking startup.
+Web saves and anonymous identity are separate from Android and other browser
+profiles/origins. Hosting configuration is prepared in `firebase.json`;
+`firebase deploy --only hosting` publishes Web without changing RTDB Rules.
+
+## Numeric room code migration
+
+Publish `database.rules.json` before using the numeric-code client. Only the
+`worldCodes/$code` validator and `worlds/$world/code` validator changed: both
+recognize seven digits (including 0/1 and leading zeros); legacy formats remain
+accepted for compatibility. An owner may replace a legacy code exactly once
+with a numeric code already reserved to their own UID. A numeric primary code
+cannot change, another UID cannot claim it, and creation time stays immutable.
+The client migrates existing worlds on the next room setup; old mappings remain
+aliases so older clients can still resolve the original code. Other Rules,
+including chat and presence access, are unchanged.

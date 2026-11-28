@@ -126,7 +126,9 @@ class FishingWorld extends ChangeNotifier {
       if (_disposed) return;
       _uid = FirebaseSession.instance.uid;
       _db = FirebaseSession.instance.database;
-      homeCode = preferences.getString('fishing_world_code_$_uid');
+      final cachedCode = preferences.getString('fishing_world_code_$_uid');
+      homeCode =
+          cachedCode != null && validCode(cachedCode) ? cachedCode : null;
       final offset = await _db!
           .ref('.info/serverTimeOffset')
           .once()
@@ -379,7 +381,7 @@ class FishingWorld extends ChangeNotifier {
         });
         _hostSub = _db!.ref('worlds/$id/hosts').onValue.listen((event) {
           if (_valid(epoch) && !event.snapshot.exists) {
-            error = 'Chủ phòng đã rời đi. Bạn đã về phòng của mình.';
+            error = 'Chủ phòng đã rời đi.';
             _hostMissing = true;
             unawaited(goHome());
           }
@@ -406,7 +408,7 @@ class FishingWorld extends ChangeNotifier {
   Future<bool> visit(String input) async {
     final code = normalizeCode(input);
     if (!validCode(code)) {
-      error = 'Nhập mã gồm 7 chữ hoặc số.';
+      error = 'Nhập mã gồm 7 chữ số.';
       _notify();
       return false;
     }
@@ -641,7 +643,7 @@ class FishingWorld extends ChangeNotifier {
       if (peers.containsKey(entry.key)) {
         peers[entry.key]!.accept(entry.value);
       } else {
-        peers[entry.key] = FishingPeer(entry.key, entry.value);
+        peers[entry.key] = FishingPeer(entry.key, entry.value, nowMs: now);
       }
     }
     _notify();
@@ -698,8 +700,9 @@ class FishingWorld extends ChangeNotifier {
         unawaited(_publishSleep());
       }
     }
+    final now = serverNow;
     for (final peer in peers.values) {
-      peer.update(dt);
+      peer.update(dt, nowMs: now);
     }
   }
 

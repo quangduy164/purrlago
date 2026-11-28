@@ -16,6 +16,7 @@ import 'dart:math' as math;
 import '../../online/firebase_session.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 
 import '../../camp/camp_state.dart';
 import '../../fishing/fishing_player.dart';
@@ -92,7 +93,6 @@ class _FishingScreenState extends State<FishingScreen>
         _controller.phase == FishingPhase.caught && _controller.elapsed >= 1,
         _area,
         _controller.tutorialStep,
-        _controller.legendaryCue,
         _questToast,
       );
 
@@ -194,7 +194,7 @@ class _FishingScreenState extends State<FishingScreen>
     String? best;
     var bestDistance = 420.0;
     for (final peer in _world.peers.values) {
-      final location = peer.target.location;
+      final location = peer.visual.location;
       if (location != FishingPlayerLocation.water &&
           location != FishingPlayerLocation.land) {
         continue;
@@ -305,7 +305,8 @@ class _FishingScreenState extends State<FishingScreen>
   }
 
   void _saveTrip() {
-    if (_choosingCat || _world.visiting) return;
+    // After a kick the river still holds the friend's map; never save it.
+    if (_choosingCat || _world.visiting || _kicked) return;
     _sinceSave = 0;
     _savedBoat = _river.boat;
     FishingTrip.save(FishCollection.instance.preferences, _river, _cat);
@@ -327,7 +328,38 @@ class _FishingScreenState extends State<FishingScreen>
     _lastTick = null;
   }
 
+  bool _kicked = false;
+
+  /// Losing a friend's room during play leaves the mode instead of loading
+  /// the home map, then explains why on the previous screen.
+  void _leaveRoom() {
+    if (_kicked || !mounted) return;
+    _kicked = true;
+    _ticker.stop();
+    final message = _world.error ?? 'Mất kết nối với phòng của bạn bè.';
+    final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
+    navigator.popUntil((r) => r == route);
+    navigator.pop();
+    unawaited(showGameDialog<void>(
+        context: navigator.context,
+        builder: (context) => GameDialog(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Đã rời phòng', style: DS.title),
+              const SizedBox(height: DS.spaceSm),
+              Text(message, style: DS.bodyText, textAlign: TextAlign.center),
+              const SizedBox(height: DS.spaceLg),
+              ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Đóng')),
+            ]))));
+  }
+
   void _worldChanged(bool visiting) {
+    if (!visiting && !_choosingCat) {
+      _leaveRoom();
+      return;
+    }
     _controller.hideFish();
     _controller.cancelCast();
     _river.stop();
@@ -380,7 +412,7 @@ class _FishingScreenState extends State<FishingScreen>
           builder: (context) => LayoutBuilder(builder: (context, box) {
                 final width = math.min(
                     box.maxWidth * .9,
-                    (box.maxHeight * .7) *
+                    math.max(24.0, box.maxHeight - 104) *
                         FishingRiver.length /
                         FishingRiver.height);
                 return Center(
@@ -411,9 +443,77 @@ class _FishingScreenState extends State<FishingScreen>
                           const SizedBox(height: DS.spaceSm),
                           FishingMinimap(
                               round: _river,
+                              world: _world,
                               frames: _frames,
                               size: width,
                               full: true),
+                          SizedBox(
+                              width: width + 6,
+                              child: ListenableBuilder(
+                                  listenable: _world,
+                                  builder: (context, _) {
+                                    final code = _world.currentCode;
+                                    return Row(children: [
+                                      const Expanded(
+                                          child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.centerLeft,
+                                              child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Icon(Icons.circle,
+                                                        size: 7,
+                                                        color: FishingMinimap
+                                                            .localColor),
+                                                    SizedBox(width: 4),
+                                                    Text('Bạn',
+                                                        style: TextStyle(
+                                                            color: DS.cream,
+                                                            fontSize: 10)),
+                                                    SizedBox(width: 10),
+                                                    Icon(Icons.circle,
+                                                        size: 7,
+                                                        color: FishingMinimap
+                                                            .peerColor),
+                                                    SizedBox(width: 4),
+                                                    Text('Cùng phòng',
+                                                        style: TextStyle(
+                                                            color: DS.cream,
+                                                            fontSize: 10)),
+                                                  ]))),
+                                      const SizedBox(width: 8),
+                                      Tooltip(
+                                          message: 'Sao chép mã phòng',
+                                          child: TextButton.icon(
+                                            onPressed: code == null
+                                                ? null
+                                                : () => Clipboard.setData(
+                                                    ClipboardData(text: code)),
+                                            style: TextButton.styleFrom(
+                                                minimumSize: const Size(0, 32),
+                                                tapTargetSize:
+                                                    MaterialTapTargetSize
+                                                        .shrinkWrap,
+                                                foregroundColor: DS.cream,
+                                                disabledForegroundColor: DS
+                                                    .cream
+                                                    .withValues(alpha: .6),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 6)),
+                                            icon: const Icon(Icons.copy_rounded,
+                                                size: 13),
+                                            label: Text(
+                                                code == null
+                                                    ? 'Chưa có mã phòng'
+                                                    : 'Mã phòng $code',
+                                                maxLines: 1,
+                                                style: const TextStyle(
+                                                    fontSize: 11)),
+                                          ))
+                                    ]);
+                                  })),
                         ])));
               }));
     } finally {
@@ -517,7 +617,7 @@ class _FishingScreenState extends State<FishingScreen>
     if (!_choosingCat || _loadingCat) return;
     final code = FishingWorld.normalizeCode(_visitCode.text);
     if (_visitingFriend && !FishingWorld.validCode(code)) {
-      setState(() => _lobbyError = 'Mã phòng cần đủ 7 chữ hoặc số.');
+      setState(() => _lobbyError = 'Mã phòng cần đủ 7 chữ số.');
       return;
     }
     FocusScope.of(context).unfocus();
@@ -770,6 +870,7 @@ class _FishingScreenState extends State<FishingScreen>
                                                     opacity: .9,
                                                     child: Column(children: [
                                                       FishingMinimap(
+                                                          world: _world,
                                                           round: _river,
                                                           frames: _frames),
                                                       Container(
@@ -886,37 +987,6 @@ class _FishingScreenState extends State<FishingScreen>
                                             alignment: Alignment.topLeft,
                                             child: FishingQuestChip(
                                                 onTap: _openQuests))),
-                                  if (_controller.legendaryCue case final cue?)
-                                    Positioned(
-                                        left: 70,
-                                        right: 165,
-                                        bottom: padding.bottom + 18,
-                                        child: Center(
-                                            child: Container(
-                                                constraints:
-                                                    const BoxConstraints(
-                                                        maxWidth: 360),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 10,
-                                                        vertical: 6),
-                                                decoration: BoxDecoration(
-                                                    color:
-                                                        const Color(0xB3172E3B),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            8)),
-                                                child: Text(cue,
-                                                    maxLines: 2,
-                                                    textAlign: TextAlign.center,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: const TextStyle(
-                                                        color:
-                                                            Color(0xFFFFE5A1),
-                                                        fontSize: 11,
-                                                        fontWeight: FontWeight
-                                                            .w600))))),
                                   if (_questToast case final quest?)
                                     Positioned(
                                         top: padding.top + 12,

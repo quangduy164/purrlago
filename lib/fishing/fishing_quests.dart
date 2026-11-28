@@ -1,4 +1,3 @@
-import 'fishing_legendary_hunts.dart';
 import 'fishing_place.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -44,17 +43,17 @@ enum FishingQuest {
       coins: 20),
   nessie(
       'Câu được Mèo Nessie',
-      'Theo chậm phía sau bóng dài ở Sông tre, giữ khoảng cách. Thả câu đúng hướng lúc Nessie ngoi lên; áp sát hoặc quăng khi lặn sẽ làm nó chạy.',
+      'Nessie chỉ cắn câu ở Sông tre. Mồi huyền thoại giúp dễ gặp hơn; câu hụt nhiều lần ở đó chắc chắn sẽ gặp.',
       1,
       bait: 1),
   moonfish(
       'Câu cá nguyệt quang',
-      'Ban đêm trong Hang biển có vệt trăng giả. Tìm bóng cá bên dưới, giữ thuyền yên và câu lúc ánh bạc sáng. Khi kéo, chỉ thu dây lúc cá sáng bạc.',
+      'Chỉ cắn câu ban đêm trong Hang biển. Khi kéo, nới dây lúc cá lặn và kéo mạnh lúc cá sáng bạc.',
       1,
       bait: 1),
   seaDragon(
       'Câu Rồng biển',
-      'Ở Biển rộng, giữ thuyền trong vành xoáy và lái né ba hướng sóng. Vượt đủ ba đợt, hướng vào tâm và thả câu ngay lúc xoáy mở.',
+      'Chỉ cắn câu ở Biển rộng. Mồi huyền thoại giúp dễ gặp hơn; khi kéo, nới dây lúc rồng lao.',
       1,
       bait: 1),
   shrine('Hiến đủ 3 loài huyền thoại',
@@ -76,10 +75,12 @@ enum FishingQuest {
         sell => FishingVisit.market.anchor,
         activeWater => _along(4500),
         bambooRare => _along(2700),
-        nessie => FishingLegendaryHunts.nessieAt(0),
-        moonfish => FishingLegendaryHunts.moonAt,
+        nessie => _along(2600),
+        moonfish =>
+          Offset(FishingRiver.caveStart - 190, FishingRiver.caveCenterY + 55),
         findShrine || shrine => FishingVisit.shrine.anchor,
-        seaDragon => FishingLegendaryHunts.dragonAt,
+        seaDragon => Offset(FishingRiver.openSeaStart + 620,
+            FishingRiver.center(FishingRiver.openSeaStart + 620) - 180),
         _ => null,
       };
 

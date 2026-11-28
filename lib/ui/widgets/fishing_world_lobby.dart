@@ -144,7 +144,7 @@ class FishingWorldLobby extends StatelessWidget {
               enabled: enabled,
               onChanged: onChanged,
               maxLength: 7,
-              textCapitalization: TextCapitalization.characters,
+              keyboardType: TextInputType.number,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) {
                 if (valid && enabled) {
@@ -152,9 +152,7 @@ class FishingWorldLobby extends StatelessWidget {
                   onEnter();
                 }
               },
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp('[a-zA-Z2-9]'))
-              ],
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,

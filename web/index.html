@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Chăm trại mèo, câu cá và khám phá cùng bạn bè.">
+  <meta name="theme-color" content="#F08A3A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Meow Shelter">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png?v=meow-paw">
+  <link rel="icon" type="image/png" href="favicon.png?v=meow-paw">
+  <link rel="manifest" href="manifest.json?v=meow-paw">
+  <title>Meow Shelter</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #fff4da; overscroll-behavior: none; }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
+      color: #70452d; font: 16px system-ui, sans-serif; }
+    #loading img { width: 64px; height: 64px; animation: breathe 1s ease-in-out infinite alternate; }
+    @keyframes breathe { to { opacity: .5; transform: scale(.9); } }
+    @media (prefers-reduced-motion: reduce) { #loading img { animation: none; } }
+  </style>
+</head>
+<body>
+  <div id="loading" role="status">
+    <img src="icons/Icon-192.png?v=meow-paw" alt="">
+    <p>Đang mở trại mèo…</p>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

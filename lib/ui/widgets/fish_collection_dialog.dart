@@ -591,11 +591,11 @@ class _DetailPanel extends StatelessWidget {
         FishSpecies.koi => 'Lượn vòng. Vuốt ngược mũi tên để ghìm thuyền.',
         FishSpecies.goldfish => 'Nhỏ xíu mà lượn rất nhanh.',
         FishSpecies.catMew =>
-          'Theo chậm sau bóng ở Sông tre; áp sát hoặc quăng lúc lặn sẽ làm Nessie chạy.',
+          'Chỉ cắn câu ở Sông tre. Lùi ngược bất ngờ, nhớ nới dây.',
         FishSpecies.seaDragon =>
-          'Giữ vành xoáy, né ba hướng sóng; chớp lúc tâm xoáy mở để thả câu.',
+          'Chỉ cắn câu ở Biển rộng. Lao mạnh từng đợt, nhớ nới dây.',
         FishSpecies.moonfish =>
-          'Có vệt trăng giả: tìm bóng cá. Chỉ kéo khi cá hiện ánh bạc.',
+          'Chỉ cắn câu ban đêm trong Hang biển. Kéo mạnh lúc cá sáng bạc.',
         FishSpecies.sardine => 'Cá biển nhỏ, đi theo đàn và khá dễ câu.',
         FishSpecies.mackerel => 'Nới dây lúc lao nhanh. Kéo khi cá dừng nghỉ.',
         FishSpecies.clownfish => 'Áo sọc cam trắng, lượn zíc zắc ở biển.',

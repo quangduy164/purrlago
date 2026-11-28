@@ -6,7 +6,7 @@
       "$code": {
         ".read": "auth != null",
         ".write": "auth != null && (!data.exists() || data.val() == auth.uid) && newData.isString() && newData.val() == auth.uid",
-        ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{7}$/)"
+        ".validate": "$code.matches(/^([0-9]{7}|[A-HJ-NP-Z2-9]{7})$/)"
       }
     },
     "worlds": {
@@ -15,7 +15,7 @@
         ".write": "auth != null && auth.uid == $world",
         ".validate": "newData.hasChildren(['code','mapVersion','createdAt'])",
         "code": {
-          ".validate": "newData.isString() && newData.val().matches(/^[A-HJ-NP-Z2-9]{7}$/) && root.child('worldCodes').child(newData.val()).val() == auth.uid && (!data.exists() || newData.val() == data.val())"
+          ".validate": "newData.isString() && newData.val().matches(/^([0-9]{7}|[A-HJ-NP-Z2-9]{7})$/) && root.child('worldCodes').child(newData.val()).val() == auth.uid && (!data.exists() || newData.val() == data.val() || (data.isString() && data.val().matches(/^[A-HJ-NP-Z2-9]{7}$/) && !data.val().matches(/^[0-9]{7}$/) && newData.val().matches(/^[0-9]{7}$/)))"
         },
         "mapVersion": {
           ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1 && newData.val() <= 2147483647"
