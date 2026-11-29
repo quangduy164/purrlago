@@ -13,10 +13,12 @@ abstract final class FirebaseWebOptions {
           appId: _appId,
           messagingSenderId: String.fromEnvironment(
             'FIREBASE_MESSAGING_SENDER_ID',
-            defaultValue: '149294632616',
+            defaultValue: '389225349018',
           ),
           projectId: 'purrlago',
           authDomain: 'purrlago.firebaseapp.com',
           storageBucket: 'purrlago.firebasestorage.app',
+          measurementId: String.fromEnvironment('FIREBASE_MEASUREMENT_ID',
+              defaultValue: 'G-NY8ZW84X7J'),
         );
 }

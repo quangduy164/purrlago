@@ -93,8 +93,13 @@ class _BackdropTiles {
 
   /// World size of a level-0 tile and its pixel density.
   static const tileWorld = 256.0, baseRes = 2.0, pad = 2;
-  static const maxTiles = 40, newPerFrame = 2;
+  // ~1 MB per tile: 56 keeps the screen plus a ring around it, so rowing
+  // back and forth does not re-render tiles.
+  static const maxTiles = 56, newPerFrame = 2;
   final _cache = <int, ui.Image>{};
+  // Smoothed camera motion (world units per frame) for prefetching.
+  Offset _motion = Offset.zero;
+  Offset? _lastCenter;
   final _imagePaint = Paint()..filterQuality = FilterQuality.low;
 
   static int levelFor(double pixelsPerUnit) {
@@ -161,6 +166,20 @@ class _BackdropTiles {
             _imagePaint);
       }
     }
+    final center = view.center, last = _lastCenter;
+    _lastCenter = center;
+    if (last != null) {
+      final step = center - last;
+      // A jump (teleport, entering the river) is not motion.
+      _motion = step.distance > size
+          ? Offset.zero
+          : _motion * .8 + step * .2;
+    }
+    // Nothing new was needed this frame: render one tile just ahead of the
+    // camera, before it scrolls into view, instead of two at once later.
+    if (!hasMissing && budget == newPerFrame) {
+      _prefetch(view, level, size);
+    }
     // Replay the remaining scenery once instead of repeating its layers per tile.
     if (hasMissing) {
       canvas.save();
@@ -178,6 +197,24 @@ class _BackdropTiles {
     while (_cache.length > maxTiles) {
       final oldest = _cache.keys.first;
       _cache.remove(oldest)!.dispose();
+    }
+  }
+
+  void _prefetch(Rect view, int level, double size) {
+    const still = .3;
+    final dx = _motion.dx.abs() > still ? _motion.dx.sign : 0.0;
+    final dy = _motion.dy.abs() > still ? _motion.dy.sign : 0.0;
+    if (dx == 0 && dy == 0) return;
+    final ahead = view.shift(Offset(dx * size, dy * size));
+    for (var ty = (ahead.top / size).floor(); ty * size < ahead.bottom; ty++) {
+      if (ty < 0 || ty * size >= FishingRiver.height) continue;
+      for (var tx = (ahead.left / size).floor(); tx * size < ahead.right; tx++) {
+        if (tx < 0 || tx * size >= FishingRiver.length) continue;
+        final key = (level << 24) | (ty << 12) | tx;
+        if (_cache.containsKey(key)) continue;
+        _cache[key] = _render(level, tx, ty);
+        return;
+      }
     }
   }
 

@@ -105,6 +105,7 @@
           }
         },
         "chat": {
+          ".write": "auth != null && auth.uid == $world && !newData.exists()",
           "messages": {
             ".read": "auth != null && root.child('sessions').child($world).child('players').child(auth.uid).hasChildren() && query.limitToLast != null && query.limitToLast <= 51",
             "$message": {

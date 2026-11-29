@@ -89,6 +89,7 @@ class FishingChat extends ChangeNotifier {
   Timer? _expiry;
   int _epoch = 0, _lastSent = 0, _joinedAt = 0, unread = 0;
   bool _disposed = false, _reading = false, _primed = false, sending = false;
+  bool _cleared = false;
   bool get ready => _ref != null && _primed;
   bool get connecting => _ref != null && !_primed && error == null;
   bool get hasBubbles => _bubbles.isNotEmpty;
@@ -109,6 +110,15 @@ class FishingChat extends ChangeNotifier {
     _uid = uid;
     _joinedAt = now();
     final epoch = _epoch;
+    // Old chat is hidden from everyone anyway: on the first entry into their
+    // own room (not on reconnects) the host deletes the previous messages and
+    // send stamps so they never pile up in the database.
+    if (owner && !_cleared) {
+      _cleared = true;
+      unawaited(ref.remove().catchError((Object e) {
+        debugPrint('FishingChat clear: $e');
+      }));
+    }
     _sub = ref.child('messages').orderByKey().limitToLast(51).onValue.listen(
         (event) {
       if (_disposed || epoch != _epoch) return;

@@ -173,7 +173,8 @@ class FishingPeer {
   // Moving peers send every 125 ms; buffering ~2 packets keeps motion smooth
   // without the visible lag of a longer buffer (turns used to show ~0.5 s
   // late, more on web). Gaps beyond this just hold the last position.
-  static const interpolationDelayMs = 300;
+  static const interpolationDelayMs = 150;
+  static const _maxDelayMs = 900.0, _sendIntervalMs = 125.0;
   final String uid;
   final String? connection;
   FishingPeerSnapshot target;
@@ -181,6 +182,12 @@ class FishingPeer {
   FishingPeerSnapshot get visual => _visual;
   final List<FishingPeerSnapshot> _samples;
   double _clock;
+  // Adaptive buffer: packets reach some players later than others (web's
+  // JS Firebase on a busy main thread, clock-offset error). A fixed 300 ms
+  // then runs dry between packets and the cat stops/starts. Track how late
+  // packets arrive and render far enough back to always have the next one.
+  double _lag = 0, _jitter = 0, _delay = interpolationDelayMs.toDouble();
+  bool _measured = false;
   Offset position, boatPosition;
   double _animationTime = 0;
   double get animationClock => _animationTime;
@@ -220,9 +227,19 @@ class FishingPeer {
     return (action, frames, once ? frame.clamp(0, frames - 1) : frame % frames);
   }
 
-  void accept(FishingPeerSnapshot next) {
+  void accept(FishingPeerSnapshot next, {int? nowMs}) {
     // Roster changes can deliver the same snapshot again for another player.
     if (next.stamp <= target.stamp) return;
+    if (nowMs != null) {
+      final lag = (nowMs - next.stamp).clamp(-1000, 2000).toDouble();
+      if (!_measured) {
+        _lag = lag;
+        _measured = true;
+      }
+      final diff = lag - _lag;
+      _lag += diff * .1;
+      _jitter += (diff.abs() - _jitter) * .1;
+    }
     if (next.location != target.location ||
         next.display['ride'] != target.display['ride'] ||
         next.display['seated'] != target.display['seated'] ||
@@ -255,7 +272,15 @@ class FishingPeer {
     if (!dt.isFinite || dt < 0) return;
     _animationTime += dt;
     _clock = math.max(_clock, nowMs?.toDouble() ?? _clock + dt * 1000);
-    final renderAt = _clock - interpolationDelayMs;
+    // Never below 150 ms; on a fast link the measured lag decides. Move
+    // towards the wanted delay slowly so playback only speeds/slows ~20%.
+    final want = _measured
+        ? (_lag + _sendIntervalMs + 2 * _jitter + 30)
+            .clamp(interpolationDelayMs.toDouble(), _maxDelayMs)
+        : interpolationDelayMs.toDouble();
+    final step = dt * 1000 * .2;
+    _delay += (want - _delay).clamp(-step, step);
+    final renderAt = _clock - _delay;
     while (_samples.length > 1 && _samples[1].stamp <= renderAt) {
       _samples.removeAt(0);
     }

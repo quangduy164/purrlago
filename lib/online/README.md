@@ -50,8 +50,9 @@ credential. Joining needs the same `mapVersion` and a live host.
 - Receiving: listen to child events on `sessions/{world}/players` (one player
   per event), skip your own UID, and read the full roster once so existing
   players are not announced as arrivals.
-- Remote positions interpolate between timestamped snapshots with a 500 ms
-  display buffer (at most 16 snapshots per peer), using server time rather than
+- Remote positions interpolate between timestamped snapshots with an adaptive
+  display buffer (150-900 ms: measured arrival lag + send interval + 2x jitter,
+  changed at most 20% speed) (at most 16 snapshots per peer), using server time rather than
   a new ease-out on every packet. Facing and animation state follow the same
   display timeline; freshness/sleep still read the latest `target`. Duplicate
   and out-of-order packets are ignored. Scene changes/teleports reset the
@@ -99,6 +100,9 @@ credential. Joining needs the same `mapVersion` and a live host.
 - Attached only after presence is acknowledged; detached on leave, room
   change, suspend, disconnect and disposal. Old-room events are ignored.
 - Reads at most 51 messages, shows 50; history before joining is hidden.
+- The host deletes the whole `chat` node on the first entry into their own
+  room per fishing session (not on reconnects); Rules allow only the host to
+  delete it.
 - One send in flight; text single-line, max 120 code points; names max 40.
   Rules enforce membership, immutable messages, server time and a 1 s
   per-sender cooldown.
@@ -113,6 +117,12 @@ credential. Joining needs the same `mapVersion` and a live host.
   top-level snapshot fields. Unknown display keys are preserved and ignored.
 - Never sync inventory, rewards, quests, camera or physics.
 - New shared authority needs explicit Rules.
+
+## Invite links
+
+`fishing_invite.dart`: the lobby copies `https://purrlago.com/?room=CODE`.
+On Web that address opens fishing straight away with the code filled in;
+the player picks a cat and joins. Native apps only copy the link.
 
 ## Numeric room codes
 

@@ -7,6 +7,7 @@ import '../widgets/fishing_cat_selection.dart';
 import '../widgets/fishing_player_layer.dart';
 import '../widgets/fishing_arrival_notice.dart';
 import '../../fishing/fishing_environment.dart';
+import '../../online/fishing_invite.dart';
 import '../../online/fishing_world.dart';
 import '../../online/fishing_peer.dart';
 import '../../online/fishing_boat_ride.dart';
@@ -252,6 +253,8 @@ class _FishingScreenState extends State<FishingScreen>
     _river.boatStyle = FishingBoat.load(preferences);
     _lastCat = FishingTrip.lastCat(preferences);
     _ticker = createTicker(_tick);
+    final invite = FishingInvite.take();
+    if (invite != null) _visitCode.text = invite;
   }
 
   void _tick(Duration timestamp) {

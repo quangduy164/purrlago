@@ -732,7 +732,7 @@ class FishingWorld extends ChangeNotifier {
     for (final entry in latest.entries) {
       if (peers.containsKey(entry.key) &&
           peers[entry.key]!.connection == _roomConnections[entry.key]) {
-        peers[entry.key]!.accept(entry.value);
+        peers[entry.key]!.accept(entry.value, nowMs: now);
       } else {
         peers[entry.key] = FishingPeer(entry.key, entry.value,
             nowMs: now, connection: _roomConnections[entry.key]);

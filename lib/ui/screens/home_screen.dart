@@ -9,6 +9,8 @@ import '../widgets/audio_settings_button.dart';
 
 import '../../camp/camp_state.dart';
 import '../../levels/levels.dart';
+import '../../online/fishing_invite.dart';
+import '../../online/game_analytics.dart';
 import 'camp_screen.dart';
 import 'fishing_screen.dart';
 import 'game_screen.dart';
@@ -36,6 +38,17 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with RouteAware {
   bool _exiting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Opened from an invite link: go straight to fishing.
+    if (FishingInvite.pending) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_open(const FishingScreen(), 'fishing'));
+      });
+    }
+  }
 
   Future<void> _exit() async {
     if (kIsWeb || _exiting) return;
@@ -70,9 +83,12 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     super.dispose();
   }
 
-  Future<void> _open(Widget screen) async {
+  Future<void> _open(Widget screen, String mode) async {
+    unawaited(GameAnalytics.modeStart(mode));
+    final started = DateTime.now();
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
+    unawaited(GameAnalytics.modeEnd(mode, DateTime.now().difference(started)));
     // Records such as the night-shift best show on the mode tiles.
     if (mounted) setState(() {});
   }
@@ -132,8 +148,9 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             color: const Color(0xFFFFB83F),
             shade: const Color(0xFFC0731F),
             // Continue from the first level not yet won.
-            onPressed: () => _open(GameScreen(
-                level: continueLevel(CampState.instance.levelStars))),
+            onPressed: () => _open(
+                GameScreen(level: continueLevel(CampState.instance.levelStars)),
+                'rescue'),
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -154,7 +171,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             height: 42,
             color: _cream,
             shade: const Color(0xFFB98A55),
-            onPressed: () => _open(const LevelSelectScreen()),
+            onPressed: () => _open(const LevelSelectScreen(), 'rescue_levels'),
             child: const _Label(Icons.grid_view_rounded, 'CHỌN MÀN'),
           ),
         ],
@@ -172,31 +189,32 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
               title: 'CÂU CÁ',
               icon: ModeIconKind.fishing,
               color: DS.modeFishing,
-              onPressed: () => _open(const FishingScreen()),
+              onPressed: () => _open(const FishingScreen(), 'fishing'),
             ),
             _ModeTile(
               title: 'MÈO PHIÊU LƯU',
               icon: ModeIconKind.adventure,
               color: DS.modeAdventure,
-              onPressed: () => _open(const AdventureScreen()),
+              onPressed: () => _open(const AdventureScreen(), 'adventure'),
             ),
             _ModeTile(
               title: 'DẪN ĐÀN',
               icon: ModeIconKind.herd,
               color: DS.modeHerd,
-              onPressed: () => _open(const HerdScreen()),
+              onPressed: () => _open(const HerdScreen(), 'herd'),
             ),
             _ModeTile(
               title: 'CA TRỰC ĐÊM',
               icon: ModeIconKind.nightShift,
               color: DS.modeNightShift,
-              onPressed: () => _open(const GameScreen(level: infiniteLevel)),
+              onPressed: () =>
+                  _open(const GameScreen(level: infiniteLevel), 'night_shift'),
             ),
             _ModeTile(
               title: 'TRẠI MÈO',
               icon: ModeIconKind.camp,
               color: DS.modeCamp,
-              onPressed: () => _open(const CampScreen()),
+              onPressed: () => _open(const CampScreen(), 'camp'),
             ),
           ],
         ),

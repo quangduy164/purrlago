@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../online/fishing_invite.dart';
 import '../../online/fishing_world.dart';
 import '../design.dart';
 import 'paw_loader.dart';
@@ -312,5 +313,20 @@ class FishingWorldLobby extends StatelessWidget {
                         : Icons.copy_rounded,
                     size: 17,
                     color: _ink))),
+        if (world.homeCode != null) ...[
+          const SizedBox(width: 4),
+          Tooltip(
+              message: 'Sao chép link mời',
+              child: IconButton(
+                  onPressed: enabled
+                      ? () => Clipboard.setData(ClipboardData(
+                          text: FishingInvite.link(world.homeCode!)))
+                      : null,
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints(minWidth: 34, minHeight: 34),
+                  style: IconButton.styleFrom(backgroundColor: DS.cream),
+                  icon: const Icon(Icons.link_rounded, size: 18, color: _ink))),
+        ],
       ]);
 }
