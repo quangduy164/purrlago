@@ -25,12 +25,12 @@ class GameLogo extends StatelessWidget {
               ),
               if (christmas)
                 Positioned(
-                  left: -14,
-                  top: -26,
-                  width: 64,
-                  height: 48.8,
+                  left: -13,
+                  top: -7,
+                  width: 52,
+                  height: 39.7,
                   child: Transform.rotate(
-                    angle: -.22,
+                    angle: -.34,
                     child: const CustomPaint(painter: SantaHatPainter()),
                   ),
                 ),

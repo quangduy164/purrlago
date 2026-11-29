@@ -220,7 +220,7 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
           FishingDialogHeader(
               icon: Icons.science_rounded,
               title: 'Nhà pha mồi',
-              trailing: const FishingCoinPill(),
+              trailing: FishingCoinPill(coins: CampState.instance.coins),
               onClose: () => Navigator.pop(context)),
           const SizedBox(height: 8),
           IntrinsicHeight(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../camp/camp_state.dart';
 import '../../collection/fish_collection.dart';
 import '../../collection/fish_species.dart';
 import '../../fishing/fishing_market.dart';
@@ -74,7 +75,7 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
         FishingDialogHeader(
             icon: Icons.storefront_rounded,
             title: 'Chợ cá nổi',
-            trailing: const FishingCoinPill(),
+            trailing: FishingCoinPill(coins: CampState.instance.coins),
             onClose: () => Navigator.pop(context)),
         const SizedBox(height: 6),
         SizedBox(

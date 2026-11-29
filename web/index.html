@@ -7,6 +7,8 @@
   <meta name="description" content="Chăm trại mèo, câu cá và khám phá cùng bạn bè.">
   <meta name="theme-color" content="#F08A3A">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Purrlago">
   <link rel="apple-touch-icon" href="icons/Icon-192.png?v=purrlago-logo">
   <link rel="icon" type="image/png" href="favicon.png?v=purrlago-logo">
@@ -19,6 +21,15 @@
     #loading img { width: 64px; height: 64px; animation: breathe 1s ease-in-out infinite alternate; }
     @keyframes breathe { to { opacity: .5; transform: scale(.9); } }
     @media (prefers-reduced-motion: reduce) { #loading img { animation: none; } }
+    /* The game is landscape-only: on a phone held upright, ask to rotate. */
+    #rotate { display: none; }
+    @media (orientation: portrait) and (pointer: coarse) {
+      #rotate { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center;
+        justify-items: center; gap: 12px; background: #fff4da; color: #70452d;
+        font: 600 18px system-ui, sans-serif; text-align: center; }
+      #rotate span { font-size: 56px; animation: tilt 1.2s ease-in-out infinite alternate; }
+      @keyframes tilt { to { transform: rotate(-90deg); } }
+    }
   </style>
 </head>
 <body>
@@ -26,7 +37,17 @@
     <img src="icons/Icon-192.png?v=purrlago-logo" alt="">
     <p>Đang mở trại mèo…</p>
   </div>
+  <div id="rotate"><span>📱</span>Xoay ngang điện thoại để chơi</div>
   <script>
+    // Android Chrome can lock landscape, but only in fullscreen after a tap.
+    if (matchMedia('(pointer: coarse)').matches) {
+      document.addEventListener('pointerdown', async () => {
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+          await screen.orientation.lock('landscape');
+        } catch (_) {}
+      }, { once: true, capture: true });
+    }
     window.addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
   </script>
   <script src="flutter_bootstrap.js" async></script>

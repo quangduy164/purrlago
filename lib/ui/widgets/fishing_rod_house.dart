@@ -213,7 +213,7 @@ class _RodHouseDialogState extends State<FishingRodHouseDialog> {
         FishingDialogHeader(
             icon: Icons.phishing_rounded,
             title: 'Nhà đổi cần câu',
-            trailing: const FishingCoinPill(),
+            trailing: FishingCoinPill(coins: CampState.instance.coins),
             onClose: () => Navigator.pop(context)),
         const SizedBox(height: 12),
         IntrinsicHeight(

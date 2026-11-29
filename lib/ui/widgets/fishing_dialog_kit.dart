@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../camp/camp_state.dart';
 import '../../collection/fish_species.dart';
 import '../design.dart';
 import 'fishing_fish_art.dart';
@@ -78,9 +77,11 @@ class FishingDialogHeader extends StatelessWidget {
       ]);
 }
 
-/// The player's coins in a small gold pill.
+/// The player's coins in a small gold pill. Takes the value so a dialog's
+/// setState after buying or selling redraws it (a const pill never would).
 class FishingCoinPill extends StatelessWidget {
-  const FishingCoinPill({super.key});
+  const FishingCoinPill({super.key, required this.coins});
+  final int coins;
   @override
   Widget build(BuildContext context) => Container(
       padding: const EdgeInsets.fromLTRB(6, 4, 12, 4),
@@ -91,7 +92,7 @@ class FishingCoinPill extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         const Icon(Icons.monetization_on_rounded, color: fishingGold, size: 20),
         const SizedBox(width: 4),
-        Text('${CampState.instance.coins}',
+        Text('$coins',
             style: const TextStyle(
                 color: DS.ink, fontWeight: FontWeight.w900, fontSize: 16)),
       ]));
