@@ -31,7 +31,8 @@ class FishingWorld extends ChangeNotifier {
   final SharedPreferences preferences;
   final Map<String, FishingPeer> peers = {};
   final sleep = FishingSleep();
-  late final chat = FishingChat(now: () => serverNow);
+  late final chat =
+      FishingChat(now: () => serverNow, preferences: preferences);
   final _arrivals = FishingArrivals();
   final _arrivalNames = <String>[];
   String? takeArrival() =>
@@ -88,13 +89,16 @@ class FishingWorld extends ChangeNotifier {
           stamp: state.stamp,
           display: {...state.display, 'seated': true});
     }
-    if (ride == null || state.location != FishingPlayerLocation.water)
+    if (ride == null || state.location != FishingPlayerLocation.water) {
       return state;
+    }
     final driver = snapshotFor(ride.driver, ride.driverConnection);
     // Owner away: this guest drives the swan and sends its own boat.
     if (driver == null ||
         driver.location != FishingPlayerLocation.water ||
-        driver.boat != FishingBoat.swan) return state;
+        driver.boat != FishingBoat.swan) {
+      return state;
+    }
     return FishingPeerSnapshot(
         cat: state.cat,
         location: state.location,
@@ -756,10 +760,15 @@ class FishingWorld extends ChangeNotifier {
     final state = heartbeatOnly ? null : _outgoing(now).toJson();
     if (state != null && !_sendGate.shouldSend(state, now)) return;
     final epoch = _epoch;
+    final delta = state == null ? null : _sendGate.delta(state);
     _sendGate.attempted(now);
     _writing = true;
     try {
-      final write = heartbeatOnly ? ref.update({'stamp': now}) : ref.set(state);
+      final write = heartbeatOnly
+          ? ref.update({'stamp': now})
+          : delta != null
+              ? ref.update(delta)
+              : ref.set(state);
       try {
         await write.timeout(const Duration(seconds: 3));
       } on TimeoutException catch (e) {

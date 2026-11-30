@@ -46,6 +46,11 @@ credential. Joining needs the same `mapVersion` and a live host.
   frame/stamp changes and movement under 3 units; send the exact final spot
   when stopping. Idle heartbeat 1 s. Alone in the room: one full state, then
   stamp-only every 5 s; a guest arrival forces a full snapshot.
+- Coordinates are sent as whole units. After the first full `set` on a
+  connection, packets are `update`s with only the changed fields plus
+  `stamp` (removed display -> null), so peers download a few numbers.
+  Readers still see the merged full snapshot; key names are unchanged
+  because Rules and the shared-swan checks read them.
 - Never queue positions while disconnected or from frame loops.
 - Receiving: listen to child events on `sessions/{world}/players` (one player
   per event), skip your own UID, and read the full roster once so existing
@@ -106,6 +111,9 @@ credential. Joining needs the same `mapVersion` and a live host.
 - One send in flight; text single-line, max 120 code points; names max 40.
   Rules enforce membership, immutable messages, server time and a 1 s
   per-sender cooldown.
+- Tap another player's message in History: block (local list `fishing_blocked_v1`,
+  filters messages and bubbles) or report (`reports/{reporter}/{target}`, write-only,
+  one per pair, also blocks). Privacy policy: `web/privacy.html`.
 - Emoji-only messages show as head bubbles, text in the left feed; both
   expire after 6 s. Opening chat does not pause the world.
 
@@ -117,6 +125,19 @@ credential. Joining needs the same `mapVersion` and a live host.
   top-level snapshot fields. Unknown display keys are preserved and ignored.
 - Never sync inventory, rewards, quests, camera or physics.
 - New shared authority needs explicit Rules.
+
+## Google account and cloud save
+
+- `game_account.dart`: Settings → Tài khoản. Google sign-in links the anonymous
+  guest (same uid); if that Google account already exists, this device signs
+  in to it. Web uses popups; Android uses `google_sign_in` with the web client
+  id from `google-services.json`. Sign-out returns to a new guest.
+- `cloud_save.dart`: `saves/{uid}` = `{v, data (JSON string of progress
+  prefs), updated}`, Google users only (Rules). Device-only keys are excluded
+  (`CloudSave.synced`). Sync at start-up and after sign-in: equal -> nothing;
+  device unchanged since last sync or empty -> download and reload state;
+  cloud unchanged -> upload; both changed -> the player chooses. Backups run every 30 s while open (only if changed),
+  when returning home (throttled 15 s) and when the app is hidden.
 
 ## Invite links
 

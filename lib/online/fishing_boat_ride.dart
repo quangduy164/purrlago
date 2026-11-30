@@ -33,14 +33,18 @@ class FishingBoatRideController {
         !controller.canSail ||
         river.island.ashore ||
         river.cabin.inside ||
-        river.cave.inside) return null;
+        river.cave.inside) {
+      return null;
+    }
     String? best;
     var distance = 220.0;
     final occupied = {for (final r in world.rides.active) r.driver};
     for (final peer in world.peers.values) {
       if (peer.connection == null ||
           peer.target.boat != FishingBoat.swan ||
-          occupied.contains(peer.uid)) continue;
+          occupied.contains(peer.uid)) {
+        continue;
+      }
       // A passenger's duplicated presence is not another available boat.
       if (world.rides.active.any((r) => r.passenger == peer.uid)) continue;
       final d = (peer.boatPosition - controller.angler).distance;
@@ -57,8 +61,9 @@ class FishingBoatRideController {
     final peer = world.peers[uid];
     if (peer == null ||
         peer.connection == null ||
-        (peer.target.boatPosition - controller.angler).distance > 220)
+        (peer.target.boatPosition - controller.angler).distance > 220) {
       return false;
+    }
     controller.cancelNavigation();
     controller.hideFish();
     final result = await world.rides.board(uid, peer.connection!);

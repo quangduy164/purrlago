@@ -239,6 +239,9 @@ class FishingQuests extends ChangeNotifier {
   static FishingQuests? _instance;
 
   /// Follows [FishCollection.instance], so a new save gets fresh quests.
+  /// Forget the cached quests (a cloud save replaced the local data).
+  static void reload() => _instance = null;
+
   static FishingQuests get instance {
     final prefs = FishCollection.instance.preferences;
     if (_instance?.preferences != prefs) _instance = FishingQuests(prefs);

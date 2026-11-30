@@ -10,7 +10,10 @@ import '../widgets/audio_settings_button.dart';
 import '../../camp/camp_state.dart';
 import '../../levels/levels.dart';
 import '../../online/fishing_invite.dart';
+import '../../online/cloud_save.dart';
 import '../../online/game_analytics.dart';
+import '../widgets/account_panel.dart';
+import '../widgets/game_surfaces.dart';
 import 'camp_screen.dart';
 import 'fishing_screen.dart';
 import 'game_screen.dart';
@@ -39,9 +42,35 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with RouteAware {
   bool _exiting = false;
 
+  bool _conflictShown = false;
+
+  /// A cloud save may replace progress (refresh) or need the player's choice.
+  void _cloudChanged() {
+    if (!mounted) return;
+    setState(() {});
+    final save = CloudSave.instance;
+    if (!save.hasConflict) {
+      _conflictShown = false;
+      return;
+    }
+    if (_conflictShown || ModalRoute.of(context)?.isCurrent != true) return;
+    _conflictShown = true;
+    unawaited(showGameDialog<void>(
+        context: context,
+        builder: (dialogContext) => GameDialog(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+              GameDialogHeader(
+                  title: 'TIẾN ĐỘ',
+                  icon: Icons.cloud_sync_rounded,
+                  onClose: () => Navigator.of(dialogContext).pop()),
+              const Flexible(child: SizedBox(height: 200, child: AccountPanel())),
+            ]))));
+  }
+
   @override
   void initState() {
     super.initState();
+    CloudSave.instance.addListener(_cloudChanged);
     // Opened from an invite link: go straight to fishing.
     if (FishingInvite.pending) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -78,6 +107,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
 
   @override
   void dispose() {
+    CloudSave.instance.removeListener(_cloudChanged);
     homeRouteObserver.unsubscribe(this);
     GameAudio.instance.setHomeActive(false);
     super.dispose();
@@ -89,6 +119,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
     unawaited(GameAnalytics.modeEnd(mode, DateTime.now().difference(started)));
+    unawaited(CloudSave.instance.backup());
     // Records such as the night-shift best show on the mode tiles.
     if (mounted) setState(() {});
   }

@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'fishing/player_identity.dart';
+import 'online/cloud_save.dart';
 import 'online/firebase_session.dart';
+import 'online/game_account.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +13,7 @@ import 'ui/design.dart';
 import 'ui/screens/home_screen.dart';
 import 'collection/fish_collection.dart';
 import 'camp/camp_state.dart';
+import 'camp/player_avatar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
@@ -19,6 +22,7 @@ Future<void> main() async {
   unawaited(PlayerIdentity.load(preferences).saved);
   FishCollection.instance = FishCollection(preferences);
   CampState.instance = CampState(preferences);
+  PlayerAvatar.load(preferences);
   GameAudio.instance.initialize(preferences);
   // Khóa màn hình ngang và ẩn thanh hệ thống trước khung hình đầu tiên, để
   // trang chủ không bị dàn lại khi cửa sổ đổi kích thước.
@@ -56,5 +60,9 @@ Future<void> main() async {
     home: const HomeScreen(),
   ));
   // Guest sign-in runs in the background; Home never waits for the network.
-  unawaited(FirebaseSession.instance.connect());
+  // Signed-in Google players: pull/push the cloud progress once online.
+  CloudSave.instance.start();
+  unawaited(FirebaseSession.instance.connect().then((_) async {
+    if (GameAccount.instance.signedIn) await CloudSave.instance.sync();
+  }));
 }

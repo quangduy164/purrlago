@@ -62,6 +62,22 @@ class FishingPresenceGate {
     return dx * dx + dy * dy;
   }
 
+  /// Only the fields that differ from the last acknowledged packet (plus
+  /// the stamp), so peers download a few numbers instead of the whole
+  /// snapshot. Null means send the full snapshot (first packet, new
+  /// connection or forced refresh).
+  Map<String, Object?>? delta(Map<String, Object> state) {
+    final sent = _sent;
+    if (_forceSnapshot || sent == null) return null;
+    return {
+      for (final entry in state.entries)
+        if (entry.key == 'stamp' || sent[entry.key] != entry.value)
+          entry.key: entry.value,
+      for (final key in sent.keys)
+        if (!state.containsKey(key)) key: null,
+    };
+  }
+
   void attempted(int now) => _attemptAt = now;
   void acknowledged(Map<String, Object> state, int now) {
     _sent = state;

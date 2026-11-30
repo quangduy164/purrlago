@@ -368,9 +368,10 @@ class _FishingScreenState extends State<FishingScreen>
     if (!mounted) return;
     if (!result) {
       final message = _world.rides.error;
-      if (message != null)
+      if (message != null) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(message)));
+      }
     }
     _hud.value = _hudState;
   }

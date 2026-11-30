@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'fishing_sticker.dart';
 
 class FishingChatMessage {
@@ -50,8 +51,15 @@ class FishingChatMessage {
 
 /// A bounded room channel, independent of movement/presence publishing.
 class FishingChat extends ChangeNotifier {
-  FishingChat({required this.now});
+  FishingChat({required this.now, this.preferences})
+      : _blocked = {...?preferences?.getStringList(blockedKey)};
   final int Function() now;
+  final SharedPreferences? preferences;
+
+  /// Players this device blocked: their messages and emotes are never shown.
+  static const blockedKey = 'fishing_blocked_v1';
+  final Set<String> _blocked;
+  int get blockedCount => _blocked.length;
   static const displayDurationMs = 6000;
   static const emotes = [
     '😺',
@@ -126,7 +134,7 @@ class FishingChat extends ChangeNotifier {
       final received = <FishingChatMessage>[];
       for (final child in event.snapshot.children) {
         final m = FishingChatMessage.parse(child.key, child.value);
-        if (m != null) received.add(m);
+        if (m != null && !_blocked.contains(m.uid)) received.add(m);
       }
       received.sort((a, b) => a.id.compareTo(b.id));
       final current = received.where((m) => m.stamp >= _joinedAt).toList();
@@ -228,6 +236,46 @@ class FishingChat extends ChangeNotifier {
         error = _errorText(e);
         notifyListeners();
       }
+      return false;
+    }
+  }
+
+  /// Hides everything from [uid] on this device, now and in later rooms.
+  void block(String uid) {
+    if (_disposed || uid == _uid || !_blocked.add(uid)) return;
+    unawaited(preferences?.setStringList(blockedKey, _blocked.toList()));
+    _messages = _messages.where((m) => m.uid != uid).toList();
+    _bubbles.remove(uid);
+    _notices.removeWhere((m) => m.uid == uid);
+    notifyListeners();
+  }
+
+  void unblockAll() {
+    if (_disposed || _blocked.isEmpty) return;
+    _blocked.clear();
+    unawaited(preferences?.remove(blockedKey));
+    notifyListeners();
+  }
+
+  /// Stores one report per reporter and player (a newer report replaces the
+  /// old one) for the developer to review in the Firebase console, then
+  /// blocks the player. Reports are write-only for players (see Rules).
+  Future<bool> report(FishingChatMessage message) async {
+    final ref = _ref, uid = _uid;
+    if (_disposed || ref == null || uid == null || message.uid == uid) {
+      return false;
+    }
+    block(message.uid);
+    try {
+      await ref.root.child('reports/$uid/${message.uid}').set({
+        'world': ref.parent?.key ?? '',
+        'name': message.name,
+        'text': message.text,
+        'stamp': ServerValue.timestamp,
+      }).timeout(const Duration(seconds: 10));
+      return true;
+    } catch (e) {
+      debugPrint('FishingChat report: $e');
       return false;
     }
   }

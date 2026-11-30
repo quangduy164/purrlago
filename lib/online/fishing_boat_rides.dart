@@ -130,7 +130,9 @@ class FishingBoatRides extends ChangeNotifier {
               value['uid'] is! String ||
               value['connection'] is! String ||
               value['stamp'] is! num ||
-              driver.key == value['uid']) continue;
+              driver.key == value['uid']) {
+            continue;
+          }
           final ride = FishingBoatRide(driver.key!, seat.key!,
               value['uid'] as String, value['connection'] as String);
           _rides[ride.path] = ride;
@@ -174,7 +176,9 @@ class FishingBoatRides extends ChangeNotifier {
           }
           if (other is! String ||
               otherSession is! String ||
-              snapshot(other, otherSession) != null) return Transaction.abort();
+              snapshot(other, otherSession) != null) {
+            return Transaction.abort();
+          }
         }
         return Transaction.success({
           'uid': player,

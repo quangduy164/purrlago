@@ -7,6 +7,46 @@ import '../../online/fishing_sticker.dart';
 import 'fishing_sticker_art.dart';
 import 'game_surfaces.dart';
 
+/// Block/report menu in the chat panel's dark teal style.
+Future<String?> showChatModerationMenu(
+    BuildContext context, String name, Offset at) {
+  final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+  PopupMenuItem<String> item(
+          String value, IconData icon, String label, Color color) =>
+      PopupMenuItem(
+          value: value,
+          height: 38,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(children: [
+            Icon(icon, size: 17, color: color),
+            const SizedBox(width: 9),
+            Flexible(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: color,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700))),
+          ]));
+  return showMenu<String>(
+      context: context,
+      position: RelativeRect.fromRect(
+          at & const Size(1, 1), Offset.zero & overlay.size),
+      color: const Color(0xF2172E3B),
+      elevation: 3,
+      constraints: const BoxConstraints(minWidth: 150, maxWidth: 210),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: const BorderSide(color: Color(0x664B92A5))),
+      items: [
+        item('block', Icons.block_rounded, 'Chặn $name',
+            const Color(0xFFF2F4EE)),
+        item('report', Icons.flag_rounded, 'Báo cáo',
+            const Color(0xFFFFBC9E)),
+      ]);
+}
+
 class FishingChatPanel extends StatefulWidget {
   const FishingChatPanel(
       {super.key,
@@ -77,6 +117,25 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
     if (await widget.chat.send(quick ?? _text.text, name: widget.name()) &&
         mounted) {
       _close();
+    }
+  }
+
+  String? _note;
+
+  /// Tap on someone else's message: block them or report the message.
+  Future<void> _moderate(FishingChatMessage m, Offset at) async {
+    final choice = await showChatModerationMenu(context, m.name, at);
+    if (!mounted || choice == null) return;
+    if (choice == 'block') {
+      widget.chat.block(m.uid);
+      setState(() => _note = 'Đã chặn ${m.name}.');
+      return;
+    }
+    final ok = await widget.chat.report(m);
+    if (mounted) {
+      setState(() => _note = ok
+          ? 'Đã gửi báo cáo và chặn ${m.name}.'
+          : 'Đã chặn ${m.name}. Chưa gửi được báo cáo, thử lại sau.');
     }
   }
 
@@ -174,33 +233,69 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
           ]);
     }
     final messages = chat.messages;
+    final footer = Padding(
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+        child: Row(children: [
+          Expanded(
+              child: Text(_note ?? 'Chạm tin của người khác để chặn/báo cáo',
+                  maxLines: 2,
+                  style: const TextStyle(color: Colors.white54, fontSize: 9))),
+          if (chat.blockedCount > 0)
+            TextButton(
+                style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    minimumSize: const Size(0, 28),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                onPressed: () {
+                  chat.unblockAll();
+                  setState(() => _note = 'Đã bỏ chặn tất cả.');
+                },
+                child: Text('Bỏ chặn (${chat.blockedCount})',
+                    style: const TextStyle(
+                        color: Color(0xFF8DE8EF), fontSize: 10))),
+        ]));
     if (messages.isEmpty) {
-      return const Center(
-          child: Text('Chưa có tin nhắn',
-              style: TextStyle(color: Colors.white60, fontSize: 11)));
+      return Column(children: [
+        const Expanded(
+            child: Center(
+                child: Text('Chưa có tin nhắn',
+                    style: TextStyle(color: Colors.white60, fontSize: 11)))),
+        footer,
+      ]);
     }
-    return ListView.builder(
+    return Column(children: [
+      Expanded(
+          child: ListView.builder(
         reverse: true,
         padding: const EdgeInsets.all(8),
         itemCount: messages.length,
         itemBuilder: (context, index) {
           final m = messages[messages.length - 1 - index];
-          return Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text.rich(
-                  TextSpan(children: [
-                    TextSpan(
-                        text: '${m.uid == chat.uid ? 'Bạn' : m.name}: ',
-                        style: TextStyle(
-                            color: m.uid == chat.uid
-                                ? const Color(0xFFFFD67B)
-                                : const Color(0xFF78D8E6),
-                            fontWeight: FontWeight.w700)),
-                    TextSpan(text: FishingSticker.describe(m.text)),
-                  ]),
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 11, height: 1.35)));
-        });
+          final mine = m.uid == chat.uid;
+          Offset? tapAt;
+          return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: mine ? null : (d) => tapAt = d.globalPosition,
+              onTap: mine ? null : () => _moderate(m, tapAt ?? Offset.zero),
+              child: Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                            text: '${m.uid == chat.uid ? 'Bạn' : m.name}: ',
+                            style: TextStyle(
+                                color: m.uid == chat.uid
+                                    ? const Color(0xFFFFD67B)
+                                    : const Color(0xFF78D8E6),
+                                fontWeight: FontWeight.w700)),
+                        TextSpan(text: FishingSticker.describe(m.text)),
+                      ]),
+                      style: const TextStyle(
+                          color: Colors.white, fontSize: 11, height: 1.35))));
+        },
+      )),
+      footer,
+    ]);
   }
 
   @override

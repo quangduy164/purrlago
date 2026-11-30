@@ -13,7 +13,28 @@
           "package_name": "com.doron.purrlago"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "389225349018-nvrfvfstgfpusktofj0bn1o3llamq5b3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.doron.purrlago",
+            "certificate_hash": "cef49b4954e919f40fcd4a6046727142d5390eb0"
+          }
+        },
+        {
+          "client_id": "389225349018-vnjdq0imomd61gfolageg4f2or4inrkv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.doron.purrlago",
+            "certificate_hash": "bc65a189c01df5843d7a5bbeb2261e7e2eef714b"
+          }
+        },
+        {
+          "client_id": "389225349018-7h6hka0j6b0u83r2ehvpseng0i2fcf65.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBBVlRKRQjtADxxoxaxK19Fyk3wKUMboUw"
@@ -21,7 +42,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "389225349018-7h6hka0j6b0u83r2ehvpseng0i2fcf65.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

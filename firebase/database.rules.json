@@ -2,6 +2,48 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "saves": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous'",
+        ".write": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous'",
+        ".validate": "newData.hasChildren(['v','data','updated'])",
+        "v": {
+          ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1"
+        },
+        "data": {
+          ".validate": "newData.isString() && newData.val().length <= 1000000"
+        },
+        "updated": {
+          ".validate": "newData.isNumber() && newData.val() == now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "reports": {
+      "$reporter": {
+        "$target": {
+          ".write": "auth != null && auth.uid == $reporter && newData.exists()",
+          ".validate": "newData.hasChildren(['world','name','text','stamp']) && $target.matches(/^[A-Za-z0-9_-]{1,128}$/) && $target != $reporter",
+          "world": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length <= 240"
+          },
+          "stamp": {
+            ".validate": "newData.isNumber() && newData.val() == now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "worldCodes": {
       "$code": {
         ".read": "auth != null",

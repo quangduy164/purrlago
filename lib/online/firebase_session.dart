@@ -21,9 +21,23 @@ class FirebaseSession {
   final status = ValueNotifier(FirebaseSessionStatus.unavailable);
   String? get uid => _auth?.currentUser?.uid;
   FirebaseAuth? _auth;
+  FirebaseAuth? get auth => _auth;
   FirebaseDatabase? _database;
   FirebaseDatabase? get database => _database;
   Future<bool>? _pending;
+
+  /// After signing out of Google: back to a fresh guest so online play works.
+  Future<void> signInGuest() async {
+    final auth = _auth;
+    if (auth == null || auth.currentUser != null) return;
+    try {
+      await auth.signInAnonymously();
+      status.value = FirebaseSessionStatus.authenticated;
+    } catch (error) {
+      status.value = FirebaseSessionStatus.unavailable;
+      debugPrint('FirebaseSession: guest login unavailable ($error)');
+    }
+  }
 
   Future<bool> connect() => _pending ??= _connect().whenComplete(() {
         _pending = null;

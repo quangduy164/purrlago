@@ -90,17 +90,19 @@ class FishingPeerSnapshot {
         });
   }
 
+  // Whole units: under a pixel on screen, and "1234" is far shorter on the
+  // wire than "1234.5678901". Peers interpolate between packets anyway.
   Map<String, Object> toJson() => {
         'cat': cat,
         'location': location.name,
-        'x': position.dx,
-        'y': position.dy,
+        'x': position.dx.round(),
+        'y': position.dy.round(),
         'right': facingRight,
         'action': pose.$1,
         'frame': pose.$3,
         'boat': boat.name,
-        'bx': boatPosition.dx,
-        'by': boatPosition.dy,
+        'bx': boatPosition.dx.round(),
+        'by': boatPosition.dy.round(),
         'boatRight': boatRight,
         'rowing': rowing,
         'stamp': stamp,
