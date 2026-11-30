@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../camp/player_avatar.dart';
 import '../../online/cloud_save.dart';
 import '../../online/game_account.dart';
+import '../../online/player_name.dart';
 import '../design.dart';
 import 'avatar_picker.dart';
+import 'player_name_dialog.dart';
 
 /// Settings → Tài khoản: Google sign-in and the cloud progress backup.
 class AccountPanel extends StatefulWidget {
@@ -42,7 +44,8 @@ class _AccountPanelState extends State<AccountPanel> {
   Widget build(BuildContext context) {
     final account = GameAccount.instance, save = CloudSave.instance;
     return AnimatedBuilder(
-        animation: Listenable.merge([account, save, PlayerAvatar.selected]),
+        animation: Listenable.merge(
+            [account, save, PlayerAvatar.selected, PlayerName.revision]),
         builder: (context, _) {
           final busy = account.busy || save.busy;
           final message = account.error ?? save.error ?? _note;
@@ -53,14 +56,23 @@ class _AccountPanelState extends State<AccountPanel> {
                 title: 'Sắp có trên iPhone',
                 lines: ['Tài khoản sẽ có trong bản cập nhật sau.']);
           } else if (!account.signedIn) {
-            body = AccountCard(message: message, actions: [
-              GoogleButton(
-                  label: busy ? 'Đang đăng nhập…' : 'Đăng nhập bằng Google',
-                  onPressed: busy ? null : _signIn),
-            ]);
-          } else {
-            final name = account.displayName ?? 'Người chơi';
+            // Guests can already pick a name and avatar; Google only adds
+            // the cloud backup.
             body = AccountCard(
+                avatar: PlayerAvatar.selected.value,
+                onAvatarTap: () => showAvatarPicker(context),
+                title: PlayerName.current,
+                onTitleTap: () => showPlayerNameDialog(context),
+                message: message,
+                actions: [
+                  GoogleButton(
+                      label: busy ? 'Đang đăng nhập…' : 'Đăng nhập bằng Google',
+                      onPressed: busy ? null : _signIn),
+                ]);
+          } else {
+            final name = PlayerName.current;
+            body = AccountCard(
+                onTitleTap: () => showPlayerNameDialog(context),
                 avatar: PlayerAvatar.selected.value,
                 onAvatarTap: () => showAvatarPicker(context),
                 title: name,
@@ -116,6 +128,7 @@ class AccountCard extends StatelessWidget {
       this.icon,
       this.avatar,
       this.onAvatarTap,
+      this.onTitleTap,
       this.lines = const [],
       this.actions = const [],
       this.message});
@@ -123,7 +136,7 @@ class AccountCard extends StatelessWidget {
   final String? title;
   final IconData? icon;
   final String? avatar, message;
-  final VoidCallback? onAvatarTap;
+  final VoidCallback? onAvatarTap, onTitleTap;
   final List<String> lines;
   final List<Widget> actions;
 
@@ -140,40 +153,63 @@ class AccountCard extends StatelessWidget {
             child: Icon(icon, size: 30, color: DS.goldEdge))
         : avatar == null
             ? null
-            : Tooltip(
-                message: 'Đổi avatar',
-                child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: onAvatarTap,
-                    child: Stack(clipBehavior: Clip.none, children: [
-                      AvatarImage(avatar!),
-                      // Small pencil: the avatar can be tapped.
-                      Positioned(
-                          right: -2,
-                          bottom: -2,
-                          child: Container(
-                              width: 22,
-                              height: 22,
-                              decoration: BoxDecoration(
-                                  color: DS.gold,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: DS.goldEdge, width: 1.5)),
-                              child: const Icon(Icons.edit_rounded,
-                                  size: 12, color: DS.ink))),
-                    ])));
+            : _EditableAvatar(asset: avatar!, onTap: onAvatarTap);
     const caption = TextStyle(
         color: DS.soft, fontSize: DS.fontCaption, fontWeight: FontWeight.w700);
-    // Everything stacked and centred.
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      if (badge != null) ...[badge, const SizedBox(height: DS.spaceXs)],
-      if (title != null)
-        Text(title!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+    final nameRow = title == null
+        ? null
+        : onTitleTap == null
+            ? Text(title!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    color: DS.ink, fontSize: 16, fontWeight: FontWeight.w900))
+            : _NameButton(name: title!, onTap: onTitleTap!);
+    final messageText = message == null
+        ? null
+        : Text(message!,
+            maxLines: 2,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-                color: DS.ink, fontSize: 16, fontWeight: FontWeight.w900)),
+            style: caption.copyWith(color: const Color(0xFFB4502C)));
+    // Profile: avatar and name on one row (info lines under the name), the
+    // buttons centred below.
+    if (badge != null && nameRow != null) {
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          badge,
+          const SizedBox(width: DS.spaceMd),
+          Flexible(
+              child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                nameRow,
+                for (final line in lines)
+                  Padding(
+                      padding: const EdgeInsets.only(top: 3, left: 4),
+                      child: Text(line,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: caption)),
+              ])),
+        ]),
+        if (actions.isNotEmpty) ...[
+          const SizedBox(height: DS.spaceMd),
+          Wrap(
+              alignment: WrapAlignment.center,
+              spacing: DS.spaceSm,
+              runSpacing: DS.spaceXs,
+              children: actions),
+        ],
+        if (messageText != null) ...[
+          const SizedBox(height: DS.spaceXs),
+          messageText,
+        ],
+      ]);
+    } // Icon-only notices: stacked and centred.
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      if (badge != null) ...[badge, const SizedBox(height: DS.spaceSm)],
+      if (nameRow != null) nameRow,
       for (final line in lines)
         Padding(
             padding: const EdgeInsets.only(top: 2),
@@ -183,23 +219,99 @@ class AccountCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: caption)),
       if (actions.isNotEmpty) ...[
-        if (badge != null || title != null || lines.isNotEmpty)
-          const SizedBox(height: DS.spaceSm),
+        const SizedBox(height: DS.spaceSm),
         Wrap(
             alignment: WrapAlignment.center,
             spacing: DS.spaceSm,
             runSpacing: DS.spaceXs,
             children: actions),
       ],
-      if (message != null) ...[
+      if (messageText != null) ...[
         const SizedBox(height: DS.spaceXs),
-        Text(message!,
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            style: caption.copyWith(color: const Color(0xFFB4502C))),
+        messageText,
       ],
     ]);
   }
+}
+
+/// Avatar with a clear "change" badge; the whole circle (and badge) is one
+/// large tap target.
+class _EditableAvatar extends StatelessWidget {
+  const _EditableAvatar({required this.asset, this.onTap});
+  final String asset;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+      button: true,
+      label: 'Đổi avatar',
+      child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+              width: 84,
+              height: 80,
+              child: Stack(alignment: Alignment.center, children: [
+                AvatarImage(asset, size: 72),
+                Positioned(
+                    right: 2,
+                    bottom: 0,
+                    child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                            color: DS.gold,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: DS.cream, width: 2.5),
+                            boxShadow: const [
+                              BoxShadow(
+                                  color: Color(0x33000000),
+                                  blurRadius: 3,
+                                  offset: Offset(0, 1))
+                            ]),
+                        child: const Icon(Icons.photo_camera_rounded,
+                            size: 16, color: DS.ink))),
+              ]))));
+}
+
+/// The player's name as a pill button: name + pencil, easy to hit.
+class _NameButton extends StatelessWidget {
+  const _NameButton({required this.name, required this.onTap});
+  final String name;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 42, maxWidth: 260),
+      child: Material(
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(21),
+              side: const BorderSide(color: DS.wood, width: 1.5)),
+          child: InkWell(
+              customBorder: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(21)),
+              onTap: onTap,
+              child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Flexible(
+                        child: Text(name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: DS.ink,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900))),
+                    const SizedBox(width: 8),
+                    Container(
+                        width: 30,
+                        height: 30,
+                        decoration: const BoxDecoration(
+                            color: DS.gold, shape: BoxShape.circle),
+                        child: const Icon(Icons.edit_rounded,
+                            size: 16, color: DS.ink)),
+                  ])))));
 }
 
 /// White "Sign in with Google" style button with a multicolour G.

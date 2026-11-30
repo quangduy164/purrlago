@@ -4,6 +4,7 @@ import 'fishing/player_identity.dart';
 import 'online/cloud_save.dart';
 import 'online/firebase_session.dart';
 import 'online/game_account.dart';
+import 'online/player_name.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
@@ -23,6 +24,7 @@ Future<void> main() async {
   FishCollection.instance = FishCollection(preferences);
   CampState.instance = CampState(preferences);
   PlayerAvatar.load(preferences);
+  PlayerName.load(preferences);
   GameAudio.instance.initialize(preferences);
   // Khóa màn hình ngang và ẩn thanh hệ thống trước khung hình đầu tiên, để
   // trang chủ không bị dàn lại khi cửa sổ đổi kích thước.

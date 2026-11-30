@@ -13,6 +13,7 @@ import '../fishing/player_identity.dart';
 import 'firebase_session.dart';
 import 'fishing_chat.dart';
 import 'game_account.dart';
+import 'player_name.dart';
 
 enum CloudSyncResult { none, upToDate, uploaded, downloaded, conflict, failed }
 
@@ -268,5 +269,6 @@ class CloudSave extends ChangeNotifier with WidgetsBindingObserver {
     CampState.instance = CampState(prefs);
     FishingQuests.reload();
     PlayerAvatar.load(prefs);
+    PlayerName.load(prefs);
   }
 }

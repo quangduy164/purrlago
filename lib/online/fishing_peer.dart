@@ -1,5 +1,5 @@
+import 'player_name.dart';
 import 'visual_state.dart';
-import '../camp/camp_state.dart';
 import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 
@@ -74,7 +74,7 @@ class FishingPeerSnapshot {
             r.rowing && !r.island.ashore && !r.cabin.inside && !r.cave.inside,
         stamp: stamp,
         display: {
-          'name': CampState.instance.nameOf(p.cat),
+          'name': PlayerName.current,
           'animating': p.pose.$1 != 'fish-reel' || c.pulling,
           'pose': c.phase.name,
           // Float position relative to the cat (10-unit steps, so reeling
@@ -189,6 +189,10 @@ class FishingPeer {
   // then runs dry between packets and the cat stops/starts. Track how late
   // packets arrive and render far enough back to always have the next one.
   double _lag = 0, _jitter = 0, _delay = interpolationDelayMs.toDouble();
+  // Real gap between moving packets. The sender keeps one write in flight,
+  // so on a slow link packets come every 250-375 ms, not 125: a buffer
+  // sized for 125 ran dry before each packet and the cat stopped and went.
+  double _interval = _sendIntervalMs;
   bool _measured = false;
   Offset position, boatPosition;
   double _animationTime = 0;
@@ -242,6 +246,12 @@ class FishingPeer {
       _lag += diff * .1;
       _jitter += (diff.abs() - _jitter) * .1;
     }
+    // Moving packets only (idle heartbeats are 1 s apart). Grow fast, shrink
+    // slowly, so one quick pair does not shorten the buffer.
+    final gap = (next.stamp - target.stamp).toDouble();
+    if (gap > 0 && gap < 700) {
+      _interval += (gap - _interval) * (gap > _interval ? .5 : .05);
+    }
     if (next.location != target.location ||
         next.display['ride'] != target.display['ride'] ||
         next.display['seated'] != target.display['seated'] ||
@@ -277,7 +287,7 @@ class FishingPeer {
     // Never below 150 ms; on a fast link the measured lag decides. Move
     // towards the wanted delay slowly so playback only speeds/slows ~20%.
     final want = _measured
-        ? (_lag + _sendIntervalMs + 2 * _jitter + 30)
+        ? (_lag + _interval + 2 * _jitter + 30)
             .clamp(interpolationDelayMs.toDouble(), _maxDelayMs)
         : interpolationDelayMs.toDouble();
     final step = dt * 1000 * .2;

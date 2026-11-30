@@ -42,7 +42,7 @@ credential. Joining needs the same `mapVersion` and a live host.
   reconnect; ignore states older than 15 s. A visitor who loses the room
   (host left, network, error) leaves the fishing
   mode and sees the reason in a dialog; the home trip is not saved over.
-- Sending: at most one write in flight, decisions every 125 ms. Ignore sprite
+- Sending: at most 3 writes in flight (pipelined, so a slow round trip keeps 8/s), decisions every 125 ms. Ignore sprite
   frame/stamp changes and movement under 3 units; send the exact final spot
   when stopping. Idle heartbeat 1 s. Alone in the room: one full state, then
   stamp-only every 5 s; a guest arrival forces a full snapshot.
@@ -56,7 +56,7 @@ credential. Joining needs the same `mapVersion` and a live host.
   per event), skip your own UID, and read the full roster once so existing
   players are not announced as arrivals.
 - Remote positions interpolate between timestamped snapshots with an adaptive
-  display buffer (150-900 ms: measured arrival lag + send interval + 2x jitter,
+  display buffer (150-900 ms: measured arrival lag + measured packet gap + 2x jitter,
   changed at most 20% speed) (at most 16 snapshots per peer), using server time rather than
   a new ease-out on every packet. Facing and animation state follow the same
   display timeline; freshness/sleep still read the latest `target`. Duplicate
@@ -138,6 +138,14 @@ credential. Joining needs the same `mapVersion` and a live host.
   device unchanged since last sync or empty -> download and reload state;
   cloud unchanged -> upload; both changed -> the player chooses. Backups run every 30 s while open (only if changed),
   when returning home (throttled 15 s) and when the app is hidden.
+
+## Player name and avatar
+
+- `player_name.dart`: the name peers see (`display.name`) and chat uses.
+  Custom name, else "Mèo 1234" (the Google profile name is never used). Asked once on the first
+  fishing entry while online; editable (also as a guest) by tapping the name in Settings.
+- `lib/camp/player_avatar.dart`: chosen `assets/images/avatars/avatar-N.webp`.
+  Both are progress keys, so the cloud save carries them.
 
 ## Invite links
 

@@ -8,6 +8,8 @@ import '../widgets/fishing_player_layer.dart';
 import '../widgets/fishing_arrival_notice.dart';
 import '../../fishing/fishing_environment.dart';
 import '../../online/fishing_invite.dart';
+import '../../online/player_name.dart';
+import '../widgets/player_name_dialog.dart';
 import '../../online/fishing_world.dart';
 import '../../online/fishing_peer.dart';
 import '../../online/fishing_boat_ride.dart';
@@ -675,6 +677,13 @@ class _FishingScreenState extends State<FishingScreen>
       return;
     }
     FocusScope.of(context).unfocus();
+    // First time going online: ask once for the name others will see.
+    if (!PlayerName.asked &&
+        FirebaseSession.instance.status.value ==
+            FirebaseSessionStatus.authenticated) {
+      await showPlayerNameDialog(context, firstTime: true);
+      if (!mounted) return;
+    }
     setState(() {
       _loadingCat = true;
       _lobbyError = null;
@@ -747,7 +756,7 @@ class _FishingScreenState extends State<FishingScreen>
           context: context,
           builder: (_) => FishingChatPanel(
               chat: _world.chat,
-              name: () => CampState.instance.nameOf(_cat),
+              name: () => PlayerName.current,
               cat: _cat,
               partner: _stickerPartner,
               onReconnect: _world.retry));
@@ -1152,7 +1161,7 @@ class _FishingScreenState extends State<FishingScreen>
                     chat: _world.chat,
                     onPressed: _openChat,
                     cat: _cat,
-                    name: () => CampState.instance.nameOf(_cat),
+                    name: () => PlayerName.current,
                     partner: _stickerPartner)),
           ],
           if (!_choosingCat)

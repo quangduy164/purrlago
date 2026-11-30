@@ -16,14 +16,13 @@ class GameAccount extends ChangeNotifier {
   bool get available => _auth != null;
   bool get signedIn => user != null && !user!.isAnonymous;
 
-  // Linking a guest to Google leaves the top-level profile empty; the Google
-  // name, photo and email live in the google.com provider entry.
-  UserInfo? get _google => user?.providerData
-      .where((p) => p.providerId == GoogleAuthProvider.PROVIDER_ID)
-      .firstOrNull;
-  String? get displayName => user?.displayName ?? _google?.displayName;
-  String? get photoUrl => user?.photoURL ?? _google?.photoURL;
-  String? get email => user?.email ?? _google?.email;
+  // Linking a guest keeps the top-level email empty; read the Google entry.
+  String? get email =>
+      user?.email ??
+      user?.providerData
+          .where((p) => p.providerId == GoogleAuthProvider.PROVIDER_ID)
+          .firstOrNull
+          ?.email;
   bool busy = false;
   String? error;
   bool _googleReady = false;
@@ -60,7 +59,6 @@ class GameAccount extends ChangeNotifier {
             () => auth.signInWithCredential(credential),
             credential: credential);
       }
-      await _copyGoogleProfile();
       return signedIn;
     } on GoogleSignInException catch (e) {
       if (e.code != GoogleSignInExceptionCode.canceled) {
@@ -82,23 +80,6 @@ class GameAccount extends ChangeNotifier {
     } finally {
       busy = false;
       notifyListeners();
-    }
-  }
-
-  /// Store the Google name/photo on the user so every device shows them.
-  Future<void> _copyGoogleProfile() async {
-    final current = user, google = _google;
-    if (current == null || google == null) return;
-    try {
-      if (current.displayName == null && google.displayName != null) {
-        await current.updateDisplayName(google.displayName);
-      }
-      if (current.photoURL == null && google.photoURL != null) {
-        await current.updatePhotoURL(google.photoURL);
-      }
-      await current.reload();
-    } catch (e) {
-      debugPrint('GameAccount profile: $e');
     }
   }
 

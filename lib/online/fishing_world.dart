@@ -170,8 +170,12 @@ class FishingWorld extends ChangeNotifier {
   Timer? _timer;
   Future<void>? _starting;
   int _epoch = 0, _offset = 0;
+
+  /// Presence writes awaiting the server. Up to [maxInFlight] are pipelined
+  /// so a slow round trip does not halve the 8 packets per second.
+  int _inFlight = 0;
+  static const maxInFlight = 3;
   bool _disposed = false,
-      _writing = false,
       _switching = false,
       _suspended = false;
   Future<void>? _pausing;
@@ -747,7 +751,11 @@ class FishingWorld extends ChangeNotifier {
 
   Future<void> _publish() async {
     final ref = _presence;
-    if (_disposed || _suspended || !connected || ref == null || _writing) {
+    if (_disposed ||
+        _suspended ||
+        !connected ||
+        ref == null ||
+        _inFlight >= maxInFlight) {
       return;
     }
     final now = serverNow;
@@ -762,7 +770,7 @@ class FishingWorld extends ChangeNotifier {
     final epoch = _epoch;
     final delta = state == null ? null : _sendGate.delta(state);
     _sendGate.attempted(now);
-    _writing = true;
+    _inFlight++;
     try {
       final write = heartbeatOnly
           ? ref.update({'stamp': now})
@@ -773,8 +781,8 @@ class FishingWorld extends ChangeNotifier {
         await write.timeout(const Duration(seconds: 3));
       } on TimeoutException catch (e) {
         if (!_disposed && ref == _presence) _fail(e);
-        // A timeout does not cancel an RTDB write. Keep the single-flight lock
-        // until it finishes; the next tick captures the newest state, never a queue.
+        // A timeout does not cancel an RTDB write. Keep its slot until it
+        // finishes, so a stalled link never builds a queue of positions.
         await write;
       }
       if (_valid(epoch) && ref == _presence) {
@@ -787,7 +795,7 @@ class FishingWorld extends ChangeNotifier {
     } catch (e) {
       if (!_disposed && ref == _presence) _fail(e);
     } finally {
-      _writing = false;
+      _inFlight--;
     }
   }
 
