@@ -14,8 +14,8 @@ class FishingChatMessage {
       required this.stamp});
   final String id, uid, name, text;
   final int stamp;
-  bool get isEmote =>
-      FishingChat.emotes.contains(text) || FishingSticker.parse(text) != null;
+  /// Emotes are cat stickers drawn by the game, never device emoji.
+  bool get isEmote => FishingSticker.parse(text) != null;
   static String singleLine(String text) =>
       text.replaceAll(RegExp(r'[\x00-\x1f\x7f]'), ' ').trim();
   static FishingChatMessage? parse(String? id, Object? value) {
@@ -61,25 +61,11 @@ class FishingChat extends ChangeNotifier {
   final Set<String> _blocked;
   int get blockedCount => _blocked.length;
   static const displayDurationMs = 6000;
-  static const emotes = [
-    '😺',
-    '😹',
-    '😻',
-    '🙀',
-    '😿',
-    '😾',
-    '❤️',
-    '👍',
-    '🎣',
-    '🐟',
-    '💤',
-    '👋'
-  ];
   static const quickMessages = [
     'Ra đây câu cùng!',
     'Cá to quá!',
     'Đợi tui!',
-    'Đi ngủ thôi 💤'
+    'Đi ngủ thôi!'
   ];
   List<FishingChatMessage> _messages = [];
 

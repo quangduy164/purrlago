@@ -5,11 +5,10 @@ import 'package:flame/components.dart';
 
 import '../../audio/game_audio.dart';
 import '../components/cat_component.dart';
-import '../components/shelter_zone_component.dart';
 
-/// Chapter 6 storm: rain, water rising from the bottom of the yard, beds
-/// that go under, and a rescue truck that parks on a timetable and takes any
-/// cat while it waits.
+/// Chapter 6 storm: rain, water rising from the bottom of the yard and a
+/// rescue truck that parks on a timetable. There are no beds: every cat goes
+/// onto the truck while it waits.
 class StormSystem {
   StormSystem({required this.floodTop, required this.riseSeconds});
 
@@ -18,9 +17,8 @@ class StormSystem {
   final double riseSeconds;
   Vector2 field = Vector2.zero();
   double time = 0;
-  final _warnedBeds = <ShelterZoneComponent>{};
 
-  void update(double dt, Vector2 size, Iterable<ShelterZoneComponent> beds) {
+  void update(double dt, Vector2 size) {
     final wasParked = truckParked;
     final leavesIn = truckLeavesIn;
     time += dt;
@@ -31,23 +29,11 @@ class StormSystem {
       GameAudio.instance
           .playRescue(GameSound.rescueTruckLeaving, important: true);
     }
-    final soon = (startTop +
-            (floodTop - startTop) *
-                ((time + 3) / riseSeconds).clamp(0.0, 1.0)) *
-        field.y;
-    var warn = false;
-    for (final bed in beds) {
-      if (bed.position.y + bed.size.y * .55 > soon && _warnedBeds.add(bed)) {
-        warn = true;
-      }
-    }
-    if (warn) {
-      GameAudio.instance.playRescue(GameSound.rescueFlood, important: true);
-    }
   }
 
-  static const startTop = .97, truckPeriod = 24.0, truckOffset = 20.0;
-  static const arrive = 2.5, park = 10.5, leave = 2.5;
+  // The truck is the only way out, so it waits longer and comes back sooner.
+  static const startTop = .97, truckPeriod = 20.0, truckOffset = 17.0;
+  static const arrive = 2.5, park = 11.0, leave = 2.5;
 
   /// Water surface in pixels; rises smoothly then stops at [floodTop].
   double get waterTop {
@@ -56,10 +42,6 @@ class StormSystem {
   }
 
   bool inWater(Vector2 p) => p.y > waterTop;
-
-  /// A bed counts as flooded once the water reaches its middle.
-  bool flooded(ShelterZoneComponent bed) =>
-      bed.position.y + bed.size.y * .55 > waterTop;
 
   double get _phase => (time + truckOffset) % truckPeriod;
   bool get truckParked => _phase >= arrive && _phase < arrive + park;
@@ -122,57 +104,129 @@ class StormSystem {
     _truck(canvas);
   }
 
+  /// Side view facing right, the way it drives: open cargo bed behind, cab
+  /// with a sloped windscreen and headlight at the front.
   void _truck(Canvas canvas) {
     final r = truckRect;
     if (r.left > field.x || r.right < 0) return;
-    canvas.drawOval(Rect.fromLTWH(r.left, r.bottom - 6, r.width, 14),
-        Paint()..color = const Color(0x55101828));
-    // Open cargo bed (the drop zone) with a red cross on the cab.
-    final cab = Rect.fromLTWH(
-        r.right - r.width * .28, r.top - 6, r.width * .28, r.height + 6);
-    final bed = Rect.fromLTWH(r.left, r.top + 10, r.width * .74, r.height - 10);
-    canvas.drawRRect(RRect.fromRectAndRadius(bed, const Radius.circular(8)),
-        Paint()..color = const Color(0xFFF2EBDD));
+    final w = r.width, h = r.height;
+    Offset at(double x, double y) => Offset(r.left + w * x, r.top + h * y);
+    Paint fill(int c) => Paint()..color = Color(c);
+    final line = Paint()
+      ..color = const Color(0xFF2E3542)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawOval(Rect.fromLTRB(r.left - 4, r.bottom - 6, r.right + 6, r.bottom + 10),
+        fill(0x55101828));
+
+    // Cargo bed: low walls with a warm blanket where rescued cats ride.
+    final bed = Rect.fromPoints(at(0, .34), at(.64, .84));
+    canvas.drawRRect(RRect.fromRectAndRadius(bed, const Radius.circular(6)),
+        fill(0xFFF2EBDD));
+    final inside = Rect.fromLTRB(bed.left + 6, bed.top + 5, bed.right - 6, bed.top + h * .2);
+    canvas.drawRRect(RRect.fromRectAndRadius(inside, const Radius.circular(4)),
+        fill(truckParked ? 0xFFFFD98A : 0xFFB9B2A5));
+    canvas.drawRRect(RRect.fromRectAndRadius(bed, const Radius.circular(6)), line);
+    // Rails over the bed.
+    final rail = Paint()
+      ..color = const Color(0xFF8A93A3)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(at(.02, .18), at(.62, .18), rail);
+    for (var i = 0; i <= 4; i++) {
+      final x = .02 + i * .15;
+      canvas.drawLine(at(x, .18), at(x, .36), rail..strokeWidth = 2.4);
+    }
+    rail.strokeWidth = 3;
+
+    // Cab with roof, sloped windscreen, hood and rounded nose.
+    final cab = Path()
+      ..moveTo(r.left + w * .64, r.top + h * .86)
+      ..lineTo(r.left + w * .64, r.top + h * .12)
+      ..quadraticBezierTo(r.left + w * .64, r.top + h * .02, r.left + w * .69, r.top + h * .02)
+      ..lineTo(r.left + w * .80, r.top + h * .02)
+      ..lineTo(r.left + w * .90, r.top + h * .40)
+      ..lineTo(r.left + w * .97, r.top + h * .44)
+      ..quadraticBezierTo(r.left + w * 1.0, r.top + h * .46, r.left + w * 1.0, r.top + h * .56)
+      ..lineTo(r.left + w * 1.0, r.top + h * .80)
+      ..quadraticBezierTo(r.left + w * 1.0, r.top + h * .86, r.left + w * .96, r.top + h * .86)
+      ..close();
+    canvas.drawPath(cab, fill(0xFFF7F3EA));
+    // Red stripe along the whole side.
+    canvas.save();
+    canvas.clipPath(Path()
+      ..addPath(cab, Offset.zero)
+      ..addRRect(RRect.fromRectAndRadius(bed, const Radius.circular(6))));
+    canvas.drawRect(Rect.fromPoints(at(0, .58), at(1, .68)), fill(0xFFE0533E));
+    canvas.restore();
+    canvas.drawPath(cab, line);
+    // Windscreen and side window.
+    canvas.drawPath(
+        Path()
+          ..moveTo(r.left + w * .785, r.top + h * .09)
+          ..lineTo(r.left + w * .865, r.top + h * .40)
+          ..lineTo(r.left + w * .785, r.top + h * .40)
+          ..close(),
+        fill(0xFF8FC3D9));
     canvas.drawRRect(
-        RRect.fromRectAndRadius(bed.deflate(6), const Radius.circular(6)),
-        Paint()
-          ..color =
-              truckParked ? const Color(0xFFFFE9B8) : const Color(0xFFD9D2C4));
-    canvas.drawRRect(RRect.fromRectAndRadius(cab, const Radius.circular(10)),
-        Paint()..color = const Color(0xFFF7F3EA));
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromLTWH(cab.left + 6, cab.top + 6, cab.width - 12, 16),
-            const Radius.circular(4)),
-        Paint()..color = const Color(0xFF8FC3D9));
-    final cross = cab.center + const Offset(0, 8);
-    final red = Paint()..color = const Color(0xFFE0533E);
-    canvas.drawRect(Rect.fromCenter(center: cross, width: 16, height: 5), red);
-    canvas.drawRect(Rect.fromCenter(center: cross, width: 5, height: 16), red);
-    // Flashing roof light.
-    final flash = (time * 4).floor().isEven;
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromCenter(
-                center: Offset(cab.center.dx, cab.top - 3),
-                width: 18,
-                height: 7),
+        RRect.fromRectAndRadius(Rect.fromPoints(at(.67, .09), at(.765, .40)),
             const Radius.circular(3)),
-        Paint()
-          ..color = flash ? const Color(0xFFE0533E) : const Color(0xFF5A9BE0));
-    for (final x in [r.left + r.width * .18, r.right - r.width * .16]) {
-      canvas.drawCircle(
-          Offset(x, r.bottom), 9, Paint()..color = const Color(0xFF343C49));
-      canvas.drawCircle(
-          Offset(x, r.bottom), 4, Paint()..color = const Color(0xFFC6C6BB));
+        fill(0xFF8FC3D9));
+    canvas.drawLine(at(.70, .12), at(.73, .30), Paint()
+      ..color = const Color(0x99FFFFFF)
+      ..strokeWidth = 2);
+    // Door seam and handle, cross on the door.
+    canvas.drawLine(at(.775, .44), at(.775, .82), line..strokeWidth = 1.2);
+    canvas.drawLine(at(.68, .48), at(.72, .48), line..strokeWidth = 2);
+    final cross = at(.71, .7), red = fill(0xFFE0533E);
+    canvas.drawCircle(cross, h * .1, fill(0xFFF7F3EA));
+    canvas.drawRect(Rect.fromCenter(center: cross, width: h * .14, height: h * .045), red);
+    canvas.drawRect(Rect.fromCenter(center: cross, width: h * .045, height: h * .14), red);
+    // Headlight, grille and bumper at the front.
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromPoints(at(.955, .48), at(.995, .56)),
+            const Radius.circular(3)),
+        fill(0xFFFFE9A6));
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromPoints(at(.62, .82), at(1.01, .9)),
+            const Radius.circular(3)),
+        fill(0xFF6B7380));
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromPoints(at(-.01, .82), at(.06, .9)),
+            const Radius.circular(3)),
+        fill(0xFF6B7380));
+    canvas.drawCircle(at(.015, .66), h * .04, fill(0xFFE0533E));
+    // Light bar on the roof flashes red and blue.
+    final flash = (time * 4).floor().isEven;
+    final bar = Rect.fromPoints(at(.67, -.07), at(.79, .02));
+    canvas.drawRRect(RRect.fromRectAndRadius(bar, const Radius.circular(3)),
+        fill(0xFF2E3542));
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTRB(bar.left + 1.5, bar.top + 1.5, bar.center.dx, bar.bottom),
+            const Radius.circular(2)),
+        fill(flash ? 0xFFFF5A44 : 0xFF6E2A24));
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTRB(bar.center.dx, bar.top + 1.5, bar.right - 1.5, bar.bottom),
+            const Radius.circular(2)),
+        fill(flash ? 0xFF24407A : 0xFF5A9BE0));
+    // Wheels with arches.
+    for (final x in [.17, .83]) {
+      final c = at(x, .9), rad = h * .17;
+      canvas.drawCircle(c, rad + 3, fill(0xFF4A5261));
+      canvas.drawCircle(c, rad, fill(0xFF262C36));
+      canvas.drawCircle(c, rad * .45, fill(0xFFC6C6BB));
     }
     if (truckParked) {
-      // Countdown blocks on the bed rail: the truck leaves when they run out.
+      // Countdown blocks on the rail: the truck leaves when they run out.
       final left = (truckLeavesIn / park * 5).ceil();
       for (var i = 0; i < 5; i++) {
+        final x = r.left + w * .05 + i * 13.0;
         canvas.drawRRect(
             RRect.fromRectAndRadius(
-                Rect.fromLTWH(bed.left + 8 + i * 13.0, bed.top - 8, 10, 6),
+                Rect.fromLTWH(x, r.top + h * .18 - 14, 10, 6),
                 const Radius.circular(2)),
             Paint()
               ..color = i < left
@@ -184,22 +238,8 @@ class StormSystem {
     }
   }
 
-  /// Above the cats: rain, flooded-bed marks and the odd lightning flash.
-  void renderFront(Canvas canvas, Iterable<ShelterZoneComponent> beds) {
-    for (final bed in beds) {
-      if (!flooded(bed)) continue;
-      final r = bed.toRect();
-      canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(18)),
-          Paint()..color = const Color(0x993E6F97));
-      final cross = Paint()
-        ..color = const Color(0xCCFFFFFF)
-        ..strokeWidth = 4
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(r.center + const Offset(-12, -12),
-          r.center + const Offset(12, 12), cross);
-      canvas.drawLine(r.center + const Offset(12, -12),
-          r.center + const Offset(-12, 12), cross);
-    }
+  /// Above the cats: rain and the odd lightning flash.
+  void renderFront(Canvas canvas) {
     final rain = Paint()
       ..color = const Color(0x66D6E8F5)
       ..strokeWidth = 1.4

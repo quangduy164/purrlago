@@ -67,7 +67,8 @@ class LevelConfig {
   final bool toys;
 
   /// Storm chapter: highest the flood water rises (fraction of the field
-  /// from the top); 0 means no flood. Lower beds can go under.
+  /// from the top); 0 means no flood. Flood levels have no beds: cats are
+  /// rescued only onto the parked truck.
   final double flood;
 
   /// Finale: every cat is a boss, one after another.
@@ -81,7 +82,9 @@ class LevelConfig {
 
   String get mission => isInfinite
       ? 'Trụ qua càng nhiều đêm'
-      : 'Cứu ${catTypes.length} mèo vào $shelterCount ổ';
+      : flood > 0
+          ? 'Đưa ${catTypes.length} mèo lên xe cứu hộ'
+          : 'Cứu ${catTypes.length} mèo vào $shelterCount ổ';
 
   /// Short toast lines about this level's twist, shown when it starts.
   List<String> get twistLines => [
@@ -92,7 +95,7 @@ class LevelConfig {
         if (toys)
           'Thả cuộn len cho Tam thể chơi; mèo khác ở gần cũng chạy theo',
         if (flood > 0)
-          'Nước dâng! Xe cứu hộ đỗ một lúc: thả mèo nào lên xe cũng được',
+          'Không có ổ! Chờ xe cứu hộ đỗ rồi thả mèo lên xe',
         if (bossParade) 'Cả nhà trùm kéo đến, từng con một',
         if (fishLimit > 0) 'Chỉ có $fishLimit cá mồi',
         if (waveSize > 0) 'Mèo đến từng đợt',

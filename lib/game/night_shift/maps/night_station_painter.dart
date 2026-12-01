@@ -210,17 +210,97 @@ class NightStationTrain extends PositionComponent with HasGameReference {
           canvas, Offset(cx, top + 2), line.signs[car], car == line.sharedCar,
           size: 22);
     }
-    final noseX = s.x * line.markX(0) + shift - carWidth / 2;
-    canvas.drawPath(
-        Path()
-          ..moveTo(noseX, top + 8)
-          ..lineTo(noseX - 26, top + height * .55)
-          ..lineTo(noseX, top + height - 4)
-          ..close(),
-        Paint()..color = const Color(0xFF24565D));
-    canvas.drawCircle(Offset(noseX - 12, top + height * .55), 6,
-        Paint()..color = const Color(0xFFFFF0B0));
+    // Locomotive coupled in front of the first car, facing left (the way the
+    // train drives in and out).
+    final firstLeft = s.x * line.markX(0) + shift - carWidth / 2;
+    final engineWidth = s.x * .095;
+    canvas.drawRect(
+        Rect.fromLTWH(firstLeft - 8, top + height * .62, 10, 6),
+        Paint()..color = const Color(0xFF1C2A30));
+    paintStationEngine(canvas,
+        Rect.fromLTWH(firstLeft - 6 - engineWidth, top, engineWidth, height));
   }
+}
+
+/// Side view of the night locomotive in [r], nose to the left: sloped cab
+/// glass, headlight with a soft beam, cowcatcher and a pantograph.
+void paintStationEngine(Canvas canvas, Rect r) {
+  final w = r.width, h = r.height;
+  Offset at(double x, double y) => Offset(r.left + w * x, r.top + h * y);
+  // Headlight beam on the track ahead.
+  canvas.drawPath(
+      Path()
+        ..moveTo(r.left + 4, r.top + h * .62)
+        ..lineTo(r.left - w * .9, r.top + h * .40)
+        ..lineTo(r.left - w * .9, r.top + h * .95)
+        ..close(),
+      Paint()
+        ..shader = ui.Gradient.linear(Offset(r.left, 0), Offset(r.left - w * .9, 0),
+            [const Color(0x55FFF0B0), const Color(0x00FFF0B0)]));
+  // Pantograph on the roof.
+  final arm = _stroke(const Color(0xFF1C2A30), 2);
+  canvas.drawLine(at(.55, .02), at(.68, -.16), arm);
+  canvas.drawLine(at(.80, .02), at(.68, -.16), arm);
+  canvas.drawLine(at(.56, -.16), at(.82, -.16), arm..strokeWidth = 2.5);
+  final body = Path()
+    ..moveTo(r.right, r.bottom)
+    ..lineTo(r.right, r.top + 6)
+    ..quadraticBezierTo(r.right, r.top, r.right - 6, r.top)
+    ..lineTo(r.left + w * .42, r.top)
+    ..cubicTo(r.left + w * .18, r.top, r.left + w * .04, r.top + h * .22,
+        r.left, r.top + h * .5)
+    ..lineTo(r.left, r.bottom - 8)
+    ..quadraticBezierTo(r.left, r.bottom, r.left + 8, r.bottom)
+    ..close();
+  canvas.drawPath(body, Paint()..color = const Color(0xFF2F6B73));
+  canvas.save();
+  canvas.clipPath(body);
+  // Darker roof band and the yellow stripe shared with the cars.
+  canvas.drawRect(Rect.fromLTWH(r.left, r.top, w, h * .12),
+      Paint()..color = const Color(0xFF24565D));
+  canvas.drawRect(Rect.fromLTWH(r.left, r.bottom - 10, w, 6),
+      Paint()..color = const Color(0xFFE8C04A));
+  // Yellow-and-dark warning chevrons on the nose.
+  canvas.drawRect(Rect.fromLTWH(r.left, r.top + h * .52, w * .16, h * .4),
+      Paint()..color = const Color(0xFFE8C04A));
+  final dark = _stroke(const Color(0xFF1C2A30), 3);
+  for (var i = 0; i < 3; i++) {
+    final y = h * (.58 + i * .12);
+    canvas.drawLine(at(0, y / h), at(.16, y / h - .08), dark);
+  }
+  canvas.restore();
+  canvas.drawPath(body, _stroke(_ink, 2.5));
+  // Sloped cab glass with a glint, then a side window and the cab door.
+  final glass = Path()
+    ..moveTo(r.left + w * .40, r.top + h * .14)
+    ..cubicTo(r.left + w * .22, r.top + h * .14, r.left + w * .12,
+        r.top + h * .26, r.left + w * .07, r.top + h * .44)
+    ..lineTo(r.left + w * .40, r.top + h * .44)
+    ..close();
+  canvas.drawPath(glass, Paint()..color = const Color(0xFF9FD3E0));
+  canvas.drawPath(glass, _stroke(_ink, 1.8));
+  canvas.drawLine(at(.30, .19), at(.20, .38),
+      _stroke(const Color(0xCCFFFFFF), 2));
+  canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromPoints(at(.48, .14), at(.70, .44)),
+          const Radius.circular(3)),
+      Paint()..color = const Color(0xFFFFD98A));
+  canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromPoints(at(.76, .14), at(.94, .82)),
+          const Radius.circular(3)),
+      _stroke(_ink, 1.6));
+  canvas.drawCircle(at(.79, .52), 1.8, Paint()..color = _ink);
+  // Headlight and the cowcatcher under the nose.
+  canvas.drawCircle(at(.06, .62), 6, Paint()..color = const Color(0xFFFFF0B0));
+  canvas.drawCircle(at(.06, .62), 6, _stroke(_ink, 1.5));
+  canvas.drawPath(
+      Path()
+        ..moveTo(r.left + 2, r.bottom - 4)
+        ..lineTo(r.left + w * .3, r.bottom - 4)
+        ..lineTo(r.left + w * .3, r.bottom + 4)
+        ..lineTo(r.left - 6, r.bottom + 4)
+        ..close(),
+      Paint()..color = const Color(0xFF1C2A30));
 }
 
 class StationSelectionComponent extends PositionComponent

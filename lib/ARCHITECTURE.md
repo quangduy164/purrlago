@@ -79,7 +79,7 @@ option, a system and a painter in `world/`:
 - Attic (ch. 5): `moon_system.dart` drifts moonbeams; black cats take fish
   only where lit. The boss jumps to dark spots, showing paw prints first.
 - Storm (ch. 6): `LevelConfig.flood` creates `storm_system.dart` (rising
-  water, rescue truck every 24 s). `bossParade` makes every cat a boss.
+  water, no beds, rescue truck every 20 s is the only drop zone). `bossParade` makes every cat a boss.
 
 ## Common changes
 

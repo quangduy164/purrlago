@@ -137,27 +137,46 @@ extension CatCatchBehaviour on CatComponent {
     _dialogue.say('Á! Giật cả mình!');
   }
 
-  /// Small counter above the cat for multi-step catches.
+  /// Small counter above the cat for multi-step catches. Icons are drawn
+  /// by the game so they look the same on every phone (emoji and symbols
+  /// like ♥ depend on the device font).
   void _drawProgress(Canvas canvas) {
-    final label = _mealsNeeded > 1 && _meals > 0 && !hasEaten
-        ? '🐟 $_meals/$_mealsNeeded'
-        : catType == 'calico' && _playTaps > 0
-            ? '♥ $_playTaps/$_tapsNeeded'
-            : null;
-    if (label == null) return;
+    final meals = _mealsNeeded > 1 && _meals > 0 && !hasEaten;
+    final taps = !meals && catType == 'calico' && _playTaps > 0;
+    if (!meals && !taps) return;
     final text = TextCache.layout(
-        label,
+        meals ? '$_meals/$_mealsNeeded' : '$_playTaps/$_tapsNeeded',
         const TextStyle(
             color: Color(0xFFFFF4DA),
             fontSize: DS.fontBody,
             fontWeight: FontWeight.w800));
+    final icon = meals ? 20.0 : 14.0;
     final box = Rect.fromCenter(
         center: Offset(size.x / 2, size.y + 10),
-        width: text.width + 12,
+        width: text.width + 12 + icon,
         height: text.height + 4);
     canvas.drawRRect(RRect.fromRectAndRadius(box, const Radius.circular(8)),
         Paint()..color = const Color(0xCC5A3214));
-    text.paint(canvas, Offset(box.left + 6, box.top + 2));
+    final c = Offset(box.left + 4 + icon / 2, box.center.dy);
+    if (meals) {
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.scale(.55);
+      drawDish(canvas, const Offset(4.5, 0), Dish.fish);
+      canvas.restore();
+    } else {
+      const r = 5.0;
+      canvas.drawPath(
+          Path()
+            ..moveTo(c.dx, c.dy + r)
+            ..cubicTo(c.dx - r * 2.2, c.dy - r * .2, c.dx - r * .9,
+                c.dy - r * 1.9, c.dx, c.dy - r * .6)
+            ..cubicTo(c.dx + r * .9, c.dy - r * 1.9, c.dx + r * 2.2,
+                c.dy - r * .2, c.dx, c.dy + r)
+            ..close(),
+          Paint()..color = const Color(0xFFFF7A93));
+    }
+    text.paint(canvas, Offset(box.left + 6 + icon, box.top + 2));
   }
 
   void _drawDialogue(Canvas canvas) {

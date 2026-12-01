@@ -3,7 +3,6 @@ import '../../fishing/fishing_controller.dart';
 import '../../fishing/fishing_player.dart';
 import '../../online/fishing_sticker.dart';
 import '../../online/fishing_world.dart';
-import '../design.dart';
 import 'fishing_sticker_art.dart';
 
 /// Only outdoor players share a coordinate space; cabin/parkour are separate scenes.
@@ -102,43 +101,22 @@ class FishingChatBubbles extends StatelessWidget {
                               size: size)));
                       continue;
                     }
-                    if (sticker != null) {
-                      const size = 60.0;
-                      bubbles.add(Positioned(
-                          left: p.dx - size / 2,
-                          top: headY(me) - 4,
-                          child: sticker.interaction
-                              ? FishingStickerArt(
-                                  FishingSticker.interactSheet(sticker.breed),
-                                  sticker.index,
-                                  FishingSticker.interactions.length,
-                                  size: size)
-                              : FishingStickerArt(
-                                  FishingSticker.emoteSheet(sticker.breed),
-                                  sticker.index,
-                                  FishingSticker.emoteCount,
-                                  size: size)));
-                      continue;
-                    }
+                    if (sticker == null) continue;
+                    const size = 60.0;
                     bubbles.add(Positioned(
-                        left: p.dx - 30,
-                        top: headY(me),
-                        width: 60,
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                          Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: DS.spaceSm, vertical: DS.space6),
-                              child: Text(message.text,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.clip,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                      color: DS.ink,
-                                      fontSize: DS.fontSymbol,
-                                      fontWeight: FontWeight.w600))),
-                          const SizedBox(height: DS.spaceXs),
-                        ])));
+                        left: p.dx - size / 2,
+                        top: headY(me) - 4,
+                        child: sticker.interaction
+                            ? FishingStickerArt(
+                                FishingSticker.interactSheet(sticker.breed),
+                                sticker.index,
+                                FishingSticker.interactions.length,
+                                size: size)
+                            : FishingStickerArt(
+                                FishingSticker.emoteSheet(sticker.breed),
+                                sticker.index,
+                                FishingSticker.emoteCount,
+                                size: size)));
                   }
                   return Stack(clipBehavior: Clip.none, children: bubbles);
                 });

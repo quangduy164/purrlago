@@ -55,7 +55,7 @@ class PurrlagoGame extends FlameGame {
   /// Chapter 1 yard: the drying rack that drops free fish.
   RackSystem? rack;
 
-  /// Chapter 6 storm: rising water, flooded beds and the rescue truck.
+  /// Chapter 6 storm: rising water and the rescue truck (no beds).
   StormSystem? storm;
 
   // Seconds on the current map (drives the straw-mat glow).
@@ -156,11 +156,12 @@ class PurrlagoGame extends FlameGame {
           isPlaying: () => hud.status == RoundStatus.playing, map: () => _map));
     }
     await _addCats();
-    await _addShelters();
     final weather = storm;
-    if (weather != null) {
+    if (weather == null) {
+      await _addShelters();
+    } else {
       add(StormLayer(weather.renderBack, priority: -50));
-      add(StormLayer((c) => weather.renderFront(c, shelters), priority: 79));
+      add(StormLayer(weather.renderFront, priority: 79));
     }
     if (level.isTutorial) {
       add(CatchTutorialComponent(
@@ -299,15 +300,15 @@ class PurrlagoGame extends FlameGame {
       return true;
     }
     final storm = this.storm;
-    // The parked rescue truck takes any cat.
-    if (storm != null && storm.onTruck(cat)) return true;
-    final isCorrect = shelters.any((shelter) =>
-        shelter.accepts(cat) && (storm == null || !storm.flooded(shelter)));
-    if (!isCorrect &&
-        storm != null &&
-        shelters.any((s) => s.accepts(cat) && storm.flooded(s))) {
-      hud.showBanner(['Ổ ngập rồi! Đưa bé lên xe cứu hộ'], 2);
+    // Storm: no beds, the parked rescue truck takes any cat.
+    if (storm != null) {
+      if (storm.onTruck(cat)) return true;
+      if (!storm.truckParked) {
+        hud.showBanner(['Xe cứu hộ chưa tới, chờ xe đỗ rồi thả lên'], 2);
+      }
+      return false;
     }
+    final isCorrect = shelters.any((shelter) => shelter.accepts(cat));
     if (!isCorrect && shelters.any((shelter) => shelter.covers(cat))) {
       stats.wrongDrops += 1;
       night?.onMistake();
@@ -357,7 +358,7 @@ class PurrlagoGame extends FlameGame {
     bushes?.update(dt, size, children.whereType<CatComponent>());
     moon?.update(dt, size, children.whereType<CatComponent>());
     rack?.update(dt, size, bait, children.whereType<CatComponent>());
-    storm?.update(dt, size, shelters);
+    storm?.update(dt, size);
     bait.update(children.whereType<CatComponent>(), dt: dt);
     if (bait.limited) hud.fishLeft = bait.fishCount;
     _mapClock += dt;

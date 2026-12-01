@@ -218,8 +218,8 @@ const levelChapters = <LevelChapter>[
         bossType: 'black',
         goals: [LevelGoal.noStartle(), LevelGoal.fishMax(7)]),
   ]),
-  // Finale on a stormy night: water rises from the bottom, lower beds can go
-  // under, and a rescue truck parks now and then and takes any cat.
+  // Finale on a stormy night: water rises from the bottom and there are no
+  // beds; a rescue truck parks now and then and takes any cat.
   LevelChapter('Đại cứu hộ', 'calico', [
     LevelConfig(
         id: 216,
@@ -240,9 +240,8 @@ const levelChapters = <LevelChapter>[
         gripSeconds: 4.5,
         skillTier: 2,
         waveSize: 3,
-        goals: [LevelGoal.noWrongBed(), LevelGoal.timeLeft(45)]),
-    // The lower beds go under about two thirds of the way in: rescue those
-    // breeds early, or wait for the truck.
+        goals: [LevelGoal.noStartle(), LevelGoal.timeLeft(30)]),
+    // Water rises higher: cats wade slowly and fish cannot go in the water.
     LevelConfig(
         id: 217,
         map: ShelterMap.storm,
@@ -254,7 +253,7 @@ const levelChapters = <LevelChapter>[
         readySeconds: 4.5,
         gripSeconds: 4.5,
         skillTier: 2,
-        goals: [LevelGoal.noStartle(), LevelGoal.timeLeft(40)]),
+        goals: [LevelGoal.fishMax(10), LevelGoal.timeLeft(25)]),
     // Every chapter's boss comes back, one at a time.
     LevelConfig(
         id: 218,
@@ -269,7 +268,7 @@ const levelChapters = <LevelChapter>[
         gripSeconds: 4.5,
         skillTier: 2,
         waveSize: 1,
-        goals: [LevelGoal.noWrongBed(), LevelGoal.fishMax(14)]),
+        goals: [LevelGoal.noStartle(), LevelGoal.fishMax(14)]),
   ]),
 ];
 

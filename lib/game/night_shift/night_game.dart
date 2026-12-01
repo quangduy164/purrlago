@@ -233,18 +233,6 @@ class NightGame {
       shelter.size = game.bedSize * run.bedScale;
       shelter.position = center - shelter.size / 2;
     }
-    // Introduce each map once before adding random night twists.
-    final twists = [
-      0,
-      if (!run.has(NightCard.fullMoon)) 1,
-      if (run.map != NightMap.warehouse && !run.has(NightCard.nailedBeds)) 2,
-      3
-    ];
-    final twist = night <= NightMap.values.length
-        ? 0
-        : twists[random.nextInt(twists.length)];
-    _thickClouds = twist == 1;
-    _bedTwist = twist == 2;
     // Every cat of the last night was rescued; anything left (a cat that
     // finished walking after the night ended) must not follow onto this map.
     game.removeAll(game.children.whereType<CatComponent>().toList());
@@ -254,6 +242,19 @@ class NightGame {
           onFirstLight: relicEffects.onFirstLight);
       mountScene();
     }
+    // Introduce each map once before adding random night twists. Moving
+    // beds only make sense on maps where cats are carried into beds.
+    final twists = [
+      0,
+      if (!run.has(NightCard.fullMoon)) 1,
+      if (!scene.noCarry && !run.has(NightCard.nailedBeds)) 2,
+      3
+    ];
+    final twist = night <= NightMap.values.length
+        ? 0
+        : twists[random.nextInt(twists.length)];
+    _thickClouds = twist == 1;
+    _bedTwist = twist == 2;
     scene.begin(run,
         thickClouds: _thickClouds,
         afterglowSeconds: relicEffects.afterglowSeconds);
