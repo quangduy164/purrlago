@@ -10,6 +10,7 @@ import 'fishing_fish_art.dart';
 import '../design.dart';
 import 'game_surfaces.dart';
 import 'fishing_dialog_kit.dart';
+import 'coin_icon.dart';
 
 /// Flat, compact quest shortcut aligned with the Home button.
 class FishingQuestChip extends StatelessWidget {
@@ -31,7 +32,7 @@ class FishingQuestChip extends StatelessWidget {
               child: Material(
                   type: MaterialType.transparency,
                   child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(DS.radiusMd),
                       onTap: onTap,
                       child: SizedBox(
                           width: 230,
@@ -39,11 +40,12 @@ class FishingQuestChip extends StatelessWidget {
                           child: Center(
                               child: Container(
                                   height: 32,
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: DS.spaceSm),
                                   decoration: BoxDecoration(
                                       color: DS.cream.withValues(alpha: .55),
-                                      borderRadius: BorderRadius.circular(10)),
+                                      borderRadius:
+                                          BorderRadius.circular(DS.radiusMd)),
                                   child: Row(children: [
                                     Icon(
                                         q == null
@@ -51,21 +53,21 @@ class FishingQuestChip extends StatelessWidget {
                                             : Icons.assignment_rounded,
                                         size: 17,
                                         color: DS.goldEdge),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: DS.space6),
                                     Expanded(
                                         child: Text(text,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
                                                 color: DS.ink,
-                                                fontSize: 11,
+                                                fontSize: DS.fontSmall,
                                                 fontWeight: FontWeight.w700))),
                                     if (progress != null) ...[
-                                      const SizedBox(width: 6),
+                                      const SizedBox(width: DS.space6),
                                       Text(progress,
                                           style: const TextStyle(
                                               color: DS.goldEdge,
-                                              fontSize: 11,
+                                              fontSize: DS.fontSmall,
                                               fontWeight: FontWeight.w800)),
                                     ],
                                     const Icon(Icons.chevron_right_rounded,
@@ -85,10 +87,10 @@ class FishingQuestDialog extends StatefulWidget {
 
 enum _Stone { done, now, locked }
 
-const _gold = Color(0xFFE2A93B),
-    _brown = Color(0xFF8A5A33),
-    _green = Color(0xFF4F9A6E),
-    _stoneGrey = Color(0xFFD9D0C1);
+const _gold = DS.goldDeep,
+    _brown = DS.goldEdge,
+    _green = DS.success,
+    _stoneGrey = DS.mutedFill;
 
 extension on FishingQuest {
   String get short => switch (this) {
@@ -150,7 +152,8 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
     final done = _quests.completedCount;
     return GameDialog(
         maxWidth: 640,
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+        padding: const EdgeInsets.fromLTRB(
+            DS.spaceLg, DS.spaceLg, DS.spaceLg, DS.spaceLg),
         child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
           FishingDialogHeader(
@@ -158,19 +161,19 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
               title: 'Hành trình câu cá',
               subtitle: 'Thắp sáng đền trong Hang biển',
               trailing: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: DS.spaceSm, vertical: DS.spaceXs),
                   decoration: BoxDecoration(
-                      color: const Color(0xFFFFE7A8),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: _gold, width: 1.5)),
+                      color: DS.selectedFill,
+                      borderRadius: BorderRadius.circular(DS.radiusLg),
+                      border: Border.all(color: _gold, width: DS.borderMd)),
                   child: Text('$done/${FishingQuest.values.length}',
                       style: const TextStyle(
                           color: DS.ink, fontWeight: FontWeight.w900))),
               onClose: () => Navigator.pop(context)),
-          const SizedBox(height: 6),
+          const SizedBox(height: DS.space6),
           _trail(),
-          const SizedBox(height: 10),
+          const SizedBox(height: DS.spaceSm),
           _detail(FishingQuest.values[_selected]),
         ])));
   }
@@ -211,12 +214,12 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
     final goal = q == FishingQuest.shrine;
     final Widget face = state == _Stone.locked && goal
         ? const Icon(Icons.account_balance_rounded,
-            color: Color(0xFF9C8A6A), size: 22)
+            color: DS.mutedText, size: 22)
         : state == _Stone.locked
-            ? const Icon(Icons.lock_rounded, color: Color(0xFFA89D8B), size: 18)
+            ? const Icon(Icons.lock_rounded, color: DS.mutedBorder, size: 18)
             : fish != null
                 ? Padding(
-                    padding: const EdgeInsets.all(5),
+                    padding: const EdgeInsets.all(DS.spaceXs),
                     child: CustomPaint(
                         size: Size.infinite, painter: FishingFishArt(fish)))
                 : Icon(q.icon,
@@ -234,8 +237,8 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
                     decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: switch (state) {
-                          _Stone.done => const Color(0xFFE3F2E1),
-                          _Stone.now => const Color(0xFFFFF0C7),
+                          _Stone.done => DS.successLight,
+                          _Stone.now => DS.selectedFill,
                           _Stone.locked => _stoneGrey,
                         },
                         border: Border.all(
@@ -244,13 +247,14 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
                                 : switch (state) {
                                     _Stone.done => _green,
                                     _Stone.now => _gold,
-                                    _Stone.locked => const Color(0xFFBFB4A2),
+                                    _Stone.locked => DS.mutedBorder,
                                   },
-                            width: selected || state == _Stone.now ? 3 : 2),
+                            width: selected || state == _Stone.now
+                                ? DS.borderStrong
+                                : DS.borderMd),
                         boxShadow: state == _Stone.now
                             ? const [
-                                BoxShadow(
-                                    color: Color(0x88FFD36B), blurRadius: 12)
+                                BoxShadow(color: DS.glowStrong, blurRadius: 12)
                               ]
                             : null),
                     child: ClipOval(child: face)),
@@ -261,15 +265,14 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
                       child: Icon(Icons.check_circle_rounded,
                           color: _green, size: 16)),
               ]))),
-          const SizedBox(height: 2),
+          const SizedBox(height: DS.space2),
           Text(state == _Stone.locked && !goal ? '?' : q.short,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(
-                  color:
-                      state == _Stone.locked ? const Color(0xFFA89D8B) : DS.ink,
-                  fontSize: 10.5,
+                  color: state == _Stone.locked ? DS.mutedBorder : DS.ink,
+                  fontSize: DS.fontCaption,
                   fontWeight:
                       state == _Stone.now ? FontWeight.w900 : FontWeight.w700)),
         ]));
@@ -279,11 +282,11 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
     final state = _state(q);
     if (state == _Stone.locked) {
       return _card(
-          const Color(0xFFEFE8DC),
-          const Color(0xFFD3C8B6),
+          DS.surfaceMuted,
+          DS.mutedFill,
           Row(children: [
-            const Icon(Icons.lock_rounded, color: Color(0xFFA89D8B), size: 30),
-            const SizedBox(width: 12),
+            const Icon(Icons.lock_rounded, color: DS.mutedBorder, size: 30),
+            const SizedBox(width: DS.spaceMd),
             Expanded(
                 child: Text(
                     'Chặng ${q.index + 1} còn bí mật. '
@@ -295,18 +298,16 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
     final progress = state == _Stone.done ? q.goal : _quests.progress;
     final fish = q.fish;
     return _card(
-        state == _Stone.done
-            ? const Color(0xFFEAF5E7)
-            : const Color(0xFFFFF6DC),
+        state == _Stone.done ? DS.successLight : DS.cream,
         state == _Stone.done ? _green : _gold,
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
               width: 76,
               height: 60,
               decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .7),
-                  borderRadius: BorderRadius.circular(12)),
-              padding: const EdgeInsets.all(6),
+                  color: DS.white.withValues(alpha: .7),
+                  borderRadius: BorderRadius.circular(DS.radiusMd)),
+              padding: const EdgeInsets.all(DS.space6),
               child: q == FishingQuest.shrine
                   ? Row(children: [
                       for (final f in FishSpecies.legendary)
@@ -321,7 +322,7 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
                       ? CustomPaint(
                           size: Size.infinite, painter: FishingFishArt(fish))
                       : Icon(q.icon, color: _brown, size: 36)),
-          const SizedBox(width: 12),
+          const SizedBox(width: DS.spaceMd),
           Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,15 +331,15 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
                   Text('CHẶNG ${q.index + 1}',
                       style: TextStyle(
                           color: state == _Stone.done ? _green : _brown,
-                          fontSize: 11,
+                          fontSize: DS.fontSmall,
                           letterSpacing: .8,
                           fontWeight: FontWeight.w900)),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DS.spaceSm),
                   if (state == _Stone.done)
                     const Text('ĐÃ XONG',
                         style: TextStyle(
                             color: _green,
-                            fontSize: 11,
+                            fontSize: DS.fontSmall,
                             fontWeight: FontWeight.w900)),
                 ]),
                 Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
@@ -351,33 +352,33 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
                               color: DS.ink,
                               fontSize: DS.fontButton,
                               fontWeight: FontWeight.w900))),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DS.spaceSm),
                   Wrap(spacing: 6, runSpacing: 4, children: [
                     if (q.coins > 0)
-                      _reward(Icons.monetization_on_rounded,
-                          const Color(0xFFE2A93B), '+${q.coins} xu',
+                      _reward(null, DS.goldDeep, '+${q.coins} xu',
                           claimed: state == _Stone.done),
                     if (q.bait > 0)
-                      _reward(Icons.phishing_rounded, const Color(0xFFB0662F),
+                      _reward(Icons.phishing_rounded, DS.label,
                           '+${q.bait} mồi huyền thoại',
                           claimed: state == _Stone.done),
                   ]),
                 ]),
-                const SizedBox(height: 4),
+                const SizedBox(height: DS.spaceXs),
                 Row(children: [
                   const Icon(Icons.place_rounded, size: 14, color: _brown),
-                  const SizedBox(width: 3),
+                  const SizedBox(width: DS.spaceXs),
                   Text(q.place,
                       style: const TextStyle(
                           color: _brown,
-                          fontSize: 12,
+                          fontSize: DS.fontBody,
                           fontWeight: FontWeight.w700)),
                 ]),
-                const SizedBox(height: 4),
+                const SizedBox(height: DS.spaceXs),
                 Text(q.hint,
-                    style: const TextStyle(color: DS.ink, fontSize: 12.5)),
+                    style:
+                        const TextStyle(color: DS.ink, fontSize: DS.fontBody)),
                 if (q == FishingQuest.exploreWorld) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DS.spaceSm),
                   Wrap(spacing: 8, runSpacing: 6, children: [
                     for (final region in FishingQuests.explorationOrder)
                       Row(mainAxisSize: MainAxisSize.min, children: [
@@ -388,10 +389,10 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
                             size: 14,
                             color:
                                 _quests.hasVisited(region) ? _green : _brown),
-                        const SizedBox(width: 3),
+                        const SizedBox(width: DS.spaceXs),
                         Text(region.label,
-                            style:
-                                const TextStyle(color: DS.ink, fontSize: 11)),
+                            style: const TextStyle(
+                                color: DS.ink, fontSize: DS.fontSmall)),
                       ]),
                   ]),
                 ],
@@ -401,27 +402,33 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
 
   Widget _card(Color fill, Color edge, Widget child) => Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(DS.spaceMd),
       decoration: BoxDecoration(
           color: fill,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: edge, width: 2)),
+          borderRadius: BorderRadius.circular(DS.radiusLg),
+          border: Border.all(color: edge, width: DS.borderStrong)),
       child: child);
 
-  Widget _reward(IconData icon, Color color, String text,
+  Widget _reward(IconData? icon, Color color, String text,
           {required bool claimed}) =>
       Container(
-          padding: const EdgeInsets.fromLTRB(6, 3, 10, 3),
+          padding: const EdgeInsets.fromLTRB(
+              DS.space6, DS.spaceXs, DS.spaceSm, DS.spaceXs),
           decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
+              color: DS.white,
+              borderRadius: BorderRadius.circular(DS.radiusLg),
               border: Border.all(color: color.withValues(alpha: .6))),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(claimed ? Icons.check_rounded : icon, size: 16, color: color),
-            const SizedBox(width: 4),
+            claimed || icon != null
+                ? Icon(claimed ? Icons.check_rounded : icon,
+                    size: 16, color: color)
+                : const CoinIcon(size: 17),
+            const SizedBox(width: DS.spaceXs),
             Text(claimed ? 'Đã nhận $text' : text,
                 style: const TextStyle(
-                    color: DS.ink, fontSize: 12, fontWeight: FontWeight.w800)),
+                    color: DS.ink,
+                    fontSize: DS.fontBody,
+                    fontWeight: FontWeight.w800)),
           ]));
 }
 
@@ -468,16 +475,17 @@ class FishingQuestToast extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
       child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+              horizontal: DS.spaceLg, vertical: DS.spaceSm),
           decoration: BoxDecoration(
-              color: const Color(0xF2FFF4DA),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: DS.goldEdge, width: 2)),
+              color: DS.surfaceGlass,
+              borderRadius: BorderRadius.circular(DS.radiusMd),
+              border: Border.all(color: DS.goldEdge, width: DS.borderStrong)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.check_circle_rounded,
                   color: DS.success, size: 20),
-              const SizedBox(width: 6),
+              const SizedBox(width: DS.space6),
               Text(quest.title,
                   style: const TextStyle(
                       color: DS.ink,
@@ -486,7 +494,7 @@ class FishingQuestToast extends StatelessWidget {
             ]),
             Text('Nhận ${quest.reward}',
                 style: const TextStyle(
-                    color: Color(0xFFB27A3E), fontWeight: FontWeight.w800)),
+                    color: DS.wood, fontWeight: FontWeight.w800)),
           ])));
 }
 

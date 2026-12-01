@@ -81,7 +81,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
     return Scaffold(
       body: Stack(fit: StackFit.expand, children: [
         const CustomPaint(painter: ShelterGardenPainter()),
-        const ColoredBox(color: Color(0x660F371E)),
+        const ColoredBox(color: DS.overlayMedium),
         SafeArea(
           child: Column(children: [
             Padding(
@@ -176,8 +176,9 @@ class _ChapterCard extends StatelessWidget {
           DS.spaceLg, DS.spaceMd, DS.spaceLg, DS.spaceMd),
       decoration: BoxDecoration(
         color: open ? DS.surfaceRaised : DS.surfaceMuted,
-        borderRadius: BorderRadius.circular(DS.radiusCard),
-        border: Border.all(color: open ? DS.wood : DS.mutedBorder, width: 3),
+        borderRadius: BorderRadius.circular(DS.radiusLg),
+        border: Border.all(
+            color: open ? DS.wood : DS.mutedBorder, width: DS.borderStrong),
         boxShadow: const [
           BoxShadow(color: DS.shadowColor, blurRadius: 8, offset: Offset(0, 4))
         ],
@@ -190,7 +191,7 @@ class _ChapterCard extends StatelessWidget {
               child: mixed
                   ? const _FaceCluster()
                   : CatFace(chapter.breed,
-                      background: const Color(0xFFFFE3B0), border: DS.wood),
+                      background: DS.selectedFill, border: DS.wood),
             ),
             if (!open)
               const Positioned(
@@ -271,9 +272,7 @@ class _FaceCluster extends StatelessWidget {
             left: spots[i].dx,
             top: spots[i].dy,
             child: CatFace(_mixedBreeds[i],
-                size: size,
-                background: const Color(0xFFFFE3B0),
-                border: DS.wood),
+                size: size, background: DS.selectedFill, border: DS.wood),
           ),
       ]),
     );
@@ -290,21 +289,21 @@ class _LevelRow extends StatelessWidget {
     final open = entry.unlocked;
     final row = Material(
       color: open ? DS.gold : DS.mutedFill,
-      borderRadius: BorderRadius.circular(DS.radiusControl),
+      borderRadius: BorderRadius.circular(DS.radiusMd),
       child: InkWell(
-        borderRadius: BorderRadius.circular(DS.radiusControl),
+        borderRadius: BorderRadius.circular(DS.radiusMd),
         onTap: open ? onTap : null,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: DS.spaceSm),
           decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(DS.radiusControl),
+              borderRadius: BorderRadius.circular(DS.radiusMd),
               border: Border.all(
                   color: entry.next
                       ? DS.success
                       : open
                           ? DS.goldEdge
                           : DS.mutedBorder,
-                  width: entry.next ? 3 : 2)),
+                  width: entry.next ? DS.borderStrong : DS.borderMd)),
           child: Row(children: [
             CircleAvatar(
               radius: 14,
@@ -353,13 +352,13 @@ class _Stars extends StatelessWidget {
         i < count
             ? const Icon(Icons.star_rounded,
                 size: 17,
-                color: Colors.white,
+                color: DS.white,
                 shadows: [
                     Shadow(color: DS.goldEdge, offset: Offset(0, 1.2)),
                     Shadow(color: DS.goldEdge, blurRadius: 1.5),
                   ])
             : const Icon(Icons.star_outline_rounded,
-                size: 17, color: Color(0x99704019)),
+                size: 17, color: DS.inkSoft),
     ]);
   }
 }
@@ -370,7 +369,8 @@ class _PlayBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
+      padding: const EdgeInsets.fromLTRB(
+          DS.space6, DS.spaceXs, DS.spaceSm, DS.spaceXs),
       decoration: BoxDecoration(
           color: DS.success, borderRadius: BorderRadius.circular(DS.radiusSm)),
       child: const Row(mainAxisSize: MainAxisSize.min, children: [
@@ -412,7 +412,7 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
       child: widget.child,
       builder: (context, child) => DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(DS.radiusControl),
+          borderRadius: BorderRadius.circular(DS.radiusMd),
           boxShadow: [
             BoxShadow(
                 color: DS.success.withValues(alpha: .25 + .35 * _glow.value),

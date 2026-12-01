@@ -63,7 +63,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   title: 'TIẾN ĐỘ',
                   icon: Icons.cloud_sync_rounded,
                   onClose: () => Navigator.of(dialogContext).pop()),
-              const Flexible(child: SizedBox(height: 200, child: AccountPanel())),
+              const Flexible(
+                  child: SizedBox(height: 200, child: AccountPanel())),
             ]))));
   }
 
@@ -176,8 +177,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
           GamePressable(
             width: 240,
             height: 52,
-            color: const Color(0xFFFFB83F),
-            shade: const Color(0xFFC0731F),
+            color: DS.gold,
+            shade: DS.label,
             // Continue from the first level not yet won.
             onPressed: () => _open(
                 GameScreen(level: continueLevel(CampState.instance.levelStars)),
@@ -201,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             width: 148,
             height: 42,
             color: _cream,
-            shade: const Color(0xFFB98A55),
+            shade: DS.wood,
             onPressed: () => _open(const LevelSelectScreen(), 'rescue_levels'),
             child: const _Label(Icons.grid_view_rounded, 'CHỌN MÀN'),
           ),
@@ -291,7 +292,7 @@ class _ModeTile extends StatelessWidget {
         width: 168,
         height: 88,
         color: color,
-        shade: Color.lerp(color, Colors.black, .35)!,
+        shade: Color.lerp(color, DS.black, .35)!,
         onPressed: onPressed,
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -307,7 +308,7 @@ class _ModeTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      color: Colors.white,
+                      color: DS.white,
                       fontSize: DS.fontButton,
                       fontWeight: FontWeight.w900,
                       letterSpacing: .2)),

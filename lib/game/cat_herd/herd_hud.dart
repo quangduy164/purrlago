@@ -22,14 +22,14 @@ void _paintHud(Canvas canvas, Size size, HerdRound round) {
 
 void _paintLives(Canvas canvas, HerdRound round) {
   final lives = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(72, 17, 112, 38), const Radius.circular(14));
+      const Rect.fromLTWH(72, 17, 112, 38), const Radius.circular(DS.radiusLg));
   canvas.drawRRect(lives.shift(const Offset(0, 2)),
       Paint()..color = const Color(0x33402616));
-  canvas.drawRRect(lives, Paint()..color = const Color(0xF2FFF4DA));
+  canvas.drawRRect(lives, Paint()..color = DS.surfaceGlass);
   canvas.drawRRect(
       lives,
       Paint()
-        ..color = const Color(0xFFB27A3E)
+        ..color = DS.wood
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5);
   for (var i = 0; i < 3; i++) {
@@ -45,9 +45,7 @@ void _paintLives(Canvas canvas, HerdRound round) {
     canvas.drawPath(
         heart,
         Paint()
-          ..color = i < round.lives
-              ? const Color(0xFFD96570)
-              : const Color(0xFFD4C8B6));
+          ..color = i < round.lives ? const Color(0xFFD96570) : DS.mutedFill); // art
     canvas.restore();
   }
 }
@@ -57,18 +55,18 @@ void _paintCaption(Canvas canvas, Size size, HerdRound round) {
   final start = round.map.topRowStart;
   // Leave a clear gap after Home and the life pill, even on narrow tablets.
   final width = math.min(560.0, size.width - start - 12);
-  final caption = herdLabel(
-      round.tutorialInstruction, DS.fontBody, const Color(0xFF28564C),
+  final caption = herdLabel(round.tutorialInstruction, DS.fontBody, DS.tealInk,
       weight: FontWeight.bold,
       height: 1.25,
       align: TextAlign.center,
       maxWidth: width - 24,
-      shadows: const [Shadow(color: Color(0xCCFFF4DA), blurRadius: 3)]);
+      shadows: const [Shadow(color: DS.surfaceGlass, blurRadius: 3)]);
   final centerX = (start + size.width - 12) / 2;
   final box = Rect.fromCenter(
       center: Offset(centerX, 36), width: width, height: caption.height + 14);
-  canvas.drawRRect(RRect.fromRectAndRadius(box, const Radius.circular(10)),
-      Paint()..color = const Color(0xCCF1F8E7));
+  canvas.drawRRect(
+      RRect.fromRectAndRadius(box, const Radius.circular(DS.radiusMd)),
+      Paint()..color = DS.successGlass);
   caption.paint(
       canvas, Offset(centerX - caption.width / 2, 36 - caption.height / 2));
 }

@@ -32,7 +32,7 @@ class FishingWorldLobby extends StatelessWidget {
   final VoidCallback onEnter;
   final String? error;
   final VoidCallback? onClose;
-  static const _ink = Color(0xFF214F4C);
+  static const _ink = DS.tealInk;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -61,7 +61,7 @@ class FishingWorldLobby extends StatelessWidget {
                 : formHeight + (showPhoto ? photoHeight + 12 : 0);
             return Material(
                 color: DS.cream,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(DS.radiusLg),
                 child: Padding(
                     padding: EdgeInsets.all(padding),
                     child: SizedBox(
@@ -81,17 +81,17 @@ class FishingWorldLobby extends StatelessWidget {
                                       height: 30,
                                       decoration: BoxDecoration(
                                           color: _ink,
-                                          borderRadius:
-                                              BorderRadius.circular(9)),
+                                          borderRadius: BorderRadius.circular(
+                                              DS.radiusSm)),
                                       child: const Icon(Icons.explore_rounded,
                                           size: 20, color: DS.cream)),
-                                  const SizedBox(width: 9),
+                                  const SizedBox(width: DS.spaceSm),
                                   const Text('PHÒNG CHƠI',
                                       style: TextStyle(
-                                          fontSize: 15,
+                                          fontSize: DS.fontHeading,
                                           fontWeight: FontWeight.w900,
                                           color: _ink)),
-                                  const SizedBox(width: 9),
+                                  const SizedBox(width: DS.spaceSm),
                                   Expanded(
                                       child: Align(
                                           alignment: Alignment.centerRight,
@@ -146,7 +146,9 @@ class FishingWorldLobby extends StatelessWidget {
             top: 0,
             child: Text('Vào phòng',
                 style: TextStyle(
-                    fontSize: 19, fontWeight: FontWeight.w900, color: _ink))),
+                    fontSize: DS.fontDisplay,
+                    fontWeight: FontWeight.w900,
+                    color: _ink))),
       Positioned(
           key: const ValueKey('room-input'),
           left: 0,
@@ -168,7 +170,7 @@ class FishingWorldLobby extends StatelessWidget {
               },
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: DS.fontTitle,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 2,
                   color: _ink),
@@ -177,20 +179,21 @@ class FishingWorldLobby extends StatelessWidget {
                   counterText: '',
                   isDense: true,
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: DS.white,
                   prefixIcon: const Icon(Icons.people_alt_rounded,
                       color: _ink, size: 20),
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                  contentPadding: const EdgeInsets.symmetric(
+                      horizontal: DS.spaceMd, vertical: DS.spaceMd),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFB8CBC0))),
+                      borderRadius: BorderRadius.circular(DS.radiusMd),
+                      borderSide: const BorderSide(color: DS.tealBorder)),
                   enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFB8CBC0))),
+                      borderRadius: BorderRadius.circular(DS.radiusMd),
+                      borderSide: const BorderSide(color: DS.tealBorder)),
                   focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: _ink, width: 2))))),
+                      borderRadius: BorderRadius.circular(DS.radiusMd),
+                      borderSide: const BorderSide(
+                          color: _ink, width: DS.borderStrong))))),
       Positioned(
           key: const ValueKey('room-confirm'),
           left: inline ? null : 0,
@@ -201,20 +204,20 @@ class FishingWorldLobby extends StatelessWidget {
           child: ElevatedButton.icon(
               onPressed: enabled && valid ? onEnter : null,
               style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFFD8CEB8)),
+                  backgroundColor: DS.white,
+                  side: const BorderSide(color: DS.mutedFill),
                   foregroundColor: _ink,
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: DS.spaceSm),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12))),
+                      borderRadius: BorderRadius.circular(DS.radiusMd))),
               icon: Icon(
                   hasCode ? Icons.arrow_forward_rounded : Icons.home_rounded,
                   size: 19),
               label: Text(hasCode ? 'VÀO PHÒNG' : 'PHÒNG CỦA TÔI',
                   maxLines: 1,
                   style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w900)))),
+                      fontSize: DS.fontBody, fontWeight: FontWeight.w900)))),
       if (title && error != null)
         Positioned(
             key: const ValueKey('room-error'),
@@ -224,7 +227,8 @@ class FishingWorldLobby extends StatelessWidget {
             child: Text(error!,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11, color: DS.wood))),
+                style:
+                    const TextStyle(fontSize: DS.fontSmall, color: DS.wood))),
     ]);
   }
 
@@ -233,23 +237,23 @@ class FishingWorldLobby extends StatelessWidget {
       child: OutlinedButton.icon(
           onPressed: enabled ? onRejoin : null,
           style: OutlinedButton.styleFrom(
-              backgroundColor: Colors.white,
+              backgroundColor: DS.white,
               foregroundColor: _ink,
-              side: const BorderSide(color: Color(0xFFD8CEB8)),
+              side: const BorderSide(color: DS.mutedFill),
               minimumSize: const Size(0, 32),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: const EdgeInsets.symmetric(horizontal: DS.spaceSm),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10))),
+                  borderRadius: BorderRadius.circular(DS.radiusMd))),
           icon: const Icon(Icons.history_rounded, size: 17),
           label: Text('Vào lại $room',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w900))));
+                  fontSize: DS.fontBody, fontWeight: FontWeight.w900))));
 
   Widget _postcard() => ClipRRect(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(DS.radiusMd),
       child: Stack(fit: StackFit.expand, children: [
         Image.asset('assets/images/previews/fishing_island.webp',
             fit: BoxFit.cover,
@@ -260,7 +264,7 @@ class FishingWorldLobby extends StatelessWidget {
                 gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x000B333D), Color(0xCC0B333D)],
+                    colors: [DS.tealFadeClear, DS.tealFade],
                     stops: [.45, 1]))),
         Positioned(
             left: 12,
@@ -272,9 +276,9 @@ class FishingWorldLobby extends StatelessWidget {
                 children: [
                   const Text('MÃ PHÒNG CỦA BẠN',
                       style: TextStyle(
-                          fontSize: 10,
+                          fontSize: DS.fontCaption,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFFCEE8DC),
+                          color: DS.tealLight,
                           letterSpacing: 1)),
                   _codeRow(true),
                 ])),
@@ -292,7 +296,7 @@ class FishingWorldLobby extends StatelessWidget {
                         fontSize: dark ? 19 : 13,
                         letterSpacing: 2,
                         fontWeight: FontWeight.w900,
-                        color: dark ? Colors.white : _ink))),
+                        color: dark ? DS.white : _ink))),
         Tooltip(
             message: world.homeCode == null
                 ? (world.error ?? 'Lấy mã phòng')
@@ -314,7 +318,7 @@ class FishingWorldLobby extends StatelessWidget {
                     size: 17,
                     color: _ink))),
         if (world.homeCode != null) ...[
-          const SizedBox(width: 4),
+          const SizedBox(width: DS.spaceXs),
           Tooltip(
               message: 'Sao chép link mời',
               child: IconButton(

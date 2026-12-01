@@ -35,21 +35,23 @@ class _FishingClockChipState extends State<FishingClockChip> {
         widget.hourProvider?.call() ?? FishingLighting.gameHour(DateTime.now());
     final day = hour >= 6 && hour < 18;
     return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(
+            horizontal: DS.spaceSm, vertical: DS.spaceXs),
         decoration: BoxDecoration(
-            color: const Color(0xCC2B1B12),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DS.goldEdge, width: 1.5)),
+            color: DS.chipDark,
+            borderRadius: BorderRadius.circular(DS.radiusLg),
+            border: Border.all(color: DS.goldEdge, width: DS.borderMd)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(day ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-              size: 16,
-              color: day ? const Color(0xFFFFD54F) : const Color(0xFFC9D4FF)),
-          const SizedBox(width: 5),
+              size: 16, color: day ? DS.gold : DS.nightTextSoft),
+          const SizedBox(width: DS.spaceXs),
           Text(
               '${FishingLighting.clock(hour)} · '
               '${FishingLighting.partOfDay(hour)}',
               style: const TextStyle(
-                  color: DS.cream, fontWeight: FontWeight.w800, fontSize: 13)),
+                  color: DS.cream,
+                  fontWeight: FontWeight.w800,
+                  fontSize: DS.fontBody)),
         ]));
   }
 }

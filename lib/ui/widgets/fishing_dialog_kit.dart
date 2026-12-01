@@ -5,12 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../collection/fish_species.dart';
 import '../design.dart';
 import 'fishing_fish_art.dart';
+import 'coin_icon.dart';
 
 /// Shared look for every fishing-mode panel: one header, one fish tile and
 /// one reward card, so shops, chests and the cave run feel like one game.
 
-const fishingWood = Color(0xFF8A5A33);
-const fishingGold = Color(0xFFE2A93B);
+const fishingWood = DS.goldEdge;
+const fishingGold = DS.goldDeep;
 
 /// Time left until daily rewards reset at local midnight, e.g. "5 giờ 12
 /// phút". Chests, cave gifts and the market order all follow the real date.
@@ -46,10 +47,10 @@ class FishingDialogHeader extends StatelessWidget {
             height: 38,
             decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFFFE7A8),
-                border: Border.all(color: fishingGold, width: 2)),
+                color: DS.selectedFill,
+                border: Border.all(color: fishingGold, width: DS.borderStrong)),
             child: Icon(icon, color: fishingWood, size: 22)),
-        const SizedBox(width: 10),
+        const SizedBox(width: DS.spaceSm),
         Expanded(
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,10 +67,10 @@ class FishingDialogHeader extends StatelessWidget {
                 Text(subtitle!,
                     style: const TextStyle(
                         color: fishingWood,
-                        fontSize: 12,
+                        fontSize: DS.fontBody,
                         fontWeight: FontWeight.w700)),
             ])),
-        if (trailing != null) ...[trailing!, const SizedBox(width: 4)],
+        if (trailing != null) ...[trailing!, const SizedBox(width: DS.spaceXs)],
         IconButton(
             tooltip: 'Đóng',
             onPressed: onClose,
@@ -84,30 +85,33 @@ class FishingCoinPill extends StatelessWidget {
   final int coins;
   @override
   Widget build(BuildContext context) => Container(
-      padding: const EdgeInsets.fromLTRB(6, 4, 12, 4),
+      padding: const EdgeInsets.fromLTRB(
+          DS.space6, DS.spaceXs, DS.spaceMd, DS.spaceXs),
       decoration: BoxDecoration(
-          color: const Color(0xFFFFE7A8),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: DS.goldEdge, width: 1.5)),
+          color: DS.selectedFill,
+          borderRadius: BorderRadius.circular(DS.radiusLg),
+          border: Border.all(color: DS.goldEdge, width: DS.borderMd)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.monetization_on_rounded, color: fishingGold, size: 20),
-        const SizedBox(width: 4),
+        const CoinIcon(size: 22),
+        const SizedBox(width: DS.spaceXs),
         Text('$coins',
             style: const TextStyle(
-                color: DS.ink, fontWeight: FontWeight.w900, fontSize: 16)),
+                color: DS.ink,
+                fontWeight: FontWeight.w900,
+                fontSize: DS.fontTitle)),
       ]));
 }
 
 /// Frame colours by rarity; [wanted] marks the market's order of the day.
 List<Color> fishingRarityFrame(FishSpecies fish, {bool wanted = false}) =>
     wanted
-        ? const [Color(0xFFFFB58A), Color(0xFFE8704A)]
+        ? const [DS.brandLight, DS.brandDeep]
         : switch (fish.rarity) {
-            'Hiếm' => const [Color(0xFFA8DDF0), Color(0xFF5EB1D6)],
-            'Quý' => const [Color(0xFFC8E8A2), Color(0xFF7DBE57)],
-            'Cực hiếm' => const [Color(0xFFE3C2F2), Color(0xFFB27BD6)],
-            'Huyền thoại' => const [Color(0xFFFFE9A0), Color(0xFFE2A93B)],
-            _ => const [Color(0xFFF4E4C4), Color(0xFFD9BE8C)],
+            'Hiếm' => const [DS.rarityRare, DS.rarityRareDeep],
+            'Quý' => const [DS.rarityPrecious, DS.rarityPreciousDeep],
+            'Cực hiếm' => const [DS.rarityEpic, DS.rarityEpicDeep],
+            'Huyền thoại' => const [DS.rarityLegend, DS.goldDeep],
+            _ => const [DS.surfaceMuted, DS.parchment],
           };
 
 /// A fish in an item frame tinted by rarity, with an optional count badge
@@ -143,41 +147,44 @@ class FishingFishTile extends StatelessWidget {
               child: Stack(clipBehavior: Clip.none, children: [
                 Positioned.fill(
                     child: Container(
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.all(DS.spaceXs),
                         decoration: BoxDecoration(
                             gradient: LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors:
                                     fishingRarityFrame(fish, wanted: wanted)),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(DS.radiusMd),
                             border: Border.all(
-                                color: const Color(0xFF774016), width: 2),
+                                color: DS.woodDark, width: DS.borderStrong),
                             boxShadow: const [
                               BoxShadow(
-                                  color: Color(0x33402616),
-                                  offset: Offset(0, 2))
+                                  color: DS.shadowWarm, offset: Offset(0, 2))
                             ]),
                         child: Container(
                             decoration: BoxDecoration(
-                                color: const Color(0xFFFFF8E8),
-                                borderRadius: BorderRadius.circular(8)),
-                            padding: const EdgeInsets.all(3),
+                                color: DS.surfaceRaised,
+                                borderRadius:
+                                    BorderRadius.circular(DS.radiusSm)),
+                            padding: const EdgeInsets.all(DS.spaceXs),
                             child:
                                 CustomPaint(painter: FishingFishArt(fish))))),
                 if (count != null)
                   Positioned(
                       right: -6,
                       top: -6,
-                      child: FishingBadge('×$count', const Color(0xFF31586C))),
+                      child: FishingBadge('×$count', DS.tealDeep)),
                 if (shield)
                   const Positioned(
                       left: -6,
                       top: -6,
-                      child: Icon(Icons.shield_rounded,
-                          size: 18, color: Color(0xFF6B5BB5))),
+                      child:
+                          Icon(Icons.shield_rounded, size: 18, color: DS.bait)),
               ])),
-          if (caption != null) ...[const SizedBox(height: 3), caption!],
+          if (caption != null) ...[
+            const SizedBox(height: DS.spaceXs),
+            caption!
+          ],
         ]));
     if (onTap != null || tooltip != null) {
       tile = GestureDetector(onTap: onTap, child: tile);
@@ -194,16 +201,16 @@ class FishingBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         constraints: const BoxConstraints(minWidth: 21, minHeight: 21),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: DS.spaceXs),
         alignment: Alignment.center,
         decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFFFEFCA), width: 1.5)),
+            borderRadius: BorderRadius.circular(DS.radiusMd),
+            border: Border.all(color: DS.cream, width: DS.borderMd)),
         child: Text(text,
             style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
+                color: DS.white,
+                fontSize: DS.fontSmall,
                 fontWeight: FontWeight.w900)),
       );
 }
@@ -231,19 +238,21 @@ class FishingRewardPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Positioned.fill(
       child: ColoredBox(
-          color: const Color(0x99000000),
+          color: DS.overlayDark,
           child: Center(
               child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(DS.spaceMd),
                   child: Container(
                       width: 400,
-                      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+                      padding: const EdgeInsets.fromLTRB(
+                          DS.spaceLg, DS.spaceSm, DS.spaceLg, DS.spaceLg),
                       decoration: BoxDecoration(
                           color: DS.cream,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: fishingGold, width: 3),
+                          borderRadius: BorderRadius.circular(DS.radiusLg),
+                          border: Border.all(
+                              color: fishingGold, width: DS.borderStrong),
                           boxShadow: const [
-                            BoxShadow(color: Color(0x66FFD36B), blurRadius: 24)
+                            BoxShadow(color: DS.glowStrong, blurRadius: 24)
                           ]),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         SizedBox(
@@ -266,38 +275,39 @@ class FishingRewardPanel extends StatelessWidget {
                                 fontWeight: FontWeight.w900)),
                         if (badge != null)
                           Container(
-                              margin: const EdgeInsets.only(top: 4),
+                              margin: const EdgeInsets.only(top: DS.spaceXs),
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 2),
+                                  horizontal: DS.spaceSm, vertical: DS.space2),
                               decoration: BoxDecoration(
-                                  color: const Color(0xFFC0503A),
-                                  borderRadius: BorderRadius.circular(12)),
+                                  color: DS.alert,
+                                  borderRadius:
+                                      BorderRadius.circular(DS.radiusMd)),
                               child: Text(badge!,
                                   style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
+                                      color: DS.white,
+                                      fontSize: DS.fontBody,
                                       fontWeight: FontWeight.w900))),
                         if (stats.isNotEmpty) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: DS.spaceSm),
                           Row(children: [
                             for (final (icon, text) in stats)
                               Expanded(
                                   child: Container(
                                       margin: const EdgeInsets.symmetric(
-                                          horizontal: 3),
+                                          horizontal: DS.spaceXs),
                                       padding: const EdgeInsets.symmetric(
-                                          vertical: 5),
+                                          vertical: DS.spaceXs),
                                       decoration: BoxDecoration(
-                                          color: const Color(0xFFF3E6CC),
-                                          borderRadius:
-                                              BorderRadius.circular(10)),
+                                          color: DS.surfaceMuted,
+                                          borderRadius: BorderRadius.circular(
+                                              DS.radiusMd)),
                                       child: Row(
                                           mainAxisAlignment:
                                               MainAxisAlignment.center,
                                           children: [
                                             Icon(icon,
                                                 size: 16, color: fishingWood),
-                                            const SizedBox(width: 4),
+                                            const SizedBox(width: DS.spaceXs),
                                             Text(text,
                                                 style: const TextStyle(
                                                     color: DS.ink,
@@ -307,7 +317,7 @@ class FishingRewardPanel extends StatelessWidget {
                           ]),
                         ],
                         if (fish case final fish? when fish.isNotEmpty) ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: DS.spaceMd),
                           Wrap(
                               alignment: WrapAlignment.center,
                               spacing: 12,
@@ -321,26 +331,26 @@ class FishingRewardPanel extends StatelessWidget {
                                           caption: Text(fish[i].label,
                                               style: const TextStyle(
                                                   color: DS.ink,
-                                                  fontSize: 11.5,
+                                                  fontSize: DS.fontBody,
                                                   fontWeight:
                                                       FontWeight.w800)))),
                               ]),
                         ],
                         if (note != null) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: DS.spaceSm),
                           Text(note!,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                   color: fishingWood,
-                                  fontSize: 12.5,
+                                  fontSize: DS.fontBody,
                                   fontWeight: FontWeight.w700)),
                         ],
-                        const SizedBox(height: 12),
+                        const SizedBox(height: DS.spaceMd),
                         Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               for (var i = 0; i < actions.length; i++) ...[
-                                if (i > 0) const SizedBox(width: 10),
+                                if (i > 0) const SizedBox(width: DS.spaceSm),
                                 actions[i],
                               ]
                             ]),
@@ -413,7 +423,7 @@ class _ChestPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final dark = Paint()..color = const Color(0xFF4A2E1D);
-    final wood = Paint()..color = const Color(0xFF8A5A33);
+    final wood = Paint()..color = DS.goldEdge;
     final gold = Paint()..color = const Color(0xFFE2A93B);
     // Lid tipped open behind.
     final lid = Path()
@@ -484,7 +494,7 @@ class FishingStarsHero extends StatelessWidget {
           children: [
             for (var i = 0; i < 3; i++)
               Padding(
-                  padding: EdgeInsets.only(bottom: i == 1 ? 14 : 0),
+                  padding: EdgeInsets.only(bottom: i == 1 ? DS.spaceLg : 0),
                   child: _PopIn(
                       delay: i,
                       child: Icon(
@@ -492,14 +502,11 @@ class FishingStarsHero extends StatelessWidget {
                               ? Icons.star_rounded
                               : Icons.star_outline_rounded,
                           size: i == 1 ? 60 : 48,
-                          color: i < stars
-                              ? const Color(0xFFFFC94D)
-                              : const Color(0xFFCDBB9A),
+                          color: i < stars ? DS.gold : DS.parchment,
                           shadows: i < stars
                               ? const [
                                   Shadow(
-                                      color: Color(0xFF9C6A1E),
-                                      offset: Offset(0, 2))
+                                      color: DS.goldEdge, offset: Offset(0, 2))
                                 ]
                               : null))),
           ]);

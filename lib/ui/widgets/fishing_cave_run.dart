@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 import 'fishing_dialog_kit.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;

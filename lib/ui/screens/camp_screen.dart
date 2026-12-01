@@ -22,6 +22,7 @@ import '../design.dart';
 import '../widgets/round_button.dart';
 import '../widgets/game_glyphs.dart';
 import '../widgets/game_surfaces.dart';
+import '../widgets/coin_icon.dart';
 
 /// The cat camp: rescued cats wander the yard, the player pets them and buys
 /// decorations with coins earned in every other mode.
@@ -613,7 +614,9 @@ class _CampScreenState extends State<CampScreen>
 
 class _Chip extends StatelessWidget {
   const _Chip(this.icon, this.text, this.color);
-  final IconData icon;
+
+  /// Null shows the coin.
+  final IconData? icon;
   final String text;
   final Color color;
 
@@ -622,11 +625,13 @@ class _Chip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(
             horizontal: DS.spaceMd, vertical: DS.spaceXs),
         decoration: BoxDecoration(
-            color: const Color(0xEEFFF4DA),
+            color: DS.surfaceGlass,
             borderRadius: BorderRadius.circular(DS.radiusLg),
-            border: Border.all(color: DS.wood, width: 2)),
+            border: Border.all(color: DS.wood, width: DS.borderStrong)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: color, size: 20),
+          icon == null
+              ? const CoinIcon(size: 22)
+              : Icon(icon, color: color, size: 20),
           const SizedBox(width: DS.spaceXs),
           Text(text,
               style:
@@ -732,8 +737,8 @@ class _ShopBarState extends State<_ShopBar> {
     return Container(
       decoration: const BoxDecoration(
         color: DS.surfaceGlass,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        border: Border(top: BorderSide(color: DS.wood, width: 3)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(DS.radiusLg)),
+        border: Border(top: BorderSide(color: DS.wood, width: DS.borderStrong)),
         boxShadow: [BoxShadow(color: DS.shadowColor, blurRadius: 10)],
       ),
       child: SafeArea(
@@ -753,8 +758,7 @@ class _ShopBarState extends State<_ShopBar> {
                   ],
                 ),
               ),
-              _Chip(Icons.monetization_on_rounded, '${camp.coins}',
-                  const Color(0xFFE7A72F)),
+              _Chip(null, '${camp.coins}', DS.goldDeep),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                     DS.spaceXs, DS.space2, DS.spaceSm, 0),
@@ -806,7 +810,7 @@ class _ShopBarState extends State<_ShopBar> {
             color: DS.ink, fontWeight: FontWeight.w800, fontSize: DS.fontBody),
         backgroundColor: DS.cream,
         selectedColor: DS.gold,
-        side: BorderSide(color: on ? DS.goldEdge : DS.wood, width: 1.5),
+        side: BorderSide(color: on ? DS.goldEdge : DS.wood, width: DS.borderMd),
         shape: const StadiumBorder(),
       ),
     );
@@ -822,16 +826,17 @@ class _ShopBarState extends State<_ShopBar> {
       margin: const EdgeInsets.only(right: DS.spaceSm),
       padding: const EdgeInsets.all(DS.spaceXs),
       decoration: BoxDecoration(
-        color: owned ? DS.surfaceMuted : Colors.white,
+        color: owned ? DS.surfaceMuted : DS.white,
         borderRadius: BorderRadius.circular(DS.radiusMd),
-        border: Border.all(color: owned ? DS.mutedBorder : DS.wood, width: 2),
+        border: Border.all(
+            color: owned ? DS.mutedBorder : DS.wood, width: DS.borderStrong),
       ),
       child: Row(children: [
         AspectRatio(
           aspectRatio: 1,
           child: FittedBox(
               child: CatFace(breed.id,
-                  background: const Color(0xFFFFE3B0), border: DS.wood)),
+                  background: DS.selectedFill, border: DS.wood)),
         ),
         const SizedBox(width: DS.spaceXs),
         Expanded(
@@ -890,8 +895,7 @@ class _ShopBarState extends State<_ShopBar> {
                                 widget.onBought();
                               }
                             : null,
-                        icon:
-                            const Icon(Icons.monetization_on_rounded, size: 14),
+                        icon: const CoinIcon(size: 16),
                         label: Text('$price')),
               ),
             ],
@@ -909,9 +913,10 @@ class _ShopBarState extends State<_ShopBar> {
       margin: const EdgeInsets.only(right: DS.spaceSm),
       padding: const EdgeInsets.all(DS.spaceXs),
       decoration: BoxDecoration(
-        color: owned ? DS.surfaceMuted : Colors.white,
+        color: owned ? DS.surfaceMuted : DS.white,
         borderRadius: BorderRadius.circular(DS.radiusMd),
-        border: Border.all(color: owned ? DS.mutedBorder : DS.wood, width: 2),
+        border: Border.all(
+            color: owned ? DS.mutedBorder : DS.wood, width: DS.borderStrong),
       ),
       // Art on the left keeps it large even on short screens.
       child: Row(children: [
@@ -962,8 +967,7 @@ class _ShopBarState extends State<_ShopBar> {
                                 widget.onBought();
                               }
                             : null,
-                        icon:
-                            const Icon(Icons.monetization_on_rounded, size: 14),
+                        icon: const CoinIcon(size: 16),
                         label: Text('${item.price}')),
               ),
             ],
@@ -1002,7 +1006,8 @@ class _PanelButton extends StatelessWidget {
   Widget build(BuildContext context) => Material(
         color: active ? DS.gold : DS.cream,
         shape: StadiumBorder(
-            side: BorderSide(color: active ? DS.goldEdge : DS.wood, width: 2)),
+            side: BorderSide(
+                color: active ? DS.goldEdge : DS.wood, width: DS.borderStrong)),
         elevation: 2,
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -1143,14 +1148,15 @@ class _BasketBar extends StatelessWidget {
             Flexible(
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(12, 8, 8, 12),
+                padding: const EdgeInsets.fromLTRB(
+                    DS.spaceMd, DS.spaceSm, DS.spaceSm, DS.spaceMd),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   for (final f in fish) _draggable(f, basket.stockOf(f)),
                 ]),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.only(right: DS.spaceMd),
               child: RoundButton(
                   glyph: GameGlyph.close, size: 30, onPressed: onClose),
             ),
@@ -1200,35 +1206,34 @@ class _BasketBar extends StatelessWidget {
                 top: 1.5,
                 bottom: 1,
                 child: Container(
-                  padding: const EdgeInsets.fromLTRB(6, 6, 6, 9),
+                  padding: const EdgeInsets.fromLTRB(
+                      DS.space6, DS.space6, DS.space6, DS.spaceSm),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: left > 0
-                          ? const [Color(0xFFFFDE85), Color(0xFFF7B940)]
-                          : const [Color(0xFFD2C6B0), Color(0xFFB4A58C)],
+                          ? const [DS.goldLight, DS.gold]
+                          : const [DS.mutedFill, DS.mutedBorder],
                     ),
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.circular(DS.radiusMd),
                     border:
-                        Border.all(color: const Color(0xFF774016), width: 2.5),
+                        Border.all(color: DS.woodDark, width: DS.borderStrong),
                     boxShadow: const [
-                      BoxShadow(color: Color(0x44402616), offset: Offset(0, 3)),
+                      BoxShadow(color: DS.shadowWarm, offset: Offset(0, 3)),
                     ],
                   ),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: left > 0
-                          ? const Color(0xFFFFF4DA)
-                          : const Color(0xFFE8E0D0),
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(
-                          color: const Color(0x55B27A3E), width: 1.5),
+                      color: left > 0 ? DS.cream : DS.surfaceMuted,
+                      borderRadius: BorderRadius.circular(DS.radiusSm),
+                      border:
+                          Border.all(color: DS.borderSoft, width: DS.borderMd),
                     ),
                     child: Opacity(
                       opacity: left > 0 ? 1 : .3,
                       child: Padding(
-                        padding: const EdgeInsets.all(2),
+                        padding: const EdgeInsets.all(DS.space2),
                         child: CustomPaint(painter: FishingFishArt(fish)),
                       ),
                     ),
@@ -1241,20 +1246,17 @@ class _BasketBar extends StatelessWidget {
                 child: Container(
                   constraints:
                       const BoxConstraints(minWidth: 21, minHeight: 21),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: DS.spaceXs),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: left > 0
-                        ? const Color(0xFF31586C)
-                        : const Color(0xFFC0503A),
-                    borderRadius: BorderRadius.circular(12),
-                    border:
-                        Border.all(color: const Color(0xFFFFEFCA), width: 1.5),
+                    color: left > 0 ? DS.tealDeep : DS.alert,
+                    borderRadius: BorderRadius.circular(DS.radiusMd),
+                    border: Border.all(color: DS.cream, width: DS.borderMd),
                   ),
                   child: Text('$left',
                       style: const TextStyle(
-                          color: Color(0xFFFFFAEE),
-                          fontSize: 11,
+                          color: DS.surfaceRaised,
+                          fontSize: DS.fontSmall,
                           fontWeight: FontWeight.w900)),
                 ),
               ),
@@ -1282,9 +1284,10 @@ class _FeedHint extends StatelessWidget {
               horizontal: DS.spaceMd, vertical: DS.spaceXs),
           decoration: BoxDecoration(
               color: target == null ? DS.cream : DS.gold,
-              borderRadius: BorderRadius.circular(DS.radiusXl),
+              borderRadius: BorderRadius.circular(DS.radiusLg),
               border: Border.all(
-                  color: target == null ? DS.wood : DS.goldEdge, width: 2),
+                  color: target == null ? DS.wood : DS.goldEdge,
+                  width: DS.borderStrong),
               boxShadow: DS.controlShadow),
           child: Text(
               target == null
@@ -1300,18 +1303,17 @@ class _FeedHint extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
               horizontal: DS.spaceMd, vertical: DS.spaceXs),
           decoration: BoxDecoration(
-              color: const Color(0xE6FFF0F2),
+              color: DS.heartGlass,
               borderRadius: BorderRadius.circular(DS.radiusLg),
-              border: Border.all(color: const Color(0xFFE85D6F), width: 1.5)),
+              border: Border.all(color: DS.heart, width: DS.borderMd)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text(toast!,
                 style: const TextStyle(
-                    color: Color(0xFFB23A4E),
+                    color: DS.alert,
                     fontSize: DS.fontBody,
                     fontWeight: FontWeight.w900)),
             const SizedBox(width: DS.spaceXs),
-            const Icon(Icons.favorite_rounded,
-                size: 14, color: Color(0xFFE85D6F)),
+            const Icon(Icons.favorite_rounded, size: 14, color: DS.heart),
           ]),
         ),
     ]);
@@ -1331,8 +1333,8 @@ class _BondBar extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: DS.surfaceGlass,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        border: Border(top: BorderSide(color: DS.wood, width: 3)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(DS.radiusLg)),
+        border: Border(top: BorderSide(color: DS.wood, width: DS.borderStrong)),
         boxShadow: [BoxShadow(color: DS.shadowColor, blurRadius: 10)],
       ),
       child: SafeArea(
@@ -1391,7 +1393,7 @@ class _BondBar extends StatelessWidget {
       margin: const EdgeInsets.only(right: DS.spaceSm),
       padding: const EdgeInsets.all(DS.spaceXs),
       decoration: BoxDecoration(
-        color: unlocked ? Colors.white : DS.surfaceMuted,
+        color: unlocked ? DS.white : DS.surfaceMuted,
         borderRadius: BorderRadius.circular(DS.radiusMd),
         border: Border.all(
             color: bonded
@@ -1399,7 +1401,7 @@ class _BondBar extends StatelessWidget {
                 : unlocked
                     ? DS.wood
                     : DS.mutedBorder,
-            width: bonded ? 3 : 2),
+            width: bonded ? DS.borderStrong : DS.borderMd),
       ),
       child: Row(children: [
         Opacity(
@@ -1410,7 +1412,7 @@ class _BondBar extends StatelessWidget {
               Positioned.fill(
                 child: FittedBox(
                     child: CatFace(breed.id,
-                        background: const Color(0xFFFFE3B0),
+                        background: DS.selectedFill,
                         border: bonded ? DS.goldEdge : DS.wood)),
               ),
               if (bonded)
@@ -1434,7 +1436,7 @@ class _BondBar extends StatelessWidget {
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: unlocked ? () => onRename(breed) : null,
-                    borderRadius: BorderRadius.circular(DS.radiusXs),
+                    borderRadius: BorderRadius.circular(DS.radiusSm),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: DS.spaceXs),
                       child: Row(children: [
@@ -1481,9 +1483,7 @@ class _BondBar extends StatelessWidget {
                             right: i == CampState.bondedAffection - 1 ? 0 : 1),
                         child: Icon(Icons.favorite_rounded,
                             size: 10,
-                            color: i < love
-                                ? const Color(0xFFE85D6F)
-                                : const Color(0x33A8323F)),
+                            color: i < love ? DS.heart : DS.heartFaint),
                       ),
                   ]),
                 ),
@@ -1600,10 +1600,10 @@ class _CatLabels {
         text: TextSpan(
           text: String.fromCharCode(Icons.favorite.codePoint),
           style: TextStyle(
-            fontSize: 18,
+            fontSize: DS.fontDisplay,
             fontFamily: Icons.favorite.fontFamily,
             package: Icons.favorite.fontPackage,
-            color: const Color(0xFFE85D6F),
+            color: DS.heart,
           ),
         ),
         textDirection: TextDirection.ltr,

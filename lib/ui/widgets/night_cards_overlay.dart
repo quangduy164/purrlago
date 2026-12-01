@@ -67,14 +67,14 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                                     fontSize: DS.fontTitle,
                                     fontWeight: FontWeight.w900))),
                         const SilverTokenIcon(size: 23),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: DS.spaceXs),
                         Text('+${run.lastSilverReward} · Ví ${run.silver}',
                             style: const TextStyle(
                                 color: DS.cream,
                                 fontSize: DS.fontBody,
                                 fontWeight: FontWeight.w800)),
                       ]),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: DS.spaceXs),
                       Row(children: [
                         Expanded(
                             child: Text(
@@ -86,10 +86,10 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                               style: TextStyle(
                                   color: DS.cream, fontSize: DS.fontCaption)),
                       ]),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: DS.spaceMd),
                       if (game.cardOffer.isEmpty) ...[
                         const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 24),
+                            padding: EdgeInsets.symmetric(vertical: DS.spaceXl),
                             child: Text('Đã nâng tối đa mọi thẻ.',
                                 style: TextStyle(color: DS.cream))),
                         ElevatedButton.icon(
@@ -103,7 +103,7 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                             children: [
                               for (final card in game.cardOffer) _card(card),
                             ]),
-                      const SizedBox(height: 9),
+                      const SizedBox(height: DS.spaceSm),
                       Row(children: [
                         Expanded(
                             child: Text(
@@ -152,7 +152,7 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
     ].join('\n');
     final ink = deal ? DS.cream : DS.ink;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: DS.spaceMd),
       child: Tooltip(
         message: details,
         child: InkWell(
@@ -166,11 +166,12 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
           child: Container(
             width: 180,
             height: 230,
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(DS.spaceSm),
             decoration: BoxDecoration(
-              color: deal ? const Color(0xFF3A2A4A) : DS.cream,
+              color: deal ? DS.mystery : DS.cream,
               borderRadius: BorderRadius.circular(DS.radiusMd),
-              border: Border.all(color: deal ? DS.gold : DS.wood, width: 2),
+              border: Border.all(
+                  color: deal ? DS.gold : DS.wood, width: DS.borderStrong),
               boxShadow: DS.cardShadow,
             ),
             child: Column(
@@ -184,12 +185,12 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                               : 'DÙNG CHUNG',
                       style: TextStyle(
                           color: deal ? DS.gold : DS.soft,
-                          fontSize: 8,
+                          fontSize: DS.fontMicro,
                           fontWeight: FontWeight.w900,
                           letterSpacing: .5)),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: DS.spaceXs),
                   NightCardIcon(card, size: 38),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: DS.spaceXs),
                   Text(card.title,
                       maxLines: 2,
                       textAlign: TextAlign.center,
@@ -198,7 +199,7 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                           fontSize: DS.fontBody,
                           height: 1.15,
                           fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DS.spaceSm),
                   Expanded(
                     child: Align(
                       alignment: Alignment.topCenter,
@@ -212,29 +213,27 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                               Text(card.perk,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                      color: deal
-                                          ? const Color(0xFF9BE3B0)
-                                          : DS.success,
-                                      fontSize: 11,
+                                      color: deal ? DS.successSoft : DS.success,
+                                      fontSize: DS.fontSmall,
                                       height: 1.25,
                                       fontWeight: FontWeight.w800)),
                               if (card.paysOnPick) ...[
-                                const SizedBox(height: 5),
+                                const SizedBox(height: DS.spaceXs),
                                 const Text(
                                     'Chọn ngay: +${NightCard.mapCardBonus} Nguyệt quang',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                         color: DS.goldEdge,
-                                        fontSize: 10,
+                                        fontSize: DS.fontCaption,
                                         fontWeight: FontWeight.w800)),
                               ],
                               if (card.cost != null) ...[
-                                const SizedBox(height: 5),
+                                const SizedBox(height: DS.spaceXs),
                                 Text('Đổi lại: ${card.cost}',
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                        color: Color(0xFFFF9C8A),
-                                        fontSize: 10,
+                                        color: DS.chatError,
+                                        fontSize: DS.fontCaption,
                                         height: 1.2,
                                         fontWeight: FontWeight.w700)),
                               ],
@@ -244,14 +243,14 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DS.spaceSm),
                   Container(
                     width: double.infinity,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: DS.spaceSm, vertical: DS.space6),
                     decoration: BoxDecoration(
-                        color: deal ? const Color(0x33FFFFFF) : DS.surfaceMuted,
-                        borderRadius: BorderRadius.circular(6)),
+                        color: deal ? DS.highlightSoft : DS.surfaceMuted,
+                        borderRadius: BorderRadius.circular(DS.radiusSm)),
                     child: Row(children: [
                       Icon(
                           combo != null
@@ -259,7 +258,7 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                               : Icons.info_outline_rounded,
                           color: deal ? DS.gold : DS.soft,
                           size: 13),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: DS.spaceXs),
                       Expanded(
                           child: Text(
                               combo != null
@@ -271,7 +270,7 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                   color: ink,
-                                  fontSize: 9,
+                                  fontSize: DS.fontMicro,
                                   fontWeight: FontWeight.w700))),
                     ]),
                   ),

@@ -100,14 +100,14 @@ class _FishingActionButtonState extends State<FishingActionButton> {
                             Matrix4.translationValues(0, pressed ? 3 : 0, 0),
                         padding: const EdgeInsets.all(DS.spaceXs),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF365D56),
+                          color: DS.selectionSurface,
                           borderRadius: BorderRadius.circular(DS.radiusSm),
                           boxShadow: [
                             BoxShadow(
-                                color: const Color(0xFF29463F),
+                                color: DS.selectionSurface,
                                 offset: Offset(0, pressed ? 1 : 5)),
                             BoxShadow(
-                                color: const Color(0x44302E23),
+                                color: DS.shadowWarm,
                                 offset: const Offset(0, 7),
                                 blurRadius: pressed ? 3 : 9),
                           ],
@@ -115,15 +115,15 @@ class _FishingActionButtonState extends State<FishingActionButton> {
                         child: DecoratedBox(
                             decoration: BoxDecoration(
                           color: !enabled && !widget.busy
-                              ? const Color(0xFFC9CDBD)
+                              ? DS.mutedFill
                               : widget.alert
-                                  ? const Color(0xFFFFBD8A)
+                                  ? DS.brandLight
                                   : pressed
-                                      ? const Color(0xFFB9E2CC)
-                                      : const Color(0xFFFFE8B5),
+                                      ? DS.successSoft
+                                      : DS.selectedFill,
                           border: Border.all(
-                              color: const Color(0xFFFFF8DE), width: 2),
-                          borderRadius: BorderRadius.circular(DS.radiusXs),
+                              color: DS.cream, width: DS.borderStrong),
+                          borderRadius: BorderRadius.circular(DS.radiusSm),
                         )),
                       ),
                     SizedBox.square(
@@ -143,7 +143,8 @@ class _FishingActionButtonState extends State<FishingActionButton> {
                       const Positioned(
                           right: 10,
                           bottom: 8,
-                          child: PawLoader(size: 20, color: Color(0xFF365F56))),
+                          child:
+                              PawLoader(size: 20, color: DS.selectionSurface)),
                   ])),
             ),
           ),

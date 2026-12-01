@@ -10,29 +10,30 @@ class FishingDistance extends StatelessWidget {
         label: 'Khoảng cách từ cá đến thuyền',
         value: '${((1 - progress) * 100).round()} phần trăm',
         child: Column(children: [
-          const Icon(Icons.sailing_rounded, size: 23, color: Color(0xFF395D48)),
+          const Icon(Icons.sailing_rounded,
+              size: 23, color: DS.selectionSurface),
           const Text('THUYỀN',
               style: TextStyle(
                   fontSize: DS.fontCaption,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF253F36))),
+                  color: DS.tealInk)),
           const SizedBox(height: DS.spaceXs),
           Expanded(
               child: Container(
             width: 38,
             decoration: BoxDecoration(
-                color: const Color(0xEAF0F7ED),
+                color: DS.hudGlass,
                 borderRadius: BorderRadius.circular(DS.radiusSm),
-                border: Border.all(color: const Color(0xFF688C7C), width: 2)),
+                border: Border.all(color: DS.hudLine, width: DS.borderStrong)),
             clipBehavior: Clip.antiAlias,
             child: Stack(fit: StackFit.expand, children: [
               FractionallySizedBox(
                   heightFactor: progress,
                   alignment: Alignment.bottomCenter,
-                  child: const ColoredBox(color: Color(0x6656B2A2))),
+                  child: const ColoredBox(color: DS.hudFill)),
               Padding(
                   padding: const EdgeInsets.symmetric(
-                      vertical: 15, horizontal: DS.spaceXs),
+                      vertical: DS.spaceLg, horizontal: DS.spaceXs),
                   child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: List.generate(
@@ -42,8 +43,7 @@ class FishingDistance extends StatelessWidget {
                               child: SizedBox(
                                   width: 7,
                                   height: 1,
-                                  child:
-                                      ColoredBox(color: Color(0x66688C7C))))))),
+                                  child: ColoredBox(color: DS.hudLineSoft)))))),
               Padding(
                   padding: const EdgeInsets.symmetric(vertical: DS.spaceXs),
                   child: Align(
@@ -52,10 +52,10 @@ class FishingDistance extends StatelessWidget {
                           width: 30,
                           height: 30,
                           decoration: BoxDecoration(
-                              color: const Color(0xFF187C83),
-                              borderRadius: BorderRadius.circular(DS.radiusXs)),
+                              color: DS.hudAccent,
+                              borderRadius: BorderRadius.circular(DS.radiusSm)),
                           child: const Icon(Icons.set_meal_rounded,
-                              size: 21, color: Color(0xFFFFE2A0))))),
+                              size: 21, color: DS.goldLight)))),
             ]),
           )),
           const SizedBox(height: DS.spaceXs),
@@ -63,12 +63,12 @@ class FishingDistance extends StatelessWidget {
               style: const TextStyle(
                   fontSize: DS.fontValue,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF253F36))),
+                  color: DS.tealInk)),
           const Text('CÒN LẠI',
               style: TextStyle(
                   fontSize: DS.fontCaption,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF253F36))),
+                  color: DS.tealInk)),
         ]),
       );
 }

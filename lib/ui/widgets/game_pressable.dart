@@ -17,7 +17,7 @@ class GamePressable extends StatefulWidget {
     this.tooltip,
     this.circle = false,
     this.gradient = true,
-    this.radius = DS.radiusCard,
+    this.radius = DS.radiusLg,
     this.depth = DS.featureDepth,
   });
 
@@ -92,12 +92,12 @@ class _GamePressableState extends State<GamePressable> {
                       ? LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color.lerp(face, Colors.white, .18)!, face],
+                          colors: [Color.lerp(face, DS.white, .18)!, face],
                         )
                       : null,
                   shape: shape,
                   borderRadius: radius,
-                  border: Border.all(color: edge, width: DS.borderRaised),
+                  border: Border.all(color: edge, width: DS.borderStrong),
                 ),
                 child: InkWell(
                   customBorder: border,

@@ -49,7 +49,7 @@ class _NightSkillBarState extends State<NightSkillBar> {
         decoration: BoxDecoration(
             color: DS.cream,
             borderRadius: BorderRadius.circular(DS.radiusMd),
-            border: Border.all(color: DS.wood, width: 2),
+            border: Border.all(color: DS.wood, width: DS.borderStrong),
             boxShadow: DS.controlShadow),
         textStyle: const TextStyle(
             color: DS.ink,

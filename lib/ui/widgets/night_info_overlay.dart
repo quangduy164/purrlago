@@ -27,10 +27,10 @@ class NightInfoOverlay extends StatelessWidget {
   final double lanternBurn;
   final VoidCallback onClose;
 
-  static const _paper = Color(0xFFFFF4DA);
-  static const _card = Color(0xFFFFFBF0);
-  static const _line = Color(0xFFE1CFAD);
-  static const _green = Color(0xFF3C8065);
+  static const _paper = DS.cream;
+  static const _card = DS.surfaceRaised;
+  static const _line = DS.mutedFill;
+  static const _green = DS.success;
 
   List<String> get _notes => rules
       .skip(1)
@@ -42,7 +42,7 @@ class NightInfoOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlockSemantics(
         child: Stack(fit: StackFit.expand, children: [
-          const ModalBarrier(dismissible: false, color: Color(0xB3201208)),
+          const ModalBarrier(dismissible: false, color: DS.barrierWarm),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(DS.spaceMd),
@@ -54,11 +54,12 @@ class NightInfoOverlay extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         color: _paper,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: DS.wood, width: 3),
+                        borderRadius: BorderRadius.circular(DS.radiusLg),
+                        border:
+                            Border.all(color: DS.wood, width: DS.borderStrong),
                         boxShadow: const [
                           BoxShadow(
-                              color: Color(0x66000000),
+                              color: DS.overlayMedium,
                               blurRadius: 20,
                               offset: Offset(0, 8))
                         ],
@@ -68,12 +69,13 @@ class NightInfoOverlay extends StatelessWidget {
                         _header(),
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+                            padding: const EdgeInsets.fromLTRB(
+                                DS.spaceMd, DS.spaceSm, DS.spaceMd, DS.space6),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Expanded(flex: 4, child: _missionColumn()),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: DS.spaceSm),
                                 Expanded(flex: 6, child: _stepsColumn()),
                               ],
                             ),
@@ -91,38 +93,41 @@ class NightInfoOverlay extends StatelessWidget {
       );
 
   Widget _header() => Container(
-        padding: const EdgeInsets.fromLTRB(14, 7, 14, 7),
+        padding: const EdgeInsets.fromLTRB(
+            DS.spaceLg, DS.spaceSm, DS.spaceLg, DS.spaceSm),
         decoration: const BoxDecoration(
-          gradient:
-              LinearGradient(colors: [Color(0xFF8A5A2E), Color(0xFFB27A3E)]),
+          gradient: LinearGradient(colors: [DS.goldEdge, DS.wood]),
         ),
         child: Row(children: [
           const Icon(Icons.nights_stay_rounded, color: DS.gold, size: 24),
-          const SizedBox(width: 8),
+          const SizedBox(width: DS.spaceSm),
           Text('ĐÊM ${run.night}',
               style: const TextStyle(
                   color: DS.gold,
-                  fontSize: 20,
+                  fontSize: DS.fontDisplay,
                   fontWeight: FontWeight.w900,
                   letterSpacing: .8)),
-          const SizedBox(width: 10),
+          const SizedBox(width: DS.spaceSm),
           Expanded(
             child: Text('${run.map.title} · ${run.variant.title}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    color: _paper, fontSize: 15, fontWeight: FontWeight.w800)),
+                    color: _paper,
+                    fontSize: DS.fontHeading,
+                    fontWeight: FontWeight.w800)),
           ),
           if (run.bossNight)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: DS.spaceSm, vertical: DS.spaceXs),
               decoration: BoxDecoration(
-                  color: const Color(0xFFE85D6F),
-                  borderRadius: BorderRadius.circular(10)),
+                  color: DS.heart,
+                  borderRadius: BorderRadius.circular(DS.radiusMd)),
               child: const Text('CÓ TRÙM',
                   style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
+                      color: DS.white,
+                      fontSize: DS.fontSmall,
                       fontWeight: FontWeight.w900)),
             ),
         ]),
@@ -131,11 +136,11 @@ class NightInfoOverlay extends StatelessWidget {
   Widget _label(String text, IconData icon) =>
       Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, color: DS.goldEdge, size: 15),
-        const SizedBox(width: 4),
+        const SizedBox(width: DS.spaceXs),
         Text(text,
             style: const TextStyle(
                 color: DS.goldEdge,
-                fontSize: 11,
+                fontSize: DS.fontSmall,
                 fontWeight: FontWeight.w900,
                 letterSpacing: .8)),
       ]);
@@ -144,13 +149,14 @@ class NightInfoOverlay extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _label('NHIỆM VỤ', Icons.flag_rounded),
-          const SizedBox(height: 4),
+          const SizedBox(height: DS.spaceXs),
           Container(
-            padding: const EdgeInsets.fromLTRB(10, 5, 10, 6),
+            padding: const EdgeInsets.fromLTRB(
+                DS.spaceSm, DS.spaceXs, DS.spaceSm, DS.space6),
             decoration: BoxDecoration(
-              color: const Color(0xFFE6EFDF),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFB8D0AA), width: 1.5),
+              color: DS.surfaceMuted,
+              borderRadius: BorderRadius.circular(DS.radiusMd),
+              border: Border.all(color: DS.sage, width: DS.borderMd),
             ),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -160,7 +166,7 @@ class NightInfoOverlay extends StatelessWidget {
                 child: Text('Cứu ${run.quota} mèo',
                     style: const TextStyle(
                         color: _green,
-                        fontSize: 22,
+                        fontSize: DS.fontLarge,
                         fontWeight: FontWeight.w900)),
               ),
               FittedBox(
@@ -169,44 +175,44 @@ class NightInfoOverlay extends StatelessWidget {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.timer_rounded,
                         color: DS.goldEdge, size: 16),
-                    const SizedBox(width: 3),
+                    const SizedBox(width: DS.spaceXs),
                     Text('trong ${secondsLeft}s',
                         style: const TextStyle(
                             color: DS.ink,
-                            fontSize: 15,
+                            fontSize: DS.fontHeading,
                             fontWeight: FontWeight.w800)),
                   ])),
-              const SizedBox(height: 3),
+              const SizedBox(height: DS.spaceXs),
               Text(run.map.mission,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                       color: DS.ink,
-                      fontSize: 13,
+                      fontSize: DS.fontBody,
                       height: 1.2,
                       fontWeight: FontWeight.w700)),
             ]),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: DS.space6),
           _label('ĐIỀU KIỆN', Icons.auto_awesome_rounded),
-          const SizedBox(height: 4),
+          const SizedBox(height: DS.spaceXs),
           Expanded(
             child: SingleChildScrollView(
               child: Wrap(spacing: 5, runSpacing: 5, children: [
                 for (final note
                     in _notes.isEmpty ? const ['Đêm thường'] : _notes)
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: DS.spaceSm, vertical: DS.space2),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF5E1B8),
-                      borderRadius: BorderRadius.circular(10),
+                      color: DS.selectedFill,
+                      borderRadius: BorderRadius.circular(DS.radiusMd),
                       border: Border.all(color: _line),
                     ),
                     child: Text(note,
                         style: const TextStyle(
                             color: DS.ink,
-                            fontSize: 12,
+                            fontSize: DS.fontBody,
                             fontWeight: FontWeight.w800)),
                   ),
               ]),
@@ -219,9 +225,9 @@ class NightInfoOverlay extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _label('CÁCH CHƠI', Icons.touch_app_rounded),
-          const SizedBox(height: 4),
+          const SizedBox(height: DS.spaceXs),
           for (var i = 0; i < _steps.length; i++) ...[
-            if (i > 0) const SizedBox(height: 5),
+            if (i > 0) const SizedBox(height: DS.spaceXs),
             Expanded(child: _step(i + 1, _steps[i])),
           ],
         ],
@@ -282,38 +288,40 @@ class NightInfoOverlay extends StatelessWidget {
       };
 
   static const _stepColors = [
-    Color(0xFFFFD36B),
-    Color(0xFF8ED7E8),
-    Color(0xFF9EE0A8),
+    DS.goldLight,
+    DS.aqua,
+    DS.successSoft,
   ];
 
   Widget _step(int number, (NightGuideGlyph, String, String) step) {
     final (icon, title, text) = step;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: DS.spaceSm),
       decoration: BoxDecoration(
         color: _card,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _line, width: 1.5),
+        borderRadius: BorderRadius.circular(DS.radiusMd),
+        border: Border.all(color: _line, width: DS.borderMd),
       ),
       child: Row(children: [
         Text('$number',
             style: const TextStyle(
-                color: DS.goldEdge, fontSize: 18, fontWeight: FontWeight.w900)),
-        const SizedBox(width: 6),
+                color: DS.goldEdge,
+                fontSize: DS.fontDisplay,
+                fontWeight: FontWeight.w900)),
+        const SizedBox(width: DS.space6),
         AspectRatio(
           aspectRatio: 1,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: DS.spaceXs),
             child: Container(
               decoration: BoxDecoration(
                   color: _stepColors[number - 1], shape: BoxShape.circle),
-              padding: const EdgeInsets.all(3),
+              padding: const EdgeInsets.all(DS.spaceXs),
               child: NightGuideIcon(icon),
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: DS.spaceSm),
         Expanded(
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -325,12 +333,12 @@ class NightInfoOverlay extends StatelessWidget {
                   Text(title,
                       style: const TextStyle(
                           color: DS.ink,
-                          fontSize: 16,
+                          fontSize: DS.fontTitle,
                           fontWeight: FontWeight.w900)),
                   Text(text,
                       style: const TextStyle(
                           color: DS.soft,
-                          fontSize: 13,
+                          fontSize: DS.fontBody,
                           fontWeight: FontWeight.w600)),
                 ]),
           ),
@@ -345,13 +353,13 @@ class NightInfoOverlay extends StatelessWidget {
       width: 42,
       height: 42,
       decoration: BoxDecoration(
-        color: relic == null ? const Color(0xFFF1E4C8) : _card,
-        borderRadius: BorderRadius.circular(10),
+        color: relic == null ? DS.surfaceMuted : _card,
+        borderRadius: BorderRadius.circular(DS.radiusMd),
         border: Border.all(
             color: relic == null ? _line : DS.wood,
-            width: relic == null ? 1.5 : 2),
+            width: relic == null ? DS.borderMd : DS.borderStrong),
       ),
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(DS.spaceXs),
       child: relic == null
           ? const Icon(Icons.add_rounded, color: _line, size: 20)
           : NightRelicIcon(relic, size: 34),
@@ -370,19 +378,20 @@ class NightInfoOverlay extends StatelessWidget {
         i < run.relics.length ? run.relics[i] : null
     ];
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 7, 12, 8),
+      padding: const EdgeInsets.fromLTRB(
+          DS.spaceMd, DS.spaceSm, DS.spaceMd, DS.spaceSm),
       decoration: const BoxDecoration(
-        color: Color(0xFFF5E8D0),
-        border: Border(top: BorderSide(color: _line, width: 1.5)),
+        color: DS.surfaceMuted,
+        border: Border(top: BorderSide(color: _line, width: DS.borderMd)),
       ),
       child: Row(children: [
         _label('CỔ VẬT', Icons.diamond_rounded),
-        const SizedBox(width: 8),
+        const SizedBox(width: DS.spaceSm),
         for (final relic in slots) ...[
           _relicSlot(relic),
-          const SizedBox(width: 6),
+          const SizedBox(width: DS.space6),
         ],
-        const SizedBox(width: 4),
+        const SizedBox(width: DS.spaceXs),
         Expanded(
           child: Text(
               run.relics.isEmpty
@@ -391,9 +400,11 @@ class NightInfoOverlay extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                  color: DS.soft, fontSize: 12, fontWeight: FontWeight.w700)),
+                  color: DS.soft,
+                  fontSize: DS.fontBody,
+                  fontWeight: FontWeight.w700)),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: DS.spaceSm),
         ElevatedButton.icon(
           style: DS.primary.copyWith(
               minimumSize: const WidgetStatePropertyAll(Size(140, 42))),

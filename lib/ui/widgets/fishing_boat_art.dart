@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 import 'package:flutter/painting.dart';
 
 // Origami paper boat, origin = boat point. The sail and the hull opening go

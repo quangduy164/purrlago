@@ -10,6 +10,7 @@ import '../../game/constants.dart';
 import '../../levels/levels.dart';
 import '../../camp/camp_state.dart';
 import 'silver_token_icon.dart';
+import 'coin_icon.dart';
 
 /// End-of-round card: cat portrait, headline, one star per mission with
 /// its label underneath, and the next actions.
@@ -121,7 +122,7 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
                       Container(
                         width: 470,
                         padding: const EdgeInsets.fromLTRB(
-                            DS.spaceLg, 26, DS.spaceLg, DS.spaceLg),
+                            DS.spaceLg, DS.spaceXl, DS.spaceLg, DS.spaceLg),
                         decoration: DS.card.copyWith(color: DS.cream),
                         child:
                             Column(mainAxisSize: MainAxisSize.min, children: [
@@ -200,12 +201,12 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
                             decoration: BoxDecoration(
                                 color: DS.gold,
                                 borderRadius:
-                                    BorderRadius.circular(DS.radiusControl),
-                                border:
-                                    Border.all(color: DS.goldEdge, width: 2),
+                                    BorderRadius.circular(DS.radiusMd),
+                                border: Border.all(
+                                    color: DS.goldEdge, width: DS.borderStrong),
                                 boxShadow: const [
                                   BoxShadow(
-                                      color: Color(0x44000000),
+                                      color: DS.overlayLight,
                                       blurRadius: 4,
                                       offset: Offset(0, 2))
                                 ]),
@@ -245,7 +246,7 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
     final night = run != null;
     return BlockSemantics(
       child: Stack(fit: StackFit.expand, children: [
-        const ModalBarrier(dismissible: false, color: Color(0xCE101D2B)),
+        const ModalBarrier(dismissible: false, color: DS.barrierNight),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(DS.spaceLg),
@@ -255,30 +256,30 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
                 child: Material(
                   color: DS.cream,
                   elevation: 10,
-                  shadowColor: Colors.black54,
-                  borderRadius: BorderRadius.circular(DS.radiusCard),
+                  shadowColor: DS.blackSoft,
+                  borderRadius: BorderRadius.circular(DS.radiusLg),
                   child: Container(
                     width: 440,
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(DS.spaceXl),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       Text(_header,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: DS.captionText.copyWith(
                               letterSpacing: 1, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: DS.spaceSm),
                       Semantics(
                           liveRegion: true,
                           child: Text(_lossHeading,
                               textAlign: TextAlign.center,
-                              style: DS.displayText
-                                  .copyWith(fontSize: 24, height: 1.15))),
-                      const SizedBox(height: 18),
+                              style: DS.displayText.copyWith(
+                                  fontSize: DS.fontLarge, height: 1.15))),
+                      const SizedBox(height: DS.spaceLg),
                       Row(children: [
                         if (night) ...[
                           _resultStat(Icons.nights_stay_rounded, '${run.night}',
                               'ĐÊM ĐẠT TỚI'),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: DS.spaceSm),
                         ],
                         _resultStat(
                             Icons.pets_rounded,
@@ -286,36 +287,36 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
                                 ? '${run.totalRescued}'
                                 : '${_game.rescued}/${_game.hud.totalCats}',
                             'MÈO ĐÃ CỨU'),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: DS.spaceSm),
                         _resultStat(
-                            night ? null : Icons.toll_rounded,
+                            night ? null : Icons.toll_rounded, // coin
                             night
                                 ? '${run.earnedMoonlight}'
                                 : '${_game.level.isTutorial ? 0 : _game.rescued * 5}',
                             night ? 'NGUYỆT QUANG' : 'XU NHẬN'),
                       ]),
                       if (night) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: DS.spaceSm),
                         Text('Thưởng phụ: +${run.coins} xu',
                             style: DS.captionText
                                 .copyWith(fontWeight: FontWeight.w800)),
                       ],
                       if (night && _game.night!.newRecord) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: DS.spaceSm),
                         const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(Icons.star_rounded,
                                   color: DS.goldEdge, size: 15),
-                              SizedBox(width: 4),
+                              SizedBox(width: DS.spaceXs),
                               Text('KỶ LỤC MỚI',
                                   style: TextStyle(
                                       color: DS.goldEdge,
-                                      fontSize: 10,
+                                      fontSize: DS.fontCaption,
                                       fontWeight: FontWeight.w900)),
                             ]),
                       ],
-                      const SizedBox(height: 18),
+                      const SizedBox(height: DS.spaceLg),
                       Row(children: [
                         Expanded(
                             child: _ActionButton(
@@ -323,7 +324,7 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
                                 icon: Icons.home_rounded,
                                 label: 'TRANG CHỦ',
                                 onPressed: widget.onHome)),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: DS.spaceSm),
                         Expanded(
                             child: _ActionButton(
                                 tooltip: 'Chơi lại',
@@ -345,7 +346,8 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
 
   Widget _resultStat(IconData? icon, String value, String label) => Expanded(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 9),
+          padding: const EdgeInsets.symmetric(
+              horizontal: DS.spaceSm, vertical: DS.spaceSm),
           decoration: BoxDecoration(
               color: DS.surfaceRaised,
               borderRadius: BorderRadius.circular(DS.radiusMd),
@@ -355,20 +357,24 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
             Row(children: [
               if (icon == null)
                 const SilverTokenIcon(size: 21)
+              else if (icon == Icons.toll_rounded)
+                const CoinIcon(size: 21)
               else
                 Icon(icon, size: 19, color: DS.soft),
-              const SizedBox(width: 5),
+              const SizedBox(width: DS.spaceXs),
               Expanded(
                   child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(value,
-                          style: DS.displayText.copyWith(fontSize: 22)))),
+                          style: DS.displayText
+                              .copyWith(fontSize: DS.fontLarge)))),
             ]),
-            const SizedBox(height: 4),
+            const SizedBox(height: DS.spaceXs),
             Text(label,
                 maxLines: 1,
-                style: DS.microText.copyWith(fontSize: 8, letterSpacing: .2)),
+                style: DS.microText
+                    .copyWith(fontSize: DS.fontMicro, letterSpacing: .2)),
           ]),
         ),
       );
@@ -394,9 +400,9 @@ class _Portrait extends StatelessWidget {
           shape: BoxShape.circle,
           gradient: RadialGradient(
               colors: won
-                  ? const [Color(0xFFFFF0C8), Color(0xFFFFD98A)]
-                  : const [Color(0xFFF0E6D6), DS.mutedFill]),
-          border: Border.all(color: DS.wood, width: 3),
+                  ? const [DS.selectedFill, DS.goldLight]
+                  : const [DS.surfaceMuted, DS.mutedFill]),
+          border: Border.all(color: DS.wood, width: DS.borderStrong),
         ),
         child: AnimatedBuilder(
           animation: animation,
@@ -426,7 +432,7 @@ class _StarRow extends StatelessWidget {
       decoration: BoxDecoration(
           color: DS.surfaceRaised,
           borderRadius: BorderRadius.circular(DS.radiusLg),
-          border: Border.all(color: DS.borderMedium, width: 1.5)),
+          border: Border.all(color: DS.borderMedium, width: DS.borderMd)),
       child: Row(children: [
         for (var i = 0; i < entries.length; i++)
           Expanded(
@@ -444,7 +450,7 @@ class _StarRow extends StatelessWidget {
                       opacity: t,
                       child: Icon(Icons.star_rounded,
                           size: 40,
-                          color: earned ? DS.star : const Color(0x55704019),
+                          color: earned ? DS.star : DS.inkFaint,
                           shadows: earned
                               ? const [
                                   Shadow(
@@ -494,7 +500,7 @@ class _ActionButton extends StatelessWidget {
       width: label == null ? DS.touchTarget : null,
       color: primary ? DS.gold : DS.cream,
       shade: edge,
-      radius: DS.radiusControl,
+      radius: DS.radiusMd,
       depth: DS.buttonDepth,
       gradient: false,
       tooltip: tooltip,

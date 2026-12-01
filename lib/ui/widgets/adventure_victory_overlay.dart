@@ -5,6 +5,7 @@ import '../design.dart';
 import 'cat_sprite.dart';
 import 'game_glyphs.dart';
 import 'game_surfaces.dart';
+import 'coin_icon.dart';
 
 class AdventureVictoryOverlay extends StatelessWidget {
   const AdventureVictoryOverlay(
@@ -82,8 +83,7 @@ class AdventureVictoryOverlay extends StatelessWidget {
                     border: Border.all(color: DS.goldEdge),
                   ),
                   child: Row(children: [
-                    const Icon(Icons.monetization_on_rounded,
-                        color: DS.goldEdge, size: 22),
+                    const CoinIcon(size: 24),
                     const SizedBox(width: DS.spaceSm),
                     const Expanded(
                         child: Text('Xu nhận được',
@@ -107,7 +107,8 @@ class AdventureVictoryOverlay extends StatelessWidget {
                     icon: const Icon(Icons.replay_rounded, size: 20),
                     label: const Text('Chơi lại',
                         style: TextStyle(
-                            fontFamily: DS.fontTitleFamily, fontSize: DS.fontButton)),
+                            fontFamily: DS.fontTitleFamily,
+                            fontSize: DS.fontButton)),
                   )),
                   const SizedBox(width: DS.spaceSm),
                   Expanded(
@@ -117,7 +118,8 @@ class AdventureVictoryOverlay extends StatelessWidget {
                     icon: const GameGlyphView(GameGlyph.home, size: 20),
                     label: const Text('Trang chủ',
                         style: TextStyle(
-                            fontFamily: DS.fontTitleFamily, fontSize: DS.fontButton)),
+                            fontFamily: DS.fontTitleFamily,
+                            fontSize: DS.fontButton)),
                   )),
                 ]),
               ]),

@@ -128,16 +128,16 @@ class FishingChatBubbles extends StatelessWidget {
                             Column(mainAxisSize: MainAxisSize.min, children: [
                           Padding(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 9, vertical: 6),
+                                  horizontal: DS.spaceSm, vertical: DS.space6),
                               child: Text(message.text,
                                   maxLines: 1,
                                   overflow: TextOverflow.clip,
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                       color: DS.ink,
-                                      fontSize: 30,
+                                      fontSize: DS.fontSymbol,
                                       fontWeight: FontWeight.w600))),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: DS.spaceXs),
                         ])));
                   }
                   return Stack(clipBehavior: Clip.none, children: bubbles);

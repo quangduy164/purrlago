@@ -27,19 +27,19 @@ int _rarityLevel(FishSpecies fish) => switch (fish.rarity) {
     };
 
 Color _rarityTone(FishSpecies fish) => switch (_rarityLevel(fish)) {
-      1 => const Color(0xFF21754D),
-      2 => const Color(0xFF2568A8),
-      3 => const Color(0xFF823DB4),
-      4 => const Color(0xFFAE5A12),
-      _ => const Color(0xFF665F59),
+      1 => DS.rarityPreciousText,
+      2 => DS.rarityRareText,
+      3 => DS.rarityEpicText,
+      4 => DS.rarityLegendText,
+      _ => DS.rarityCommonText,
     };
 
 List<Color> _rarityFill(FishSpecies fish) => switch (_rarityLevel(fish)) {
-      1 => const [Color(0xFFD5ECCC), Color(0xFF8EC39F)],
-      2 => const [Color(0xFFCAE5FF), Color(0xFF85B5DE)],
-      3 => const [Color(0xFFDDC1F2), Color(0xFFB07BD1)],
-      4 => const [Color(0xFFFFDF85), Color(0xFFDFAC43)],
-      _ => const [DS.surfaceRaised, Color(0xFFF3E4C8)],
+      1 => const [DS.rarityPrecious, DS.rarityPreciousDeep],
+      2 => const [DS.rarityRare, DS.rarityRareDeep],
+      3 => const [DS.rarityEpic, DS.rarityEpicDeep],
+      4 => const [DS.goldLight, DS.goldDeep],
+      _ => const [DS.surfaceRaised, DS.surfaceMuted],
     };
 
 /// Paint-only animation: the grid and text do not rebuild for each sparkle.
@@ -155,8 +155,7 @@ class _RarityOrnament extends CustomPainter {
             ..lineTo(sweep - size.height * .4 + 4, size.height)
             ..lineTo(sweep - size.height * .4 - 22, size.height)
             ..close(),
-          Paint()
-            ..color = Colors.white.withValues(alpha: level == 4 ? .08 : .05));
+          Paint()..color = DS.white.withValues(alpha: level == 4 ? .08 : .05));
       for (var i = 0; i < level + 1; i++) {
         final a = i * 2.4;
         final p = Offset(size.width * (.12 + .76 * (.5 + .5 * math.sin(a))),
@@ -212,8 +211,8 @@ class _RarityStars extends StatelessWidget {
       for (var i = 0; i <= level; i++)
         Icon(Icons.star_rounded,
             size: 11,
-            color: dim ? const Color(0xCCFFD877) : tone,
-            shadows: const [Shadow(color: Color(0x55FFFFFF), blurRadius: 1)]),
+            color: dim ? DS.glowBright : tone,
+            shadows: const [Shadow(color: DS.highlight, blurRadius: 1)]),
     ]);
   }
 }
@@ -226,20 +225,21 @@ class _RarityTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final level = _rarityLevel(fish);
     final color = _rarityTone(fish);
-    final foreground = level == 4 ? const Color(0xFF69350C) : Colors.white;
+    final foreground = level == 4 ? DS.ink : DS.white;
     return Container(
-      padding: const EdgeInsets.fromLTRB(DS.spaceSm, 3, DS.spaceSm, 3),
+      padding: const EdgeInsets.fromLTRB(
+          DS.spaceSm, DS.spaceXs, DS.spaceSm, DS.spaceXs),
       decoration: BoxDecoration(
           gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: fish.isJunk || level == 0
-                  ? const [Color(0xFF9C8D7C), Color(0xFF7C6E60)]
+                  ? const [DS.stoneLight, DS.stone]
                   : level == 4
-                      ? const [Color(0xFFFFE5A1), Color(0xFFECAF35)]
+                      ? const [DS.goldLight, DS.goldDeep]
                       : [
-                          Color.lerp(color, Colors.white, .1)!,
-                          Color.lerp(color, Colors.black, .2)!
+                          Color.lerp(color, DS.white, .1)!,
+                          Color.lerp(color, DS.black, .2)!
                         ]),
           borderRadius: BorderRadius.circular(DS.radiusLg)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -250,7 +250,7 @@ class _RarityTag extends StatelessWidget {
         ],
         Text(fish.rarity,
             style: TextStyle(
-                color: fish.isJunk || level == 0 ? Colors.white : foreground,
+                color: fish.isJunk || level == 0 ? DS.white : foreground,
                 fontSize: DS.fontCaption,
                 height: 1.1,
                 fontWeight: FontWeight.w900)),
@@ -425,10 +425,10 @@ class _Tabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(3),
+        padding: const EdgeInsets.all(DS.spaceXs),
         decoration: BoxDecoration(
             color: DS.surfaceMuted,
-            borderRadius: BorderRadius.circular(DS.radiusControl),
+            borderRadius: BorderRadius.circular(DS.radiusMd),
             border: Border.all(color: DS.borderMedium)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           _segment('Cá', fishFound, !junk, () => onChanged(false)),
@@ -498,15 +498,16 @@ class _FishTile extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: _rarityFill(fish)),
-          borderRadius: BorderRadius.circular(DS.radiusControl),
+          borderRadius: BorderRadius.circular(DS.radiusMd),
           border: Border.all(
-              color: selected ? DS.goldEdge : edge, width: selected ? 3 : 2),
+              color: selected ? DS.goldEdge : edge,
+              width: selected ? DS.borderStrong : DS.borderMd),
           boxShadow: [
             if (selected)
               const BoxShadow(
-                  color: Color(0x99FFC24D), blurRadius: 8, spreadRadius: 1)
+                  color: DS.goldGlow, blurRadius: 8, spreadRadius: 1)
             else
-              const BoxShadow(color: Color(0x22000000), offset: Offset(0, 2)),
+              const BoxShadow(color: DS.shadowSoft, offset: Offset(0, 2)),
           ],
         ),
         child: ClipRRect(
@@ -516,7 +517,8 @@ class _FishTile extends StatelessWidget {
               Positioned.fill(child: IgnorePointer(child: _RarityAura(fish))),
             Positioned.fill(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
+                padding: const EdgeInsets.fromLTRB(
+                    DS.spaceXs, DS.spaceSm, DS.spaceXs, DS.space6),
                 child: Column(children: [
                   Expanded(
                     child: locked
@@ -524,7 +526,7 @@ class _FishTile extends StatelessWidget {
                         : CustomPaint(
                             size: Size.infinite, painter: FishingFishArt(fish)),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: DS.space2),
                   Text(locked ? '???' : fish.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -532,11 +534,11 @@ class _FishTile extends StatelessWidget {
                           color: locked ? DS.gold : DS.ink,
                           fontSize: DS.fontBody,
                           fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: DS.space2),
                   if (!fish.isJunk)
                     _RarityStars(fish, dim: locked)
                   else
-                    const SizedBox(height: 11),
+                    const SizedBox(height: DS.spaceMd),
                 ]),
               ),
             ),
@@ -545,8 +547,8 @@ class _FishTile extends StatelessWidget {
                 right: 5,
                 top: 5,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: DS.spaceXs, vertical: 1),
                   decoration: BoxDecoration(
                       color: DS.ink,
                       borderRadius: BorderRadius.circular(DS.radiusSm)),
@@ -618,7 +620,8 @@ class _DetailPanel extends StatelessWidget {
           color: DS.surfaceRaised,
           borderRadius: BorderRadius.circular(DS.radiusLg),
           border: Border.all(
-              color: level > 0 && !locked ? tone : DS.wood, width: 2.5),
+              color: level > 0 && !locked ? tone : DS.wood,
+              width: DS.borderStrong),
           boxShadow: DS.cardShadow),
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(builder: (context, box) {
@@ -627,7 +630,8 @@ class _DetailPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
+                  padding: const EdgeInsets.fromLTRB(
+                      DS.spaceSm, DS.spaceSm, DS.spaceSm, DS.space6),
                   child: Row(children: [
                     Expanded(
                         child: Text(locked ? '???' : fish.label,
@@ -635,9 +639,9 @@ class _DetailPanel extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                                 color: DS.ink,
-                                fontSize: 16,
+                                fontSize: DS.fontTitle,
                                 fontWeight: FontWeight.w900))),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: DS.spaceXs),
                     _RarityTag(fish),
                   ])),
               Expanded(
@@ -647,21 +651,18 @@ class _DetailPanel extends StatelessWidget {
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: locked
-                                  ? const [Color(0xFF4A3B6B), Color(0xFF241B38)]
+                                  ? const [DS.mystery, DS.mysteryDeep]
                                   : level > 0
                                       ? _rarityFill(fish)
-                                      : const [
-                                          Color(0xFFA9DED6),
-                                          Color(0xFF5BA6A2)
-                                        ])),
+                                      : const [DS.aqua, DS.aquaDeep])),
                       child: Stack(children: [
                         if (level > 0 && !locked)
                           Positioned.fill(
                               child: IgnorePointer(child: _RarityAura(fish))),
                         Positioned.fill(
                             child: Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(12, 6, 12, 16),
+                                padding: const EdgeInsets.fromLTRB(DS.spaceMd,
+                                    DS.space6, DS.spaceMd, DS.spaceLg),
                                 child: locked
                                     ? _MysteryArt(fish: fish, mark: 40)
                                     : CustomPaint(
@@ -673,30 +674,31 @@ class _DetailPanel extends StatelessWidget {
                               child: Text('Đã câu ×$count',
                                   style: const TextStyle(
                                       color: DS.ink,
-                                      fontSize: 10,
+                                      fontSize: DS.fontCaption,
                                       fontWeight: FontWeight.w800))),
                       ]))),
               Padding(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(DS.spaceSm),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (!fish.isJunk) ...[
                           Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 9, vertical: 6),
+                                  horizontal: DS.spaceSm, vertical: DS.space6),
                               decoration: BoxDecoration(
-                                  color: const Color(0xFFFFEBC0),
-                                  borderRadius: BorderRadius.circular(8)),
+                                  color: DS.selectedFill,
+                                  borderRadius:
+                                      BorderRadius.circular(DS.radiusSm)),
                               child: Row(children: [
                                 const Icon(Icons.emoji_events_rounded,
                                     size: 21, color: DS.goldEdge),
-                                const SizedBox(width: 7),
+                                const SizedBox(width: DS.spaceSm),
                                 const Expanded(
                                     child: Text('KỶ LỤC',
                                         style: TextStyle(
                                             color: DS.label,
-                                            fontSize: 10,
+                                            fontSize: DS.fontCaption,
                                             fontWeight: FontWeight.w800))),
                                 Text(
                                     locked || heaviest == null
@@ -704,10 +706,10 @@ class _DetailPanel extends StatelessWidget {
                                         : formatFishWeight(heaviest!),
                                     style: const TextStyle(
                                         color: DS.ink,
-                                        fontSize: 16,
+                                        fontSize: DS.fontTitle,
                                         fontWeight: FontWeight.w900)),
                               ])),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: DS.space6),
                         ],
                         _InfoRow(
                             icon: Icons.place_rounded,
@@ -715,23 +717,23 @@ class _DetailPanel extends StatelessWidget {
                             value: fish.nightOnly
                                 ? '${fish.habitat} · ban đêm'
                                 : fish.habitat),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: DS.spaceXs),
                         _InfoRow(
                             icon: timeIcon,
                             label: fish.isJunk ? 'Hay gặp' : 'Hay cắn',
                             value: timeText),
                         if (!fish.isJunk && !compact) ...[
-                          const SizedBox(height: 4),
+                          const SizedBox(height: DS.spaceXs),
                           _Pips(
                               label: 'Sức kéo',
                               value: locked ? 0 : fish.pullStrength / 1.6),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: DS.spaceXs),
                           _Pips(
                               label: 'Tốc độ',
                               value: locked ? 0 : fish.movementSpeed / 1.7),
                         ],
                         if (!compact) ...[
-                          const SizedBox(height: 5),
+                          const SizedBox(height: DS.spaceXs),
                           Text(
                               locked
                                   ? 'Chưa câu được. Ghé khu vực này để tìm nhé!'
@@ -739,10 +741,12 @@ class _DetailPanel extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  color: DS.soft, fontSize: 11, height: 1.25)),
+                                  color: DS.soft,
+                                  fontSize: DS.fontSmall,
+                                  height: 1.25)),
                         ],
                         if (!fish.isJunk && onShowFish != null) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: DS.spaceSm),
                           SizedBox(
                               height: 36,
                               child: ElevatedButton.icon(
@@ -752,7 +756,7 @@ class _DetailPanel extends StatelessWidget {
                                   label: Text(
                                       locked ? 'Chưa câu được' : 'Giơ cá lên',
                                       style: const TextStyle(
-                                          fontSize: 12,
+                                          fontSize: DS.fontBody,
                                           fontWeight: FontWeight.w800)))),
                         ],
                       ])),
@@ -814,10 +818,10 @@ class _Pips extends StatelessWidget {
         Container(
           width: 16,
           height: 7,
-          margin: const EdgeInsets.only(right: 3),
+          margin: const EdgeInsets.only(right: DS.spaceXs),
           decoration: BoxDecoration(
               color: i < filled ? DS.wood : DS.mutedFill,
-              borderRadius: BorderRadius.circular(4)),
+              borderRadius: BorderRadius.circular(DS.radiusSm)),
         ),
     ]);
   }
@@ -826,8 +830,8 @@ class _Pips extends StatelessWidget {
 const _mysteryGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF4A3B6B), Color(0xFF2A2040)]);
-const _mysteryEdge = Color(0xFF6E5A96);
+    colors: [DS.mystery, DS.mysteryDeep]);
+const _mysteryEdge = DS.mysteryEdge;
 
 /// Undiscovered entry: dark silhouette of the real shape with a glowing "?".
 class _MysteryArt extends StatelessWidget {
@@ -843,7 +847,7 @@ class _MysteryArt extends StatelessWidget {
           Positioned.fill(
             child: ColorFiltered(
               colorFilter:
-                  const ColorFilter.mode(Color(0xFF130C22), BlendMode.srcIn),
+                  const ColorFilter.mode(DS.mysteryInk, BlendMode.srcIn),
               child: CustomPaint(painter: FishingFishArt(fish)),
             ),
           ),
@@ -854,7 +858,7 @@ class _MysteryArt extends StatelessWidget {
                   height: 1,
                   fontWeight: FontWeight.w900,
                   shadows: const [
-                    Shadow(color: Color(0xCCFFC24D), blurRadius: 10),
+                    Shadow(color: DS.goldGlow, blurRadius: 10),
                     Shadow(color: DS.goldEdge, offset: Offset(0, 2)),
                   ])),
           for (final (x, y, r) in const [
@@ -865,7 +869,7 @@ class _MysteryArt extends StatelessWidget {
             Align(
               alignment: Alignment(x, y),
               child: Icon(Icons.auto_awesome_rounded,
-                  size: mark * r * 2, color: const Color(0xCCFFE6A0)),
+                  size: mark * r * 2, color: DS.glowBright),
             ),
         ],
       );
@@ -925,7 +929,10 @@ class _ShowFishPainter extends CustomPainter {
       canvas.rotate(tilt);
       canvas.drawOval(const Rect.fromLTWH(-3.0, -1.0, 6.0, 4.4), fill);
       for (final (dx, dy) in [
-        (-3.0, -2.4), (-1.1, -3.8), (1.1, -3.8), (3.0, -2.4)
+        (-3.0, -2.4),
+        (-1.1, -3.8),
+        (1.1, -3.8),
+        (3.0, -2.4)
       ]) {
         canvas.drawCircle(Offset(dx, dy), 1.05, fill);
       }

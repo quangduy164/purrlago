@@ -12,6 +12,7 @@ import 'fishing_tool_art.dart';
 import 'game_surfaces.dart';
 import 'fishing_dialog_kit.dart';
 import '../../audio/game_audio.dart';
+import 'coin_icon.dart';
 
 class FishingBaitHouseView extends StatefulWidget {
   const FishingBaitHouseView(
@@ -203,7 +204,7 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
     }
   }
 
-  static const _wood = Color(0xFF8A5A33), _gold = Color(0xFFE2A93B);
+  static const _wood = DS.goldEdge, _gold = DS.goldDeep;
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +215,8 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
     const cost = FishCollection.baitCost, price = CampState.legendaryBaitPrice;
     return GameDialog(
         maxWidth: 620,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+        padding: const EdgeInsets.fromLTRB(
+            DS.spaceLg, DS.spaceMd, DS.spaceLg, DS.spaceLg),
         child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
           FishingDialogHeader(
@@ -222,13 +224,13 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
               title: 'Nhà pha mồi',
               trailing: FishingCoinPill(coins: CampState.instance.coins),
               onClose: () => Navigator.pop(context)),
-          const SizedBox(height: 8),
+          const SizedBox(height: DS.spaceSm),
           IntrinsicHeight(
               child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                 _showcase(collection.legendaryBait),
-                const SizedBox(width: 10),
+                const SizedBox(width: DS.spaceSm),
                 Expanded(
                     child: _offer(
                         title: 'Đổi cá',
@@ -242,23 +244,22 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
                         enough: fishHave >= cost,
                         button: 'ĐỔI 5 CÁ LẤY 1 MỒI',
                         onPressed: () => _exchange())),
-                const SizedBox(width: 10),
+                const SizedBox(width: DS.spaceSm),
                 Expanded(
                     child: _offer(
                         title: 'Mua bằng xu',
-                        price: const Icon(Icons.monetization_on_rounded,
-                            color: _gold, size: 40),
+                        price: const CoinIcon(size: 40),
                         cost: '$price xu',
                         have: 'Đang có $coins xu',
                         enough: coins >= price,
                         button: 'MUA 1 MỒI · $price XU',
                         onPressed: () => _exchange(withCoins: true))),
               ])),
-          const SizedBox(height: 10),
+          const SizedBox(height: DS.spaceSm),
           _basket(common.toList(), collection),
           if (_note != null)
             Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: DS.spaceSm),
                 child: Text(_note!,
                     style: TextStyle(
                         color: _note!.startsWith('Đã') ? DS.success : DS.danger,
@@ -269,14 +270,15 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
   /// Glowing jar of legendary bait with the player's stock and its effect.
   Widget _showcase(int bait) => Container(
       width: 150,
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      padding: const EdgeInsets.fromLTRB(
+          DS.spaceSm, DS.spaceSm, DS.spaceSm, DS.spaceSm),
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(DS.radiusLg),
           gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF2B4256), Color(0xFF1B2B3A)]),
-          border: Border.all(color: _gold, width: 2)),
+              colors: [DS.nightPanel, DS.nightPanelDeep]),
+          border: Border.all(color: _gold, width: DS.borderStrong)),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Stack(alignment: Alignment.center, children: [
           Container(
@@ -285,8 +287,8 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
               decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(colors: [
-                    Color(0x99FFE08A),
-                    Color(0x00FFE08A),
+                    DS.glowStrong,
+                    DS.glowClear,
                   ]))),
           const SizedBox(
               width: 62,
@@ -297,31 +299,32 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
         ]),
         Text('×$bait',
             style: const TextStyle(
-                color: Color(0xFFFFE08A),
-                fontSize: 26,
+                color: DS.goldLight,
+                fontSize: DS.fontSymbol,
                 height: 1.1,
                 fontWeight: FontWeight.w900)),
         const Text('Mồi huyền thoại',
             style: TextStyle(
-                color: Color(0xFFF4FFFB),
-                fontSize: 12,
+                color: DS.surfaceRaised,
+                fontSize: DS.fontBody,
                 fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
+        const SizedBox(height: DS.space6),
         Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(
+                horizontal: DS.spaceSm, vertical: DS.spaceXs),
             decoration: BoxDecoration(
-                color: const Color(0x33FFE08A),
-                borderRadius: BorderRadius.circular(10)),
+                color: DS.glowSoft,
+                borderRadius: BorderRadius.circular(DS.radiusMd)),
             child: const Text('Cá huyền thoại ×6',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: Color(0xFFFFE08A),
-                    fontSize: 11,
+                    color: DS.goldLight,
+                    fontSize: DS.fontSmall,
                     fontWeight: FontWeight.w800))),
-        const SizedBox(height: 4),
+        const SizedBox(height: DS.spaceXs),
         const Text('1 mồi cho 1 lần câu',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFF9FC3C8), fontSize: 10.5)),
+            style: TextStyle(color: DS.chatMuted, fontSize: DS.fontCaption)),
       ]));
 
   /// One way to get bait: price, what the player has, and the button.
@@ -334,26 +337,27 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
           required String button,
           required VoidCallback onPressed}) =>
       Container(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(DS.spaceSm),
           decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .75),
-              borderRadius: BorderRadius.circular(16),
+              color: DS.white.withValues(alpha: .75),
+              borderRadius: BorderRadius.circular(DS.radiusLg),
               border: Border.all(
-                  color: enough ? _gold : const Color(0xFFD9CDB8), width: 2)),
+                  color: enough ? _gold : DS.mutedFill,
+                  width: DS.borderStrong)),
           child: Column(children: [
             Text(title,
                 style: const TextStyle(
                     color: _wood,
-                    fontSize: 12,
+                    fontSize: DS.fontBody,
                     letterSpacing: .6,
                     fontWeight: FontWeight.w900)),
-            const SizedBox(height: 6),
+            const SizedBox(height: DS.space6),
             FittedBox(
                 child:
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               price,
               const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  padding: EdgeInsets.symmetric(horizontal: DS.spaceSm),
                   child: Icon(Icons.arrow_forward_rounded,
                       color: _wood, size: 22)),
               const SizedBox(
@@ -372,7 +376,7 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
             Text(have,
                 style: TextStyle(
                     color: enough ? DS.success : DS.danger,
-                    fontSize: 12,
+                    fontSize: DS.fontBody,
                     fontWeight: FontWeight.w700)),
             const Spacer(),
             SizedBox(
@@ -388,21 +392,22 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
   Widget _basket(List<FishSpecies> common, FishCollection collection) =>
       Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+          padding: const EdgeInsets.fromLTRB(
+              DS.spaceSm, DS.space6, DS.spaceSm, DS.space6),
           decoration: BoxDecoration(
-              color: const Color(0xFFF3E6CC),
-              borderRadius: BorderRadius.circular(12)),
+              color: DS.surfaceMuted,
+              borderRadius: BorderRadius.circular(DS.radiusMd)),
           child: Row(children: [
             const Icon(Icons.shopping_basket_rounded, color: _wood, size: 20),
-            const SizedBox(width: 8),
+            const SizedBox(width: DS.spaceSm),
             if (common.isEmpty)
               const Expanded(
                   child: Text('Giỏ chưa có cá phổ biến · Câu ở Làng là dễ nhất',
-                      style: TextStyle(color: _wood, fontSize: 12)))
+                      style: TextStyle(color: _wood, fontSize: DS.fontBody)))
             else
               Expanded(
                   child: Padding(
-                      padding: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.only(top: DS.space6),
                       child: Wrap(spacing: 12, runSpacing: 8, children: [
                         for (final fish in common)
                           FishingFishTile(

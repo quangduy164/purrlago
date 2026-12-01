@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 part of 'fishing_cabin_art.dart';
 
 class FishingCabinShip extends StatefulWidget {

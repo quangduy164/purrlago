@@ -28,7 +28,7 @@ class FishingCatSelection extends StatelessWidget {
             gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [DS.selectionBackdrop, Color(0xFF477471)],
+          colors: [DS.selectionBackdrop, DS.selectionGlow],
         )),
         child: SafeArea(
             child: Padding(

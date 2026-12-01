@@ -19,7 +19,7 @@ class AudioSettingsButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: DS.cream.withValues(alpha: .92),
               shape: BoxShape.circle,
-              border: Border.all(color: DS.wood, width: DS.borderSubtle),
+              border: Border.all(color: DS.wood, width: DS.borderMd),
             ),
             child: const Icon(Icons.settings_rounded,
                 size: DS.iconMd, color: DS.ink),
@@ -62,7 +62,7 @@ class _AudioSettingsDialogState extends State<_AudioSettingsDialog> {
                 borderRadius: BorderRadius.circular(DS.radiusSm),
                 side: BorderSide(
                     color: selected ? DS.goldEdge : DS.wood,
-                    width: DS.borderSubtle)),
+                    width: DS.borderMd)),
             child: InkWell(
                 borderRadius: BorderRadius.circular(DS.radiusSm),
                 onTap: () => setState(() => _tab = index),

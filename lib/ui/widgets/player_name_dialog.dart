@@ -36,22 +36,24 @@ Future<void> showPlayerNameDialog(BuildContext context,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => save(dialogContext),
                 style: const TextStyle(
-                    color: DS.ink, fontSize: 18, fontWeight: FontWeight.w800),
+                    color: DS.ink,
+                    fontSize: DS.fontDisplay,
+                    fontWeight: FontWeight.w800),
                 decoration: InputDecoration(
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: DS.white,
                     hintText: 'Nhập tên',
                     counterStyle: const TextStyle(color: DS.soft),
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(DS.radiusControl),
+                        borderRadius: BorderRadius.circular(DS.radiusMd),
                         borderSide: const BorderSide(color: DS.wood)),
                     enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(DS.radiusControl),
+                        borderRadius: BorderRadius.circular(DS.radiusMd),
                         borderSide: const BorderSide(color: DS.wood)),
                     focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(DS.radiusControl),
-                        borderSide:
-                            const BorderSide(color: DS.goldEdge, width: 2)))),
+                        borderRadius: BorderRadius.circular(DS.radiusMd),
+                        borderSide: const BorderSide(
+                            color: DS.goldEdge, width: DS.borderStrong)))),
             const SizedBox(height: DS.spaceSm),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               if (firstTime) ...[

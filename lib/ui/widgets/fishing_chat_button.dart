@@ -177,18 +177,18 @@ class _FishingChatButtonState extends State<FishingChatButton>
             child: DecoratedBox(
                 decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0x80172E3B),
-                    border: Border.all(color: const Color(0x5578CED8))))),
+                    color: DS.chatGlassLight,
+                    border: Border.all(color: DS.chatBorder)))),
       Center(
           child: SizedBox(
               width: 70,
               child: Text(title,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
+                      color: DS.white,
+                      fontSize: DS.fontCaption,
                       fontWeight: FontWeight.w700,
-                      shadows: [Shadow(color: Colors.black, blurRadius: 3)])))),
+                      shadows: [Shadow(color: DS.black, blurRadius: 3)])))),
       for (var i = 0;
           i < FishingSticker.emoteCount + FishingSticker.interactions.length;
           i++)
@@ -204,14 +204,11 @@ class _FishingChatButtonState extends State<FishingChatButton>
                 child: DecoratedBox(
                     decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _selected == i
-                            ? const Color(0xFF78CED8)
-                            : const Color(0xCC243F4B),
+                        color: _selected == i ? DS.chatAccentDim : DS.chatChip,
                         border: Border.all(
-                            color: _selected == i
-                                ? const Color(0xFFFFDE85)
-                                : const Color(0x5578CED8),
-                            width: 2)),
+                            color:
+                                _selected == i ? DS.goldLight : DS.chatBorder,
+                            width: DS.borderStrong)),
                     child: Center(
                         child: i < FishingSticker.emoteCount
                             ? FishingStickerArt(
@@ -253,14 +250,15 @@ class _FishingChatButtonState extends State<FishingChatButton>
                           child: IgnorePointer(
                               child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 4, vertical: 1),
+                                      horizontal: DS.spaceXs, vertical: 1),
                                   decoration: BoxDecoration(
                                       color: DS.goldEdge,
-                                      borderRadius: BorderRadius.circular(8)),
+                                      borderRadius:
+                                          BorderRadius.circular(DS.radiusSm)),
                                   child: Text('${widget.chat.unread}',
                                       style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 10,
+                                          color: DS.white,
+                                          fontSize: DS.fontCaption,
                                           fontWeight: FontWeight.w800))))),
                   ]))));
 }

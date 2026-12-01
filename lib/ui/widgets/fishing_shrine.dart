@@ -77,15 +77,19 @@ final List<Paint> _statueGlow = [
       ..shader = ui.Gradient.radial(
           s.at,
           105 * s.scale,
-          const [Color(0x88FFF3B0), Color(0x3380FFF2), Color(0x0080FFF2)],
-          const [0, .45, 1])
+          const [Color(0x88FFF3B0), Color(0x3380FFF2), Color(0x0080FFF2)], // art
+          const [
+            0,
+            .45,
+            1
+          ])
 ];
 final Paint _beamPaint = Paint()
   ..blendMode = BlendMode.plus
   ..shader = ui.Gradient.linear(
       const Offset(0, -440),
       const Offset(0, -150),
-      const [Color(0x00FFF6C8), Color(0x99FFF6C8), Color(0x5580FFF2)],
+      const [Color(0x00FFF6C8), Color(0x99FFF6C8), Color(0x5580FFF2)], // art
       const [0, .55, 1]);
 
 class _ShrinePainter extends CustomPainter {
@@ -208,8 +212,8 @@ void _stoneShrine(Canvas c) {
   // Twin weathered pillars with a carved arch.
   for (final x in [-44.0, 44.0]) {
     c.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromLTWH(x - 13, -131, 26, 135), const Radius.circular(5)),
+        RRect.fromRectAndRadius(Rect.fromLTWH(x - 13, -131, 26, 135),
+            const Radius.circular(DS.radiusSm)),
         fillPaint(0xFF8EA8AD));
     c.drawRect(Rect.fromLTWH(x - 8, -125, 6, 121), fillPaint(0xFFBCD0C9));
     for (var y = -110.0; y < -10; y += 25) {
@@ -307,40 +311,36 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
     final n = collection.shrineOfferings;
     final complete = n == FishingShrine.requiredFish;
     return Dialog(
-        insetPadding: const EdgeInsets.all(16),
+        insetPadding: const EdgeInsets.all(DS.spaceLg),
         backgroundColor: Colors.transparent,
         child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: Container(
                 decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(DS.radiusLg),
                     border: Border.all(
-                        color: complete
-                            ? const Color(0xFFFFD98A)
-                            : const Color(0xFF5E8C95),
-                        width: 3),
+                        color: complete ? DS.goldLight : DS.tealMuted,
+                        width: DS.borderStrong),
                     gradient: const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFF1C3346), Color(0xFF0F1E2C)]),
+                        colors: [DS.chatSurface, DS.nightPanelDeep]),
                     boxShadow: [
                       BoxShadow(
-                          color: complete
-                              ? const Color(0x88FFD98A)
-                              : const Color(0x6680FFF2),
+                          color: complete ? DS.glowStrong : DS.glowTeal,
                           blurRadius: 24)
                     ]),
-                padding: const EdgeInsets.fromLTRB(18, 12, 12, 16),
+                padding: const EdgeInsets.fromLTRB(DS.spaceLg, DS.spaceMd, DS.spaceMd, DS.spaceLg),
                 child: SingleChildScrollView(
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Row(children: [
                     const Icon(Icons.account_balance_rounded,
-                        color: Color(0xFFB8FFF0), size: 24),
-                    const SizedBox(width: 8),
+                        color: DS.chatAccent, size: 24),
+                    const SizedBox(width: DS.spaceSm),
                     const Expanded(
                         child: Text('Đền hiến tế Hang biển',
                             style: TextStyle(
-                                color: Color(0xFFF4FFFB),
+                                color: DS.nightText,
                                 fontSize: DS.fontTitle,
                                 fontWeight: FontWeight.w900))),
                     _progressGems(n),
@@ -348,7 +348,7 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
                         tooltip: 'Đóng',
                         onPressed: _busy ? null : () => Navigator.pop(context),
                         icon: const Icon(Icons.close_rounded,
-                            color: Color(0xFFDDEFF0))),
+                            color: DS.nightText)),
                   ]),
                   Text(
                       complete
@@ -356,63 +356,56 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
                           : 'Dâng mỗi loài 1 con để thắp sáng tượng của nó',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          color: complete
-                              ? const Color(0xFFFFE08A)
-                              : const Color(0xFF9FC3C8),
+                          color: complete ? DS.goldLight : DS.chatMuted,
                           fontSize: complete ? DS.fontButton : 12.5,
                           letterSpacing: complete ? 1.5 : 0,
                           fontWeight:
                               complete ? FontWeight.w900 : FontWeight.w600)),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DS.spaceMd),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     for (final f in FishSpecies.legendary)
                       Expanded(
                           child: Padding(
                               padding:
-                                  const EdgeInsets.symmetric(horizontal: 5),
+                                  const EdgeInsets.symmetric(horizontal: DS.spaceXs),
                               child: _altar(f, collection))),
                   ]),
                   if (complete)
                     const Padding(
-                        padding: EdgeInsets.only(top: 10),
+                        padding: EdgeInsets.only(top: DS.spaceSm),
                         child: Text(
                             'Ba tượng thần đã thức tỉnh. Đền Hang biển tỏa sáng!',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                                color: Color(0xFFFFF1C4),
+                                color: DS.selectedFill,
                                 fontWeight: FontWeight.w700))),
                   if (_error != null)
                     Padding(
-                        padding: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.only(top: DS.spaceSm),
                         child: Text(_error!,
                             style: const TextStyle(
-                                color: Color(0xFFFF9A8A),
+                                color: DS.chatError,
                                 fontWeight: FontWeight.w700))),
                 ])))));
   }
 
   /// Three gems in the header, lit one per offering.
   Widget _progressGems(int n) => Padding(
-      padding: const EdgeInsets.only(right: 4),
+      padding: const EdgeInsets.only(right: DS.spaceXs),
       child: Row(children: [
         for (var i = 0; i < FishingShrine.requiredFish; i++)
           Container(
               width: 14,
               height: 14,
-              margin: const EdgeInsets.symmetric(horizontal: 2),
+              margin: const EdgeInsets.symmetric(horizontal: DS.space2),
               decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color:
-                      i < n ? const Color(0xFFFFE08A) : const Color(0xFF2E4A5C),
+                  color: i < n ? DS.goldLight : DS.tealDeep,
                   border: Border.all(
-                      color: i < n
-                          ? const Color(0xFFFFF6D0)
-                          : const Color(0xFF5E8C95),
-                      width: 1.5),
+                      color: i < n ? DS.cream : DS.tealMuted,
+                      width: DS.borderMd),
                   boxShadow: i < n
-                      ? const [
-                          BoxShadow(color: Color(0xAAFFD36B), blurRadius: 8)
-                        ]
+                      ? const [BoxShadow(color: DS.glowStrong, blurRadius: 8)]
                       : null)),
       ]));
 
@@ -422,13 +415,13 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
     final lit = collection.hasShrineOffering(f);
     final stock = collection.stockOf(f);
     return Container(
-        padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+        padding: const EdgeInsets.fromLTRB(DS.spaceSm, DS.spaceSm, DS.spaceSm, DS.spaceSm),
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: lit ? const Color(0xFF24485A) : const Color(0xFF1A2D3C),
+            borderRadius: BorderRadius.circular(DS.radiusLg),
+            color: lit ? DS.tealDeep : DS.chatSurface,
             border: Border.all(
-                color: lit ? const Color(0xFFFFD98A) : const Color(0xFF3C5C6B),
-                width: 2)),
+                color: lit ? DS.goldLight : DS.tealMuted,
+                width: DS.borderStrong)),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(
               height: 86,
@@ -438,9 +431,9 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
                       decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: RadialGradient(colors: [
-                            Color(0xAAFFF3B0),
-                            Color(0x3380FFF2),
-                            Color(0x0080FFF2),
+                            DS.glowBright,
+                            DS.glowTealSoft,
+                            DS.glowTealClear,
                           ]))),
                 Positioned(
                     bottom: 0,
@@ -449,65 +442,63 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
                     height: 12,
                     child: Container(
                         decoration: BoxDecoration(
-                            color: lit
-                                ? const Color(0xFF8EA8AD)
-                                : const Color(0xFF4C6670),
+                            color: lit ? DS.chatMuted : DS.tealMuted,
                             borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(6))))),
+                                top: Radius.circular(DS.radiusSm))))),
                 Padding(
-                    padding: const EdgeInsets.fromLTRB(2, 0, 2, 10),
+                    padding: const EdgeInsets.fromLTRB(DS.space2, 0, DS.space2, DS.spaceSm),
                     child: CustomPaint(
                         size: Size.infinite,
                         painter: FishingFishArt(f, locked: !lit))),
               ])),
-          const SizedBox(height: 6),
+          const SizedBox(height: DS.space6),
           Text(f.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  color:
-                      lit ? const Color(0xFFFFF1C4) : const Color(0xFFDDEFF0),
+                  color: lit ? DS.selectedFill : DS.nightText,
                   fontWeight: FontWeight.w900)),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(f.nightOnly ? Icons.nightlight_round : Icons.place_rounded,
-                size: 12, color: const Color(0xFF9FC3C8)),
-            const SizedBox(width: 3),
+                size: 12, color: DS.chatMuted),
+            const SizedBox(width: DS.spaceXs),
             Flexible(
                 child: Text('${f.habitat}${f.nightOnly ? ' (đêm)' : ''}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: Color(0xFF9FC3C8), fontSize: 11.5))),
+                    style:
+                        const TextStyle(color: DS.chatMuted, fontSize: DS.fontBody))),
           ]),
-          const SizedBox(height: 8),
+          const SizedBox(height: DS.spaceSm),
           SizedBox(
             height: 34,
             width: double.infinity,
             child: lit
                 ? const DecoratedBox(
                     decoration: BoxDecoration(
-                        color: Color(0x33FFD98A),
-                        borderRadius: BorderRadius.all(Radius.circular(12))),
+                        color: DS.glowSoft,
+                        borderRadius:
+                            BorderRadius.all(Radius.circular(DS.radiusLg))),
                     child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(Icons.local_fire_department_rounded,
-                              size: 16, color: Color(0xFFFFD98A)),
-                          SizedBox(width: 4),
+                              size: 16, color: DS.goldLight),
+                          SizedBox(width: DS.spaceXs),
                           Text('Đã dâng',
                               style: TextStyle(
-                                  color: Color(0xFFFFE08A),
+                                  color: DS.goldLight,
                                   fontWeight: FontWeight.w900)),
                         ]))
                 : ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        backgroundColor: const Color(0xFF3FA79A),
-                        foregroundColor: Colors.white,
-                        disabledBackgroundColor: const Color(0xFF2A3E4B),
-                        disabledForegroundColor: const Color(0xFF7D97A0),
+                        padding: const EdgeInsets.symmetric(horizontal: DS.space6),
+                        backgroundColor: DS.info,
+                        foregroundColor: DS.white,
+                        disabledBackgroundColor: DS.nightPanel,
+                        disabledForegroundColor: DS.chatMuted,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12))),
+                            borderRadius: BorderRadius.circular(DS.radiusLg))),
                     onPressed: _busy || stock == 0 ? null : () => _offer(f),
                     child: FittedBox(
                         child: Text(

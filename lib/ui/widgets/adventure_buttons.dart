@@ -64,7 +64,7 @@ class AdventureSkillButton extends StatelessWidget {
       tooltip: tooltip ?? label,
       size: size,
       face: ready ? color : DS.mutedFill,
-      base: ready ? Color.lerp(color, Colors.black, .35)! : DS.mutedBorder,
+      base: ready ? Color.lerp(color, DS.black, .35)! : DS.mutedBorder,
       onPressed: ready ? onPressed : null,
       child: Stack(alignment: Alignment.center, children: [
         if (ready) icon ?? SkillGlyphView(glyph, size: size * .6),
@@ -76,7 +76,7 @@ class AdventureSkillButton extends StatelessWidget {
               style: const TextStyle(
                   fontSize: DS.fontValue,
                   fontWeight: FontWeight.w900,
-                  color: Colors.white,
+                  color: DS.white,
                   shadows: [Shadow(color: _ink, blurRadius: 3)])),
         ],
       ]),
@@ -319,9 +319,9 @@ class _AdventureAimButtonState extends State<AdventureAimButton> {
                   color: ready ? color : DS.mutedFill,
                   border: Border.all(
                       color: ready
-                          ? Color.lerp(color, Colors.black, .35)!
+                          ? Color.lerp(color, DS.black, .35)!
                           : DS.mutedBorder,
-                      width: 3),
+                      width: DS.borderStrong),
                   boxShadow: const [
                     BoxShadow(
                         color: DS.shadowColor,
@@ -338,7 +338,7 @@ class _AdventureAimButtonState extends State<AdventureAimButton> {
                                 shape: BoxShape.circle,
                                 boxShadow: [
                               BoxShadow(
-                                  color: Color(0xAAFFF4A0),
+                                  color: DS.glowBright,
                                   blurRadius: 10,
                                   spreadRadius: 2)
                             ]))),
@@ -352,7 +352,7 @@ class _AdventureAimButtonState extends State<AdventureAimButton> {
                               1 -
                                   (widget.activeLeft / widget.activeTotal)
                                       .clamp(0.0, 1.0),
-                              const Color(0xFFFFE6A0))),
+                              DS.goldLight)),
                     ),
                   ],
                   if (!ready) ...[
@@ -368,7 +368,7 @@ class _AdventureAimButtonState extends State<AdventureAimButton> {
                         style: const TextStyle(
                             fontSize: DS.fontValue,
                             fontWeight: FontWeight.w900,
-                            color: Colors.white,
+                            color: DS.white,
                             shadows: [Shadow(color: _ink, blurRadius: 3)])),
                   ],
                 ]),
@@ -393,12 +393,12 @@ class AdventureCancelButton extends StatelessWidget {
         height: hot ? 60 : 48,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: hot ? const Color(0xCCE0483F) : const Color(0x88203040),
+          color: hot ? DS.alert : DS.chatInput,
           border: Border.all(
-              color: hot ? Colors.white : const Color(0xCCDDEEFF), width: 3),
+              color: hot ? DS.white : DS.nightTextSoft, width: DS.borderStrong),
           boxShadow: const [BoxShadow(color: DS.shadowColor, blurRadius: 6)],
         ),
-        child: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+        child: const Icon(Icons.close_rounded, color: DS.white, size: 28),
       );
 }
 
@@ -425,7 +425,7 @@ class _AimRingPainter extends CustomPainter {
         knob,
         size.width * .3,
         Paint()
-          ..color = Colors.white
+          ..color = DS.white
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3);
   }

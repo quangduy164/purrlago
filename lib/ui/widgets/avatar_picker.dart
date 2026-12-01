@@ -17,7 +17,7 @@ class AvatarImage extends StatelessWidget {
   Widget build(BuildContext context) => Container(
       width: size,
       height: size,
-      padding: EdgeInsets.all(selected == true ? 3 : 2),
+      padding: EdgeInsets.all(selected == true ? DS.spaceXs : DS.space2),
       decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: selected == true
@@ -91,6 +91,6 @@ class _Check extends StatelessWidget {
       decoration: BoxDecoration(
           color: DS.goldEdge,
           shape: BoxShape.circle,
-          border: Border.all(color: DS.cream, width: 2)),
+          border: Border.all(color: DS.cream, width: DS.borderStrong)),
       child: const Icon(Icons.check_rounded, size: 14, color: DS.cream));
 }

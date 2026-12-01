@@ -25,8 +25,8 @@ class FishingMenuButton extends StatelessWidget {
           style: IconButton.styleFrom(
               backgroundColor: DS.cream,
               foregroundColor: DS.ink,
-              side: const BorderSide(color: Color(0xFFD8CEB8), width: 1),
+              side: const BorderSide(color: DS.mutedFill, width: DS.borderThin),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10))),
+                  borderRadius: BorderRadius.circular(DS.radiusMd))),
           icon: child));
 }

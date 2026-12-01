@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 /// Cabin ship art: the moored pirate ship outside, and the two-room cabin
 /// inside (layout in [FishingCabin], pictures cached and disposed here).
 library;

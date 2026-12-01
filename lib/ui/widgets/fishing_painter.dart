@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 import '../../game/text_cache.dart';
 import '../design.dart';
 import 'dart:math' as math;

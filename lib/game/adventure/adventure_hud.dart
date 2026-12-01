@@ -3,8 +3,6 @@ import 'dart:math';
 import 'package:flutter/painting.dart';
 
 typedef RouteStop = ({double at, Color color, String name});
-const _ink = Color(0xFF5A3214);
-const _cream = Color(0xFFFFF4DA);
 
 void paintAdventureHud(
   Canvas canvas, {
@@ -32,12 +30,13 @@ void paintAdventureHud(
     final bossLeft = (usableWidth - min(440.0, usableWidth * .6)) / 2;
     final panel = Rect.fromLTWH(
         padding.left + 12, padding.top + (bossLeft < 108 ? 82 : 18), 88, 36);
-    canvas.drawRRect(RRect.fromRectAndRadius(panel, const Radius.circular(12)),
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(panel, const Radius.circular(DS.radiusLg)),
         Paint()..color = const Color(0xE6FFF4DA));
     canvas.drawRRect(
-        RRect.fromRectAndRadius(panel, const Radius.circular(12)),
+        RRect.fromRectAndRadius(panel, const Radius.circular(DS.radiusLg)),
         Paint()
-          ..color = const Color(0x779A6A3A)
+          ..color = DS.borderMedium
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1);
     for (var i = 0; i < 3; i++) {
@@ -53,14 +52,15 @@ void paintAdventureHud(
   canvas.translate(padding.left + 12, padding.top + 12);
   canvas.scale(min(1.0, availableWidth / width));
   const panel = Rect.fromLTWH(0, 0, width, 56);
-  final shape = RRect.fromRectAndRadius(panel, const Radius.circular(12));
+  final shape =
+      RRect.fromRectAndRadius(panel, const Radius.circular(DS.radiusLg));
   canvas.drawRRect(shape.shift(const Offset(0, 2)),
       Paint()..color = const Color(0x22402A14));
   canvas.drawRRect(shape, Paint()..color = const Color(0xE6FFF4DA));
   canvas.drawRRect(
       shape,
       Paint()
-        ..color = const Color(0x779A6A3A)
+        ..color = DS.borderMedium
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1);
   final rowY = panel.top + 16;
@@ -84,7 +84,7 @@ void paintAdventureHud(
       Offset(panel.left + 12, panel.top + 30),
       Offset(panel.right - 12, panel.top + 30),
       Paint()
-        ..color = const Color(0x229A6A3A)
+        ..color = DS.borderSoft
         ..strokeWidth = 1);
   final current = stops.lastWhere((s) => s.at <= progress + 1e-6,
       orElse: () => stops.first);
@@ -100,16 +100,18 @@ void paintAdventureHud(
     final fade = (zoneTimeLeft / .35).clamp(0.0, 1.0);
     final toast = Rect.fromLTWH(
         panel.left, panel.bottom + 6, width, zoneSubtitle.isEmpty ? 28 : 42);
-    canvas.drawRRect(RRect.fromRectAndRadius(toast, const Radius.circular(10)),
-        Paint()..color = _cream.withAlpha((225 * fade).round()));
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(toast, const Radius.circular(DS.radiusMd)),
+        Paint()..color = DS.cream.withAlpha((225 * fade).round()));
     _label(canvas, zone,
         Rect.fromLTWH(toast.left + 10, toast.top + 3, toast.width - 20, 18),
-        fontSize: DS.fontCaption, color: _ink.withAlpha((255 * fade).round()));
+        fontSize: DS.fontCaption,
+        color: DS.ink.withAlpha((255 * fade).round()));
     if (zoneSubtitle.isNotEmpty) {
       _label(canvas, zoneSubtitle,
           Rect.fromLTWH(toast.left + 10, toast.top + 21, toast.width - 20, 17),
           fontSize: DS.fontCaption,
-          color: _ink.withAlpha((210 * fade).round()));
+          color: DS.ink.withAlpha((210 * fade).round()));
     }
   }
   canvas.restore();
@@ -131,7 +133,7 @@ void _label(
   String text,
   Rect box, {
   double fontSize = DS.fontBody,
-  Color color = _ink,
+  Color color = DS.ink,
   TextAlign align = TextAlign.left,
 }) {
   if (box.width <= 0) return;
@@ -169,13 +171,11 @@ void _heart(Canvas canvas, Offset c, bool full) {
     ..cubicTo(c.dx + 8, c.dy - 13, c.dx + 16, c.dy - 2, c.dx, c.dy + 7)
     ..close();
   canvas.drawPath(
-      shape,
-      Paint()
-        ..color = full ? const Color(0xFFDF6576) : const Color(0xFFE8DCC8));
+      shape, Paint()..color = full ? DS.heart : const Color(0xFFE8DCC8));
   canvas.drawPath(
       shape,
       Paint()
-        ..color = full ? const Color(0xFFAD4155) : const Color(0xFFBCA98A)
+        ..color = full ? const Color(0xFFAD4155) : const Color(0xFFBCA98A) // art
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2);
   if (full) {
@@ -183,7 +183,7 @@ void _heart(Canvas canvas, Offset c, bool full) {
         c + const Offset(-5, -4),
         c + const Offset(-3, -5),
         Paint()
-          ..color = const Color(0xFFFFB9C0)
+          ..color = const Color(0xFFFFB9C0) // art
           ..strokeWidth = 2
           ..strokeCap = StrokeCap.round);
   }
@@ -191,7 +191,7 @@ void _heart(Canvas canvas, Offset c, bool full) {
 
 /// Shared by the in-game HUD and the victory card.
 void paintAdventureFishIcon(Canvas canvas, Offset c) {
-  final paint = Paint()..color = const Color(0xFF579FA0);
+  final paint = Paint()..color = DS.aquaDeep;
   canvas.drawPath(
       Path()
         ..moveTo(c.dx - 5, c.dy)
@@ -200,21 +200,21 @@ void paintAdventureFishIcon(Canvas canvas, Offset c) {
         ..close(),
       paint);
   canvas.drawOval(Rect.fromCenter(center: c, width: 19, height: 11), paint);
-  canvas.drawCircle(c + const Offset(5, -1), 1.3, Paint()..color = _ink);
+  canvas.drawCircle(c + const Offset(5, -1), 1.3, Paint()..color = DS.ink);
   canvas.drawArc(
       Rect.fromCenter(center: c + const Offset(-2, 0), width: 7, height: 8),
       -pi / 2,
       pi,
       false,
       Paint()
-        ..color = const Color(0xFF95CDCA)
+        ..color = const Color(0xFF95CDCA) // art
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2);
 }
 
 void _clock(Canvas canvas, Offset c) {
   final pen = Paint()
-    ..color = const Color(0xFF98774F)
+    ..color = const Color(0xFF98774F) // art
     ..style = PaintingStyle.stroke
     ..strokeWidth = 1.5
     ..strokeCap = StrokeCap.round;
@@ -235,11 +235,11 @@ void _paintBossBar(Canvas canvas, Size size, EdgeInsets padding, double health,
       padding.left + (usableWidth - width) / 2, padding.top + 18, width, 58);
   _label(canvas, phase == 2 ? 'RỒNG CUỒNG NỘ' : 'RỒNG LỬA',
       Rect.fromLTWH(frame.left + 14, frame.top + 4, width - 152, 24),
-      fontSize: DS.fontHeading, color: _ink);
+      fontSize: DS.fontHeading, color: DS.ink);
   _label(canvas, tired ? 'MỆT! CÀO ĐI!' : 'GIAI ĐOẠN $phase',
       Rect.fromLTWH(frame.right - 130, frame.top + 6, 116, 20),
       fontSize: DS.fontCaption,
-      color: tired ? const Color(0xFFB84430) : _ink,
+      color: tired ? DS.alert : DS.ink,
       align: TextAlign.right);
   final bar = Rect.fromLTWH(frame.left + 14, frame.top + 31, width - 28, 18);
   final pill = RRect.fromRectAndRadius(bar, const Radius.circular(6));
@@ -255,13 +255,13 @@ void _paintBossBar(Canvas canvas, Size size, EdgeInsets padding, double health,
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: phase == 2
-              ? const [Color(0xFFFF5550), Color(0xFFB8201A)]
-              : const [Color(0xFFFF6B68), Color(0xFFD93838)],
+              ? const [Color(0xFFFF5550), Color(0xFFB8201A)] // art
+              : const [Color(0xFFFF6B68), Color(0xFFD93838)], // art
         ).createShader(bar));
   canvas.drawRect(Rect.fromLTWH(fill.left, fill.top + 2, fill.width, 3),
       Paint()..color = const Color(0x44FFFFFF));
   final mark = Paint()
-    ..color = const Color(0xAAFFE6AF)
+    ..color = const Color(0xAAFFE6AF) // art
     ..strokeWidth = 1.5;
   for (final f in const [.5]) {
     canvas.drawLine(Offset(bar.left + bar.width * f, bar.top),
@@ -271,13 +271,11 @@ void _paintBossBar(Canvas canvas, Size size, EdgeInsets padding, double health,
   canvas.drawRRect(
       pill,
       Paint()
-        ..color = const Color(0xFFBA8953)
+        ..color = const Color(0xFFBA8953) // art
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1);
   _label(canvas, '${(health.clamp(0.0, 1.0) * 100).ceil()}%', bar,
-      fontSize: DS.fontBody,
-      color: const Color(0xFFFFF4DA),
-      align: TextAlign.center);
+      fontSize: DS.fontBody, color: DS.cream, align: TextAlign.center);
 }
 
 void _paintRouteMap(Canvas canvas, Rect bar, double progress,
@@ -297,13 +295,8 @@ void _paintRouteMap(Canvas canvas, Rect bar, double progress,
       Paint()..color = const Color(0x99FFF4DA));
   canvas.restore();
   for (final stop in stops.skip(1)) {
-    canvas.drawCircle(
-        Offset(bar.left + bar.width * stop.at, bar.center.dy),
-        2,
-        Paint()
-          ..color = stop.at <= checkpoint + 1e-6
-              ? const Color(0xFFAE803F)
-              : const Color(0xFFDDD0B4));
+    canvas.drawCircle(Offset(bar.left + bar.width * stop.at, bar.center.dy), 2,
+        Paint()..color = stop.at <= checkpoint + 1e-6 ? DS.wood : DS.mutedFill);
   }
   // Compact cat marker stays inside the strip rather than protruding over it.
   final c = Offset(walked.clamp(bar.left + 3, bar.right - 3), bar.center.dy);
@@ -312,12 +305,12 @@ void _paintRouteMap(Canvas canvas, Rect bar, double progress,
       c,
       4,
       Paint()
-        ..color = const Color(0xFF8E5B32)
+        ..color = const Color(0xFF8E5B32) // art
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1);
   final gate = Offset(bar.right + 7, bar.center.dy);
   final pen = Paint()
-    ..color = const Color(0xFF668A60)
+    ..color = const Color(0xFF668A60) // art
     ..strokeWidth = 1.6;
   canvas.drawLine(gate + const Offset(-3, 4), gate + const Offset(-3, -3), pen);
   canvas.drawLine(gate + const Offset(3, 4), gate + const Offset(3, -3), pen);

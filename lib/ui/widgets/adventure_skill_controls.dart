@@ -65,8 +65,8 @@ class _AdventureSkillControlsState extends State<AdventureSkillControls> {
           style: const TextStyle(
               fontSize: DS.fontCaption,
               fontWeight: FontWeight.w800,
-              color: Colors.white,
-              shadows: [Shadow(color: Color(0xFF3A2010), blurRadius: 3)])),
+              color: DS.white,
+              shadows: [Shadow(color: DS.inkDeep, blurRadius: 3)])),
     ]);
   }
 

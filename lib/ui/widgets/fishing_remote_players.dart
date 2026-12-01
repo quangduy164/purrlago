@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 import '../../fishing/fishing_showcase.dart';
 import '../../game/constants.dart';
 import 'fishing_showcase_view.dart';
@@ -15,6 +16,7 @@ import '../../online/fishing_boat_rides.dart';
 import 'cat_sprite.dart';
 import 'fishing_boats.dart';
 import 'fishing_oar_art.dart';
+import '../design.dart';
 
 /// Peers are display-only and never take part in local collision/rewards.
 class FishingRemotePlayers extends StatelessWidget {
@@ -207,8 +209,8 @@ class FishingRemotePlayers extends StatelessWidget {
             child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                    color: const Color(0xAA24373D),
-                    borderRadius: BorderRadius.circular(8)),
+                    color: DS.chatChip,
+                    borderRadius: BorderRadius.circular(DS.radiusSm)),
                 child: Text(peer.visual.displayName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

@@ -103,7 +103,7 @@ class HerdTraitIntro extends StatelessWidget {
                           },
                           style: const TextStyle(
                               color: DS.ink,
-                              fontSize: 17,
+                              fontSize: DS.fontTitle,
                               fontWeight: FontWeight.w900,
                               letterSpacing: .5)),
                       const SizedBox(height: DS.spaceXs),
@@ -170,27 +170,25 @@ class HerdTraitIntro extends StatelessWidget {
   Widget _entry((String, String, String, String) cat) {
     final (trait, type, name, text) = cat;
     final mark = switch (trait) {
-      'chubby' when map.kind == HerdMapKind.farm => (
-          'NẶNG',
-          const Color(0xFF6E9873)
-        ),
-      'chubby' => ('KẸT!', const Color(0xFFE0533E)),
-      'sleepy' => ('Zz', const Color(0xFF5A6EA8)),
-      'curious' => ('?', const Color(0xFF5B8FCF)),
-      'shy' => ('!?', const Color(0xFF8E5BC9)),
-      'train' => ('', const Color(0xFFE76F51)),
-      'plate' => ('', const Color(0xFF6E9873)),
-      'goose' => ('', const Color(0xFFE0A21B)),
-      'sulky' => ('Hứ!', const Color(0xFFB8463E)),
-      _ => ('', const Color(0xFFE0A21B)),
+      'chubby' when map.kind == HerdMapKind.farm => ('NẶNG', DS.traitCalm),
+      'chubby' => ('KẸT!', DS.traitChubby),
+      'sleepy' => ('Zz', DS.traitSleepy),
+      'curious' => ('?', DS.traitCurious),
+      'shy' => ('!?', DS.traitShy),
+      'train' => ('', DS.traitTrain),
+      'plate' => ('', DS.traitCalm),
+      'goose' => ('', DS.traitGoose),
+      'sulky' => ('Hứ!', DS.traitSulky),
+      _ => ('', DS.traitGoose),
     };
     return Container(
       constraints: const BoxConstraints(minHeight: 74),
       padding: const EdgeInsets.all(DS.spaceXs),
       decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: .65),
+          color: DS.white.withValues(alpha: .65),
           borderRadius: BorderRadius.circular(DS.radiusMd),
-          border: Border.all(color: mark.$2.withValues(alpha: .5), width: 1.5)),
+          border: Border.all(
+              color: mark.$2.withValues(alpha: .5), width: DS.borderMd)),
       child: Row(children: [
         Stack(clipBehavior: Clip.none, children: [
           if (_icons[trait] case final icon?)
@@ -212,21 +210,22 @@ class HerdTraitIntro extends StatelessWidget {
                 right: 0,
                 top: -6,
                 child: Icon(Icons.workspace_premium_rounded,
-                    color: Color(0xFFFFC23D), size: 20))
+                    color: DS.star, size: 20))
           else
             Positioned(
               right: -4,
               top: -4,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: DS.spaceXs, vertical: 1),
                 decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(9),
-                    border: Border.all(color: mark.$2, width: 1.5)),
+                    color: DS.white,
+                    borderRadius: BorderRadius.circular(DS.radiusSm),
+                    border: Border.all(color: mark.$2, width: DS.borderMd)),
                 child: Text(mark.$1,
                     style: TextStyle(
                         color: mark.$2,
-                        fontSize: 10,
+                        fontSize: DS.fontCaption,
                         fontWeight: FontWeight.w900)),
               ),
             ),
@@ -240,14 +239,14 @@ class HerdTraitIntro extends StatelessWidget {
                 Text(name,
                     style: TextStyle(
                         color: mark.$2,
-                        fontSize: 13,
+                        fontSize: DS.fontBody,
                         fontWeight: FontWeight.w900)),
-                const SizedBox(height: 2),
+                const SizedBox(height: DS.space2),
                 Text(text,
                     maxLines: 4,
                     style: const TextStyle(
                         color: DS.ink,
-                        fontSize: 11,
+                        fontSize: DS.fontSmall,
                         height: 1.25,
                         fontWeight: FontWeight.w600)),
               ]),

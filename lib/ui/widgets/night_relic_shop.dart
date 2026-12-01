@@ -43,7 +43,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
     final selected = _selectedRelic;
     return BlockSemantics(
       child: Stack(fit: StackFit.expand, children: [
-        const ModalBarrier(dismissible: false, color: Color(0xD9111D30)),
+        const ModalBarrier(dismissible: false, color: DS.barrierNight),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(DS.spaceSm),
@@ -67,7 +67,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                   color: DS.cream,
-                                  fontSize: 16,
+                                  fontSize: DS.fontTitle,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 1.2)),
                         ),
@@ -111,7 +111,8 @@ class _NightRelicShopState extends State<NightRelicShop> {
                                 size: 18),
                             label: Text('ĐI TIẾP · ĐÊM ${run.night + 1}',
                                 style: const TextStyle(
-                                    fontSize: 12, fontWeight: FontWeight.w900)),
+                                    fontSize: DS.fontBody,
+                                    fontWeight: FontWeight.w900)),
                           ),
                         ),
                         if (selected != null &&
@@ -121,18 +122,18 @@ class _NightRelicShopState extends State<NightRelicShop> {
                               behavior: HitTestBehavior.opaque,
                               onTap: () =>
                                   setState(() => _selectedRelic = null),
-                              child: const ColoredBox(color: Color(0x44000000)),
+                              child: const ColoredBox(color: DS.overlayLight),
                             ),
                           ),
                           _popover(selected),
                         ],
                       ]),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: DS.space6),
                     const Text(
                         'Mua lại cổ vật đã có để lên bậc · Chạm ô trong túi để xem hoặc bán',
-                        style:
-                            TextStyle(color: Color(0xFFB7C8DF), fontSize: 10)),
+                        style: TextStyle(
+                            color: DS.nightTextSoft, fontSize: DS.fontCaption)),
                   ]),
                 ),
               ),
@@ -146,18 +147,19 @@ class _NightRelicShopState extends State<NightRelicShop> {
   double _slotX(int i) => _bagLeft + i * (_slot + _slotGap);
 
   Widget _wallet() => Container(
-        padding: const EdgeInsets.fromLTRB(4, 3, 10, 3),
+        padding: const EdgeInsets.fromLTRB(
+            DS.spaceXs, DS.spaceXs, DS.spaceSm, DS.spaceXs),
         decoration: BoxDecoration(
-            color: const Color(0xEE243953),
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: const Color(0xFF9CBBD4))),
+            color: DS.nightGlass,
+            borderRadius: BorderRadius.circular(DS.radiusMd),
+            border: Border.all(color: DS.nightTextSoft)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const SilverTokenIcon(size: 22),
-          const SizedBox(width: 5),
+          const SizedBox(width: DS.spaceXs),
           Text('${run.silver}',
               style: const TextStyle(
-                  color: Color(0xFFE1F3FF),
-                  fontSize: 14,
+                  color: DS.nightText,
+                  fontSize: DS.fontHeading,
                   fontWeight: FontWeight.w900)),
         ]),
       );
@@ -170,9 +172,10 @@ class _NightRelicShopState extends State<NightRelicShop> {
       message: 'Đổi hàng trên quầy · $price Nguyệt quang',
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Material(
-          color: ok ? DS.gold : const Color(0xFF6A6476),
+          color: ok ? DS.gold : DS.nightMuted,
           shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFF4C332C), width: 2)),
+              side:
+                  BorderSide(color: DS.nightCardEdge, width: DS.borderStrong)),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: ok ? () => _refresh(game.rerollShop()) : null,
@@ -181,16 +184,16 @@ class _NightRelicShopState extends State<NightRelicShop> {
                 child: Icon(Icons.refresh_rounded, color: DS.ink, size: 22)),
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: DS.space2),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 5),
+          padding: const EdgeInsets.symmetric(horizontal: DS.spaceXs),
           decoration: BoxDecoration(
-              color: const Color(0xEE243953),
-              borderRadius: BorderRadius.circular(6)),
+              color: DS.nightGlass,
+              borderRadius: BorderRadius.circular(DS.radiusSm)),
           child: Text('$price',
               style: const TextStyle(
-                  color: Color(0xFFE1F3FF),
-                  fontSize: 10,
+                  color: DS.nightText,
+                  fontSize: DS.fontCaption,
                   fontWeight: FontWeight.w900)),
         ),
       ]),
@@ -203,23 +206,22 @@ class _NightRelicShopState extends State<NightRelicShop> {
           children: [
             const Text('TÚI',
                 style: TextStyle(
-                    color: Color(0xFFFFD68E),
-                    fontSize: 11,
+                    color: DS.goldLight,
+                    fontSize: DS.fontSmall,
                     fontWeight: FontWeight.w900,
                     letterSpacing: .8)),
             Text('${run.relics.length}/${run.relicSlots}',
                 style: const TextStyle(
-                    color: Color(0xFFE0C69D),
-                    fontSize: 13,
+                    color: DS.nightCardText,
+                    fontSize: DS.fontBody,
                     fontWeight: FontWeight.w900)),
           ]);
 
   BoxDecoration _frame({bool lit = false}) => BoxDecoration(
-        color: const Color(0xFF3A2A26),
-        borderRadius: BorderRadius.circular(8),
+        color: DS.nightCard,
+        borderRadius: BorderRadius.circular(DS.radiusSm),
         border: Border.all(
-            color: lit ? const Color(0xFFFFD68E) : const Color(0xFF8E6A4C),
-            width: 2),
+            color: lit ? DS.goldLight : DS.soft, width: DS.borderStrong),
       );
 
   /// Square bag frame: the relic icon with its tier as dots.
@@ -228,7 +230,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
       return DecoratedBox(
         decoration: _frame(),
         child: const Icon(Icons.add_circle_outline_rounded,
-            color: Color(0x668E6A4C), size: 18),
+            color: DS.nightCardMuted, size: 18),
       );
     }
     final relic = run.relics[index];
@@ -238,13 +240,13 @@ class _NightRelicShopState extends State<NightRelicShop> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(DS.radiusSm),
           onTap: () => setState(() => _selectedRelic = relic),
           child: Ink(
             decoration: _frame(lit: _selectedRelic == relic),
             child: Stack(alignment: Alignment.center, children: [
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(bottom: DS.space6),
                 child: NightRelicIcon(relic, size: 30),
               ),
               Positioned(bottom: 3, child: _tierDots(tier)),
@@ -263,7 +265,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
             margin: const EdgeInsets.symmetric(horizontal: 1),
             decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: i <= tier ? DS.gold : const Color(0xFF6B5444)),
+                color: i <= tier ? DS.gold : DS.nightMuted),
           ),
       ]);
 
@@ -275,27 +277,23 @@ class _NightRelicShopState extends State<NightRelicShop> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(DS.radiusSm),
           onTap: ok ? () => _refresh(game.buyRelicSlot()) : null,
           child: Ink(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(DS.radiusSm),
               border: Border.all(
-                  color: ok ? const Color(0xFFFFD68E) : const Color(0xFF6B5444),
-                  width: 2),
+                  color: ok ? DS.goldLight : DS.nightMuted,
+                  width: DS.borderStrong),
             ),
             child:
                 Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(Icons.add_rounded,
-                  size: 18,
-                  color:
-                      ok ? const Color(0xFFFFD68E) : const Color(0xFF8E7A6A)),
+                  size: 18, color: ok ? DS.goldLight : DS.mutedText),
               Text('${NightRun.slotPrice}',
                   style: TextStyle(
-                      color: ok
-                          ? const Color(0xFFFFD68E)
-                          : const Color(0xFF8E7A6A),
-                      fontSize: 10,
+                      color: ok ? DS.goldLight : DS.mutedText,
+                      fontSize: DS.fontCaption,
                       fontWeight: FontWeight.w900)),
             ]),
           ),
@@ -325,30 +323,32 @@ class _NightRelicShopState extends State<NightRelicShop> {
                   decoration: const BoxDecoration(
                       color: DS.cream,
                       border: Border(
-                          right: BorderSide(color: DS.wood, width: 2),
-                          bottom: BorderSide(color: DS.wood, width: 2))))),
+                          right: BorderSide(
+                              color: DS.wood, width: DS.borderStrong),
+                          bottom: BorderSide(
+                              color: DS.wood, width: DS.borderStrong))))),
         ),
         Material(
           color: DS.cream,
           elevation: 12,
-          shadowColor: Colors.black54,
-          borderRadius: BorderRadius.circular(12),
+          shadowColor: DS.blackSoft,
+          borderRadius: BorderRadius.circular(DS.radiusMd),
           child: Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(DS.spaceMd),
             decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: DS.wood, width: 2)),
+                borderRadius: BorderRadius.circular(DS.radiusMd),
+                border: Border.all(color: DS.wood, width: DS.borderStrong)),
             child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
                     NightRelicIcon(relic, size: 28),
-                    const SizedBox(width: 7),
+                    const SizedBox(width: DS.spaceSm),
                     Expanded(child: Text(relic.title, style: DS.headingText)),
                     _tierDots(run.relicLevel(relic)),
                   ]),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: DS.space6),
                   // Short: the description plus only combos already in play.
                   Text(relic.description,
                       style:
@@ -357,15 +357,15 @@ class _NightRelicShopState extends State<NightRelicShop> {
                     Text('${card.title}: ${relic.cardCombos[card]}',
                         style: const TextStyle(
                             color: DS.goldEdge,
-                            fontSize: 10,
+                            fontSize: DS.fontCaption,
                             fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: DS.spaceXs),
                   Text('Mỗi bậc thêm: ${relic.levelPerk}',
                       style: const TextStyle(
                           color: DS.success,
-                          fontSize: 10,
+                          fontSize: DS.fontCaption,
                           fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DS.spaceSm),
                   SizedBox(
                     width: double.infinity,
                     height: 32,
@@ -381,8 +381,9 @@ class _NightRelicShopState extends State<NightRelicShop> {
                           children: [
                             Text('BÁN +${run.sellPrice(relic)}',
                                 style: const TextStyle(
-                                    fontSize: 12, fontWeight: FontWeight.w900)),
-                            const SizedBox(width: 3),
+                                    fontSize: DS.fontBody,
+                                    fontWeight: FontWeight.w900)),
+                            const SizedBox(width: DS.spaceXs),
                             const SilverTokenIcon(size: 18),
                           ]),
                     ),
@@ -411,19 +412,21 @@ class _NightRelicShopState extends State<NightRelicShop> {
     return Tooltip(
       message: relic.details,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
+        padding: const EdgeInsets.fromLTRB(
+            DS.spaceSm, DS.spaceSm, DS.spaceSm, DS.spaceSm),
         decoration: BoxDecoration(
-          color: bought ? const Color(0xFFDBE1CC) : const Color(0xFFF5E2B8),
-          borderRadius: BorderRadius.circular(10),
+          color: bought ? DS.surfaceMuted : DS.selectedFill,
+          borderRadius: BorderRadius.circular(DS.radiusMd),
           border: Border.all(
-              color: owned || combos.isNotEmpty ? DS.gold : DS.wood, width: 2),
+              color: owned || combos.isNotEmpty ? DS.gold : DS.wood,
+              width: DS.borderStrong),
         ),
         child: Column(children: [
           Row(children: [
             Opacity(
                 opacity: bought ? .45 : 1,
                 child: NightRelicIcon(relic, size: 34)),
-            const SizedBox(width: 6),
+            const SizedBox(width: DS.space6),
             Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,22 +440,23 @@ class _NightRelicShopState extends State<NightRelicShop> {
                   ]),
             ),
           ]),
-          const SizedBox(height: 5),
+          const SizedBox(height: DS.spaceXs),
           Text(relic.description,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: DS.captionText.copyWith(height: 1.2, fontSize: 10)),
+              style: DS.captionText
+                  .copyWith(height: 1.2, fontSize: DS.fontCaption)),
           const Spacer(),
           if (hint != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: DS.spaceXs),
               child: Text(hint,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                       color: DS.success,
-                      fontSize: 10,
+                      fontSize: DS.fontCaption,
                       fontWeight: FontWeight.w800)),
             ),
           SizedBox(
@@ -468,7 +472,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   if (!bought && !full) ...[
                     const SilverTokenIcon(size: 20),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: DS.spaceXs),
                   ],
                   Text(
                       bought
@@ -479,7 +483,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
                                   ? 'BẬC ${tier + 1} · $price'
                                   : '$price',
                       style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w900)),
+                          fontSize: DS.fontBody, fontWeight: FontWeight.w900)),
                 ]),
               ),
             ),

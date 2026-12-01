@@ -11,13 +11,6 @@ import '../text_cache.dart';
 
 enum RoundStatus { playing, won, lost }
 
-const _ink = Color(0xFF5A3214);
-const _cream = Color(0xFFFFF4DA);
-const _wood = Color(0xFFB27A3E);
-const _gold = Color(0xFFFFC24D);
-const _muted = Color(0xFF8E8270);
-const _danger = Color(0xFFC0503A);
-
 /// Compact round HUD: one status pill at the top (time · cats · fish),
 /// a small mission card in the top-right corner and short toasts.
 class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
@@ -105,12 +98,12 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
     final timed = !isInfinite || night > 0;
     final lowTime = timed && secondsLeft <= 10;
     final parts = <(void Function(Canvas, Offset, Color), String, Color)>[
-      if (timed) (_clockIcon, '${secondsLeft}s', lowTime ? _danger : _ink),
-      if (night > 0) (_silverIcon, '$silver', _ink),
+      if (timed) (_clockIcon, '${secondsLeft}s', lowTime ? DS.alert : DS.ink),
+      if (night > 0) (_silverIcon, '$silver', DS.ink),
       if (night == 0)
-        (_pawIcon, isInfinite ? '$delivered' : '$delivered/$totalCats', _ink),
+        (_pawIcon, isInfinite ? '$delivered' : '$delivered/$totalCats', DS.ink),
       if (fishLeft != null && night == 0)
-        (_fishIcon, '$fishLeft', fishLeft == 0 ? _danger : _ink),
+        (_fishIcon, '$fishLeft', fishLeft == 0 ? DS.alert : DS.ink),
     ];
     final labels = [
       for (final (_, text, color) in parts)
@@ -118,8 +111,8 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
     ];
     const iconW = 16.0, gap = 4.0, sep = 13.0, padX = 11.0, h = 28.0;
     // Measure with the same font so 10 → 9 seconds stays stable on all devices.
-    final clockTemplate = _text('000s', DS.fontBody, _ink, bold: true);
-    final numberTemplate = _text('0000', DS.fontBody, _ink, bold: true);
+    final clockTemplate = _text('000s', DS.fontBody, DS.ink, bold: true);
+    final numberTemplate = _text('0000', DS.fontBody, DS.ink, bold: true);
     final clockWidth = math.max(34.0, clockTemplate.width);
     final numberWidth = math.max(38.0, numberTemplate.width);
     final widths = [
@@ -132,22 +125,23 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
     final box = Rect.fromCenter(
         center: Offset(screen.x / 2, 12 + h / 2), width: width, height: h);
     canvas.save();
-    final shape = RRect.fromRectAndRadius(box, const Radius.circular(14));
-    canvas.drawRRect(shape.shift(const Offset(0, 2)),
-        Paint()..color = const Color(0x44402616));
-    canvas.drawRRect(shape, Paint()..color = const Color(0xF2FFF4DA));
+    final shape =
+        RRect.fromRectAndRadius(box, const Radius.circular(DS.radiusLg));
+    canvas.drawRRect(
+        shape.shift(const Offset(0, 2)), Paint()..color = DS.shadowWarm);
+    canvas.drawRRect(shape, Paint()..color = DS.surfaceGlass);
     if (lowTime && parts.isNotEmpty) {
       canvas.drawRRect(
           RRect.fromRectAndRadius(
               Rect.fromLTWH(box.left + 4, box.top + 4,
                   padX - 4 + iconW + gap + widths.first + sep / 2, h - 8),
-              const Radius.circular(9)),
+              const Radius.circular(DS.radiusMd)),
           Paint()..color = const Color(0x22C0503A));
     }
     canvas.drawRRect(
         shape,
         Paint()
-          ..color = _wood
+          ..color = DS.wood
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2);
     var x = box.left + padX;
@@ -165,7 +159,7 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
             Offset(x + sep / 2, box.top + 7),
             Offset(x + sep / 2, box.bottom - 7),
             Paint()
-              ..color = const Color(0x55B27A3E)
+              ..color = DS.borderSoft
               ..strokeWidth = 1.5);
         x += sep;
       }
@@ -181,12 +175,13 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
     final screen = game.size;
     const width = 132.0, pad = 7.0, barH = 7.0;
     const inner = width - pad * 2;
-    final head = _text('ĐÊM $night', DS.fontBody, _ink, bold: true);
+    final head = _text('ĐÊM $night', DS.fontBody, DS.ink, bold: true);
     final count = _text('$tonight/$totalCats', DS.fontBody,
-        tonight >= totalCats ? DS.success : _ink,
+        tonight >= totalCats ? DS.success : DS.ink,
         bold: true);
     final tags = [
-      for (final tag in nightTags) _text(tag, DS.fontMicro, _cream, bold: true)
+      for (final tag in nightTags)
+        _text(tag, DS.fontMicro, DS.cream, bold: true)
     ];
     const tagH = 13.0;
     final headH = math.max(head.height, count.height);
@@ -198,18 +193,19 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
         (tags.isEmpty ? 0 : 5 + tagH) +
         pad;
     final box = Rect.fromLTWH(screen.x - width - 10, 10, width, height);
-    final shape = RRect.fromRectAndRadius(box, const Radius.circular(10));
-    canvas.drawRRect(shape.shift(const Offset(0, 2)),
-        Paint()..color = const Color(0x44402616));
+    final shape =
+        RRect.fromRectAndRadius(box, const Radius.circular(DS.radiusMd));
+    canvas.drawRRect(
+        shape.shift(const Offset(0, 2)), Paint()..color = DS.shadowWarm);
     canvas.drawRRect(shape, Paint()..color = const Color(0xE6FFF4DA));
     canvas.drawRRect(
         shape,
         Paint()
-          ..color = bossNight ? const Color(0xFFE85D6F) : _wood
+          ..color = bossNight ? DS.heart : DS.wood
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2);
     var y = box.top + pad;
-    _moonIcon(canvas, Offset(box.left + pad + 6, y + headH / 2), _ink);
+    _moonIcon(canvas, Offset(box.left + pad + 6, y + headH / 2), DS.ink);
     head.paint(
         canvas, Offset(box.left + pad + 15, y + (headH - head.height) / 2));
     final scale = 1 + math.max(0.0, _pop) / .35 * .3;
@@ -225,23 +221,23 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
     for (var i = 0; i < totalCats; i++) {
       final r = RRect.fromRectAndRadius(
           Rect.fromLTWH(box.left + pad + i * (seg + gap), y, seg, barH),
-          const Radius.circular(3));
+          const Radius.circular(3)); // art
       final done = i < tonight;
       canvas.drawRRect(
           r,
           Paint()
-            ..color = done ? const Color(0xFF6DBE63) : const Color(0x2E704019));
+            ..color = done ? const Color(0xFF6DBE63) : DS.inkFaint); // art
       if (done && i == tonight - 1 && _pop > 0) {
         canvas.drawRRect(
             r.inflate(_pop * 5),
             Paint()
               ..color =
-                  const Color(0xFF6DBE63).withValues(alpha: _pop / .35 * .5));
+                  const Color(0xFF6DBE63).withValues(alpha: _pop / .35 * .5)); // art
       }
     }
     y += barH;
     if (arrivalHint.isNotEmpty) {
-      final hint = _text(arrivalHint, DS.fontMicro, _ink);
+      final hint = _text(arrivalHint, DS.fontMicro, DS.ink);
       hint.paint(canvas, Offset(box.left + pad, y + 3));
       y += 15;
     }
@@ -256,9 +252,7 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
           RRect.fromRectAndRadius(
               Rect.fromLTWH(x, y, w, tagH), const Radius.circular(6.5)),
           Paint()
-            ..color = nightTags[i] == 'Có trùm'
-                ? const Color(0xFFE85D6F)
-                : const Color(0xFF6B5A8E));
+            ..color = nightTags[i] == 'Có trùm' ? DS.heart : DS.mysteryEdge);
       tag.paint(canvas, Offset(x + 4, y + (tagH - tag.height) / 2));
       x += w + 3;
     }
@@ -271,7 +265,7 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
     canvas.drawRect(
         Rect.fromLTWH(0, 0, screen.x, screen.y).deflate(3),
         Paint()
-          ..color = _gold.withValues(alpha: alpha)
+          ..color = DS.gold.withValues(alpha: alpha)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 6);
   }
@@ -283,14 +277,15 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
     final screen = game.size;
     var y = top + rise;
     for (final line in _toast) {
-      final label = _text(line, DS.fontCaption, _cream.withValues(alpha: fade),
+      final label = _text(
+          line, DS.fontCaption, DS.cream.withValues(alpha: fade),
           bold: true, maxWidth: screen.x * .5);
       final box = RRect.fromRectAndRadius(
           Rect.fromCenter(
               center: Offset(screen.x / 2, y + 11),
               width: label.width + 20,
               height: 22),
-          const Radius.circular(11));
+          const Radius.circular(DS.radiusMd));
       canvas.drawRRect(
           box, Paint()..color = Color.fromRGBO(90, 50, 20, .9 * fade));
       label.paint(canvas,
@@ -309,7 +304,7 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
     ];
     final labels = [
       for (final (goal, failed) in rows)
-        _text(goal.label, DS.fontCaption, failed ? _muted : _ink,
+        _text(goal.label, DS.fontCaption, failed ? DS.mutedText : DS.ink,
             bold: !failed, strike: failed)
     ];
     final width =
@@ -317,18 +312,18 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
     final box = RRect.fromRectAndRadius(
         Rect.fromLTWH(
             screen.x - width - 12, 12, width, rows.length * rowH + padY * 2),
-        const Radius.circular(10));
+        const Radius.circular(DS.radiusMd));
     canvas.drawRRect(box, Paint()..color = const Color(0xD9FFF4DA));
     canvas.drawRRect(
         box,
         Paint()
-          ..color = const Color(0x99B27A3E)
+          ..color = DS.borderMedium
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5);
     for (var i = 0; i < rows.length; i++) {
       final cy = box.top + padY + rowH * i + rowH / 2;
       _star(canvas, Offset(box.left + padX + 6, cy), 6,
-          rows[i].$2 ? const Color(0x55704019) : _gold);
+          rows[i].$2 ? DS.inkFaint : DS.gold);
       labels[i].paint(
           canvas, Offset(box.left + padX + 16, cy - labels[i].height / 2));
     }
@@ -384,7 +379,7 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
         Path()
           ..addOval(Rect.fromCircle(
               center: c + const Offset(3.5, -2.5), radius: 5.5)));
-    canvas.drawPath(moon, Paint()..color = const Color(0xFFE0A93A));
+    canvas.drawPath(moon, Paint()..color = DS.goldDeep);
   }
 
   static void _pawIcon(Canvas canvas, Offset c, Color color) {
@@ -404,8 +399,7 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
   }
 
   static void _fishIcon(Canvas canvas, Offset c, Color color) {
-    final paint = Paint()
-      ..color = color == _danger ? _danger : const Color(0xFF3E9FB0);
+    final paint = Paint()..color = color == DS.alert ? DS.alert : DS.info;
     canvas.drawOval(
         Rect.fromCenter(center: c + const Offset(1.5, 0), width: 11, height: 7),
         paint);
@@ -416,7 +410,7 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
           ..lineTo(c.dx - 7.5, c.dy + 4)
           ..close(),
         paint);
-    canvas.drawCircle(c + const Offset(4, -.8), 1, Paint()..color = _cream);
+    canvas.drawCircle(c + const Offset(4, -.8), 1, Paint()..color = DS.cream);
   }
 
   static void _star(Canvas canvas, Offset c, double r, Color color) {

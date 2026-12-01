@@ -149,7 +149,7 @@ class AccountCard extends StatelessWidget {
             decoration: BoxDecoration(
                 color: DS.gold.withValues(alpha: .35),
                 shape: BoxShape.circle,
-                border: Border.all(color: DS.goldEdge, width: 2)),
+                border: Border.all(color: DS.goldEdge, width: DS.borderStrong)),
             child: Icon(icon, size: 30, color: DS.goldEdge))
         : avatar == null
             ? null
@@ -163,14 +163,16 @@ class AccountCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    color: DS.ink, fontSize: 16, fontWeight: FontWeight.w900))
+                    color: DS.ink,
+                    fontSize: DS.fontTitle,
+                    fontWeight: FontWeight.w900))
             : _NameButton(name: title!, onTap: onTitleTap!);
     final messageText = message == null
         ? null
         : Text(message!,
             maxLines: 2,
             textAlign: TextAlign.center,
-            style: caption.copyWith(color: const Color(0xFFB4502C)));
+            style: caption.copyWith(color: DS.alert));
     // Profile: avatar and name on one row (info lines under the name), the
     // buttons centred below.
     if (badge != null && nameRow != null) {
@@ -186,7 +188,8 @@ class AccountCard extends StatelessWidget {
                 nameRow,
                 for (final line in lines)
                   Padding(
-                      padding: const EdgeInsets.only(top: 3, left: 4),
+                      padding: const EdgeInsets.only(
+                          top: DS.spaceXs, left: DS.spaceXs),
                       child: Text(line,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -212,7 +215,7 @@ class AccountCard extends StatelessWidget {
       if (nameRow != null) nameRow,
       for (final line in lines)
         Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: DS.space2),
             child: Text(line,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -262,10 +265,11 @@ class _EditableAvatar extends StatelessWidget {
                         decoration: BoxDecoration(
                             color: DS.gold,
                             shape: BoxShape.circle,
-                            border: Border.all(color: DS.cream, width: 2.5),
+                            border: Border.all(
+                                color: DS.cream, width: DS.borderStrong),
                             boxShadow: const [
                               BoxShadow(
-                                  color: Color(0x33000000),
+                                  color: DS.shadowSoft,
                                   blurRadius: 3,
                                   offset: Offset(0, 1))
                             ]),
@@ -284,16 +288,17 @@ class _NameButton extends StatelessWidget {
   Widget build(BuildContext context) => ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 42, maxWidth: 260),
       child: Material(
-          color: Colors.white,
+          color: DS.white,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(21),
-              side: const BorderSide(color: DS.wood, width: 1.5)),
+              borderRadius: BorderRadius.circular(DS.radiusPill),
+              side: const BorderSide(color: DS.wood, width: DS.borderMd)),
           child: InkWell(
               customBorder: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(21)),
+                  borderRadius: BorderRadius.circular(DS.radiusPill)),
               onTap: onTap,
               child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+                  padding: const EdgeInsets.fromLTRB(
+                      DS.spaceLg, DS.space6, DS.space6, DS.space6),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Flexible(
                         child: Text(name,
@@ -301,9 +306,9 @@ class _NameButton extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                                 color: DS.ink,
-                                fontSize: 16,
+                                fontSize: DS.fontTitle,
                                 fontWeight: FontWeight.w900))),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: DS.spaceSm),
                     Container(
                         width: 30,
                         height: 30,
@@ -323,21 +328,25 @@ class GoogleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ElevatedButton(
       style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF1F1F1F),
-          disabledBackgroundColor: const Color(0xFFF1F1F1),
+          backgroundColor: DS.white,
+          foregroundColor: const Color(0xFF1F1F1F), // brand colour (Google)
+          disabledBackgroundColor:
+              const Color(0xFFF1F1F1), // brand colour (Google)
           elevation: 1,
-          padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
+          padding: const EdgeInsets.fromLTRB(
+              DS.spaceMd, DS.spaceSm, DS.spaceLg, DS.spaceSm),
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(DS.radiusControl),
-              side: const BorderSide(color: Color(0xFFDADCE0)))),
+              borderRadius: BorderRadius.circular(DS.radiusMd),
+              side: const BorderSide(
+                  color: Color(0xFFDADCE0)))), // brand colour (Google)
       onPressed: onPressed,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         const SizedBox.square(
             dimension: 18, child: CustomPaint(painter: _GoogleGPainter())),
-        const SizedBox(width: 10),
+        const SizedBox(width: DS.spaceSm),
         Text(label,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+            style: const TextStyle(
+                fontSize: DS.fontHeading, fontWeight: FontWeight.w800)),
       ]));
 }
 

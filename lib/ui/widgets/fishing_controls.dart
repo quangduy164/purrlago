@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../fishing/fishing_controller.dart';
 import 'fishing_action_button.dart';
+import '../design.dart';
 
 class FishingControls extends StatelessWidget {
   const FishingControls({super.key, required this.controller});
@@ -32,13 +33,12 @@ class FishingControls extends StatelessWidget {
                         Text('${controller.collection.legendaryBait}',
                             style: TextStyle(
                                 color: controller.useLegendaryBait
-                                    ? const Color(0xFFFFDE85)
-                                    : const Color(0xFFFFF4DA),
-                                fontSize: 12,
+                                    ? DS.goldLight
+                                    : DS.cream,
+                                fontSize: DS.fontBody,
                                 fontWeight: FontWeight.w900,
                                 shadows: const [
-                                  Shadow(
-                                      color: Color(0xFF493F30), blurRadius: 3)
+                                  Shadow(color: DS.inkDeep, blurRadius: 3)
                                 ])),
                       ])),
                 Align(alignment: Alignment.centerRight, child: _action()),

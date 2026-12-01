@@ -8,6 +8,7 @@ import 'fishing_rod_art.dart';
 import 'game_surfaces.dart';
 import 'fishing_dialog_kit.dart';
 import '../../audio/game_audio.dart';
+import 'coin_icon.dart';
 
 /// Static village workshop, recorded into the river landscape chunks.
 void paintFishingRodHouse(Canvas c) {
@@ -215,12 +216,13 @@ class _RodHouseDialogState extends State<FishingRodHouseDialog> {
             title: 'Nhà đổi cần câu',
             trailing: FishingCoinPill(coins: CampState.instance.coins),
             onClose: () => Navigator.pop(context)),
-        const SizedBox(height: 12),
+        const SizedBox(height: DS.spaceMd),
         IntrinsicHeight(
             child:
                 Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (final rod in FishingRod.values) ...[
-            if (rod != FishingRod.values.first) const SizedBox(width: 10),
+            if (rod != FishingRod.values.first)
+              const SizedBox(width: DS.spaceSm),
             Expanded(child: _card(rod)),
           ]
         ])),
@@ -251,17 +253,18 @@ class _RodHouseDialogState extends State<FishingRodHouseDialog> {
         color: using
             ? DS.gold
             : locked
-                ? const Color(0xFFEFE8DC)
+                ? DS.surfaceMuted
                 : DS.surfaceRaised,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(DS.radiusMd),
             side: BorderSide(
-                color: locked ? const Color(0xFFD3C8B6) : DS.wood, width: 2)),
+                color: locked ? DS.mutedFill : DS.wood,
+                width: DS.borderStrong)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
             onTap: onTap,
             child: Padding(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(DS.spaceSm),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   SizedBox(
                       height: 64,
@@ -276,20 +279,18 @@ class _RodHouseDialogState extends State<FishingRodHouseDialog> {
                   Text(rod.effect,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          color:
-                              rod.price > 0 ? const Color(0xFFB0662F) : DS.soft,
-                          fontSize: 11.5,
+                          color: rod.price > 0 ? DS.label : DS.soft,
+                          fontSize: DS.fontBody,
                           fontWeight: FontWeight.w700)),
                   const Spacer(),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: DS.spaceXs),
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     if (locked)
                       const Icon(Icons.lock_rounded,
-                          size: 13, color: Color(0xFFA89D8B))
+                          size: 13, color: DS.mutedBorder)
                     else if (!owned)
-                      Icon(Icons.monetization_on_rounded,
-                          size: 13, color: afford ? fishingGold : DS.danger),
-                    if (locked || !owned) const SizedBox(width: 3),
+                      CoinIcon(size: 14, dim: !afford),
+                    if (locked || !owned) const SizedBox(width: DS.spaceXs),
                     Flexible(
                         child: Text(status,
                             textAlign: TextAlign.center,
@@ -297,9 +298,9 @@ class _RodHouseDialogState extends State<FishingRodHouseDialog> {
                                 color: !owned && !locked && !afford
                                     ? DS.danger
                                     : locked
-                                        ? const Color(0xFFA89D8B)
+                                        ? DS.mutedBorder
                                         : DS.ink,
-                                fontSize: 12,
+                                fontSize: DS.fontBody,
                                 fontWeight: FontWeight.w800))),
                   ]),
                 ]))));

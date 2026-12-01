@@ -30,7 +30,7 @@ class HerdMapSelect extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF293B52), Color(0xFF477471)],
+              colors: [DS.nightPanel, DS.selectionGlow],
             ),
           ),
           child: SafeArea(
@@ -132,7 +132,7 @@ class _RegionCard extends StatelessWidget {
                               child: CustomPaint(painter: _MapPreview(map))),
                           if (locked)
                             const ColoredBox(
-                              color: Color(0x99000000),
+                              color: DS.overlayDark,
                               child: Center(
                                   child: Icon(Icons.lock_rounded,
                                       color: DS.cream, size: 40)),
@@ -180,7 +180,8 @@ class _RegionCard extends StatelessWidget {
                                     borderRadius:
                                         BorderRadius.circular(DS.radiusMd),
                                     border: Border.all(
-                                        color: DS.goldEdge, width: 1.5)),
+                                        color: DS.goldEdge,
+                                        width: DS.borderMd)),
                                 child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [

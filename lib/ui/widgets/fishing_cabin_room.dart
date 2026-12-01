@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 part of 'fishing_cabin_art.dart';
 
 class FishingCabinRoom extends StatefulWidget {
@@ -79,8 +80,7 @@ class _FishingCabinRoomState extends State<FishingCabinRoom> {
     final spot = peer.position;
     final onBed = widget.round.room == 1 &&
         (spot - FishingCabin.bedSpots[0]).distance < 8;
-    final point =
-        offset + (onBed ? FishingCabin.bedSpots[1] : spot) * scale;
+    final point = offset + (onBed ? FishingCabin.bedSpots[1] : spot) * scale;
     final (action, frames, frame) = peer.pose;
     return [
       Positioned(
@@ -105,8 +105,8 @@ class _FishingCabinRoomState extends State<FishingCabinRoom> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                          color: const Color(0xAA24373D),
-                          borderRadius: BorderRadius.circular(8)),
+                          color: DS.chatChip,
+                          borderRadius: BorderRadius.circular(DS.radiusSm)),
                       child: Text(peer.visual.displayName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

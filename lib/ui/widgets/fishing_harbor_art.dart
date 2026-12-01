@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 import '../../fishing/fishing_place.dart';
 import 'dart:math' as math;
 import 'package:flutter/painting.dart';

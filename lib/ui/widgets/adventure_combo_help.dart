@@ -91,7 +91,7 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
       );
 
   Color _comboColor(CatBreed breed) =>
-      Color.lerp(breed.attacks.first.color, Colors.black, .25)!;
+      Color.lerp(breed.attacks.first.color, DS.black, .25)!;
 
   Widget _catTab(int index, bool wide) {
     final breed = CatBreed.all[index];
@@ -100,7 +100,7 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
         fit: BoxFit.scaleDown,
         child: Text(breed.name,
             style: TextStyle(
-                color: selected ? Colors.white : _comboColor(breed),
+                color: selected ? DS.white : _comboColor(breed),
                 fontSize: wide ? DS.fontBody : DS.fontCaption,
                 fontWeight: FontWeight.w800)));
     return Semantics(
@@ -108,11 +108,12 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
       child: Material(
         color: selected
             ? _comboColor(breed)
-            : Color.lerp(Colors.white, _comboColor(breed), .18)!,
+            : Color.lerp(DS.white, _comboColor(breed), .18)!,
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(DS.radiusMd),
-            side:
-                BorderSide(color: _comboColor(breed), width: selected ? 2 : 1)),
+            side: BorderSide(
+                color: _comboColor(breed),
+                width: selected ? DS.borderStrong : DS.borderThin)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => setState(() => _selected = index),
@@ -143,8 +144,9 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
       padding: const EdgeInsets.all(DS.spaceSm),
       decoration: BoxDecoration(
           color: Color.lerp(DS.cream, _comboColor(breed), .1),
-          borderRadius: BorderRadius.circular(DS.radiusControl),
-          border: Border.all(color: _comboColor(breed), width: 2)),
+          borderRadius: BorderRadius.circular(DS.radiusMd),
+          border:
+              Border.all(color: _comboColor(breed), width: DS.borderStrong)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           CatFace(breed.id, size: 26),
@@ -210,19 +212,19 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color.lerp(step.attack.color, Colors.black, .32)!,
-                Color.lerp(step.attack.color, Colors.black, .5)!
+                Color.lerp(step.attack.color, DS.black, .32)!,
+                Color.lerp(step.attack.color, DS.black, .5)!
               ]),
           borderRadius: BorderRadius.circular(DS.radiusMd),
-          border: Border.all(
-              color: Color.lerp(step.attack.color, Colors.black, .55)!)),
+          border:
+              Border.all(color: Color.lerp(step.attack.color, DS.black, .55)!)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .18),
+                  color: DS.white.withValues(alpha: .18),
                   borderRadius: BorderRadius.circular(DS.radiusSm)),
               child:
                   Center(child: SkillGlyphView(step.attack.glyph, size: 25))),
@@ -233,12 +235,12 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
                   children: [
                 Text('BƯỚC ${index + 1}',
                     style: const TextStyle(
-                        color: Color(0xFFFFE5AE),
+                        color: DS.selectedFill,
                         fontSize: DS.fontCaption,
                         fontWeight: FontWeight.w800)),
                 Text(step.attack.label,
                     style: const TextStyle(
-                        color: Colors.white,
+                        color: DS.white,
                         fontSize: DS.fontButton,
                         fontWeight: FontWeight.w900)),
               ])),
@@ -246,7 +248,7 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
         const SizedBox(height: DS.spaceXs),
         Text(step.instruction,
             style: const TextStyle(
-                color: Colors.white, fontSize: DS.fontBody, height: 1.3)),
+                color: DS.white, fontSize: DS.fontBody, height: 1.3)),
       ]),
     );
   }
@@ -258,8 +260,8 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
             gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFFFDE79), Color(0xFFFFB64D)]),
-            border: Border.all(color: DS.goldEdge, width: 1.2),
+                colors: [DS.goldLight, DS.gold]),
+            border: Border.all(color: DS.goldEdge, width: DS.borderThin),
             borderRadius: BorderRadius.circular(DS.radiusMd)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Row(children: [

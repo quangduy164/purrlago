@@ -49,8 +49,7 @@ class _GameScreenState extends State<GameScreen> {
     return Scaffold(
       body: GameLoadingCurtain(
           game: _game!,
-          child:
-              GameWidget<PurrlagoGame>(game: _game!, initialActiveOverlays: [
+          child: GameWidget<PurrlagoGame>(game: _game!, initialActiveOverlays: [
             'home',
             // The night shift starts by choosing helper cats.
             if (_level.isInfinite) 'nightSetup',

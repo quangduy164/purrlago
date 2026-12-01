@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 import '../design.dart';
 import 'package:material_ui/material_ui.dart';
 

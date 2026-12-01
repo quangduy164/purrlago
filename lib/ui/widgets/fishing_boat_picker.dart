@@ -44,12 +44,12 @@ class _BoatChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: selected ? DS.gold : Colors.white,
+        color: selected ? DS.gold : DS.white,
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(DS.radiusMd),
             side: BorderSide(
                 color: selected ? DS.goldEdge : DS.wood.withValues(alpha: .4),
-                width: 2)),
+                width: DS.borderStrong)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -69,10 +69,10 @@ class _BoatChoice extends StatelessWidget {
               Text(boat.effect,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      color: Color(0xFFB0662F),
-                      fontSize: 11.5,
+                      color: DS.label,
+                      fontSize: DS.fontBody,
                       fontWeight: FontWeight.w700)),
-              const SizedBox(height: 2),
+              const SizedBox(height: DS.space2),
               Text(selected ? 'Đang dùng' : 'Chọn',
                   style: const TextStyle(
                       color: DS.wood,

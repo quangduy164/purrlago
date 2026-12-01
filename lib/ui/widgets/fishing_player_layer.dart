@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 import 'fishing_showcase_view.dart';
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';

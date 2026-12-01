@@ -6,6 +6,7 @@ import '../../online/fishing_chat.dart';
 import '../../online/fishing_sticker.dart';
 import 'fishing_sticker_art.dart';
 import 'game_surfaces.dart';
+import '../design.dart';
 
 /// Block/report menu in the chat panel's dark teal style.
 Future<String?> showChatModerationMenu(
@@ -16,34 +17,32 @@ Future<String?> showChatModerationMenu(
       PopupMenuItem(
           value: value,
           height: 38,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: DS.spaceMd),
           child: Row(children: [
             Icon(icon, size: 17, color: color),
-            const SizedBox(width: 9),
+            const SizedBox(width: DS.spaceSm),
             Flexible(
                 child: Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: color,
-                        fontSize: 12,
+                        fontSize: DS.fontBody,
                         fontWeight: FontWeight.w700))),
           ]));
   return showMenu<String>(
       context: context,
       position: RelativeRect.fromRect(
           at & const Size(1, 1), Offset.zero & overlay.size),
-      color: const Color(0xF2172E3B),
+      color: DS.chatGlass,
       elevation: 3,
       constraints: const BoxConstraints(minWidth: 150, maxWidth: 210),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: Color(0x664B92A5))),
+          borderRadius: BorderRadius.circular(DS.radiusMd),
+          side: const BorderSide(color: DS.chatLine)),
       items: [
-        item('block', Icons.block_rounded, 'Chặn $name',
-            const Color(0xFFF2F4EE)),
-        item('report', Icons.flag_rounded, 'Báo cáo',
-            const Color(0xFFFFBC9E)),
+        item('block', Icons.block_rounded, 'Chặn $name', DS.chatText),
+        item('report', Icons.flag_rounded, 'Báo cáo', DS.chatError),
       ]);
 }
 
@@ -151,24 +150,23 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
   Widget _content(FishingChat chat) {
     final enabled = chat.ready && !chat.sending;
     if (_tab == 0) {
-      return ListView(padding: const EdgeInsets.all(8), children: [
+      return ListView(padding: const EdgeInsets.all(DS.spaceSm), children: [
         for (final text in FishingChat.quickMessages)
           Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: DS.spaceXs),
               child: Material(
-                  color: const Color(0x193DB7C5),
-                  borderRadius: BorderRadius.circular(8),
+                  color: DS.chatHighlightSoft,
+                  borderRadius: BorderRadius.circular(DS.radiusSm),
                   child: InkWell(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(DS.radiusSm),
                       onTap: enabled ? () => _send(text) : null,
                       child: Padding(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 9, vertical: 8),
+                              horizontal: DS.spaceSm, vertical: DS.spaceSm),
                           child: Text(text,
                               style: TextStyle(
-                                  color:
-                                      enabled ? Colors.white : Colors.white38,
-                                  fontSize: 11))))))
+                                  color: enabled ? DS.white : DS.whiteFaint,
+                                  fontSize: DS.fontSmall))))))
       ]);
     }
     if (_tab == 1) {
@@ -176,20 +174,21 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
       Widget cell(Widget child, String tip, VoidCallback? onTap) => Tooltip(
           message: tip,
           child: Material(
-              color: const Color(0x183DB7C5),
-              borderRadius: BorderRadius.circular(10),
+              color: DS.chatHighlightSoft,
+              borderRadius: BorderRadius.circular(DS.radiusMd),
               child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(DS.radiusMd),
                   onTap: onTap,
                   child: Opacity(
                       opacity: onTap == null ? .4 : 1,
                       child: Center(child: child)))));
       Widget header(String text) => Padding(
-          padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
+          padding: const EdgeInsets.fromLTRB(
+              DS.space2, DS.space6, DS.space2, DS.spaceXs),
           child: Text(text,
               style: const TextStyle(
-                  color: Color(0xFF8DE8EF),
-                  fontSize: 10,
+                  color: DS.chatAccent,
+                  fontSize: DS.fontCaption,
                   fontWeight: FontWeight.w700)));
       Widget grid(int columns, double aspect, List<Widget> children) =>
           GridView.count(
@@ -202,7 +201,8 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
               children: children);
       final emotes = FishingSticker.emotes[cat] ?? const <String>[];
       return ListView(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding:
+              const EdgeInsets.fromLTRB(DS.spaceSm, 0, DS.spaceSm, DS.spaceSm),
           children: [
             header('Của mèo bạn'),
             grid(4, 1, [
@@ -234,16 +234,18 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
     }
     final messages = chat.messages;
     final footer = Padding(
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+        padding:
+            const EdgeInsets.fromLTRB(DS.spaceSm, 0, DS.spaceSm, DS.spaceXs),
         child: Row(children: [
           Expanded(
               child: Text(_note ?? 'Chạm tin của người khác để chặn/báo cáo',
                   maxLines: 2,
-                  style: const TextStyle(color: Colors.white54, fontSize: 9))),
+                  style: const TextStyle(
+                      color: DS.whiteSoft, fontSize: DS.fontMicro))),
           if (chat.blockedCount > 0)
             TextButton(
                 style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: DS.space6),
                     minimumSize: const Size(0, 28),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 onPressed: () {
@@ -252,14 +254,15 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                 },
                 child: Text('Bỏ chặn (${chat.blockedCount})',
                     style: const TextStyle(
-                        color: Color(0xFF8DE8EF), fontSize: 10))),
+                        color: DS.chatAccent, fontSize: DS.fontCaption))),
         ]));
     if (messages.isEmpty) {
       return Column(children: [
         const Expanded(
             child: Center(
                 child: Text('Chưa có tin nhắn',
-                    style: TextStyle(color: Colors.white60, fontSize: 11)))),
+                    style: TextStyle(
+                        color: DS.whiteSoft, fontSize: DS.fontSmall)))),
         footer,
       ]);
     }
@@ -267,7 +270,7 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
       Expanded(
           child: ListView.builder(
         reverse: true,
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(DS.spaceSm),
         itemCount: messages.length,
         itemBuilder: (context, index) {
           final m = messages[messages.length - 1 - index];
@@ -278,20 +281,22 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
               onTapDown: mine ? null : (d) => tapAt = d.globalPosition,
               onTap: mine ? null : () => _moderate(m, tapAt ?? Offset.zero),
               child: Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.only(bottom: DS.space6),
                   child: Text.rich(
                       TextSpan(children: [
                         TextSpan(
                             text: '${m.uid == chat.uid ? 'Bạn' : m.name}: ',
                             style: TextStyle(
                                 color: m.uid == chat.uid
-                                    ? const Color(0xFFFFD67B)
-                                    : const Color(0xFF78D8E6),
+                                    ? DS.goldLight
+                                    : DS.chatAccentDim,
                                 fontWeight: FontWeight.w700)),
                         TextSpan(text: FishingSticker.describe(m.text)),
                       ]),
                       style: const TextStyle(
-                          color: Colors.white, fontSize: 11, height: 1.35))));
+                          color: DS.white,
+                          fontSize: DS.fontSmall,
+                          height: 1.35))));
         },
       )),
       footer,
@@ -302,10 +307,11 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
   Widget build(BuildContext context) => GameDialog(
       maxWidth: 260,
       alignment: Alignment.centerRight,
-      backgroundColor: const Color(0xD9172E3B),
+      backgroundColor: DS.chatGlass,
       shape: const RoundedRectangleBorder(),
       padding: EdgeInsets.zero,
-      insetPadding: const EdgeInsets.fromLTRB(12, 12, 24, 12),
+      insetPadding: const EdgeInsets.fromLTRB(
+          DS.spaceMd, DS.spaceMd, DS.spaceXl, DS.spaceMd),
       child: LayoutBuilder(
         builder: (context, box) => SizedBox(
             width: 260,
@@ -329,7 +335,7 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                                       message: _titles[i],
                                       child: Material(
                                           color: _tab == i
-                                              ? const Color(0x333DB7C5)
+                                              ? DS.chatHighlight
                                               : Colors.transparent,
                                           child: InkWell(
                                               onTap: () =>
@@ -342,34 +348,36 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                                                       color: _tab == i
                                                           ? const Color(
                                                               0xFF8DE8EF)
-                                                          : Colors.white54)))))
+                                                          : DS.whiteSoft)))))
                               ]))),
                           const VerticalDivider(
-                              width: 1, color: Color(0x334B92A5)),
+                              width: 1, color: DS.chatLineSoft),
                           Expanded(
                               child: Column(children: [
                             if (!compact)
                               Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(10, 8, 10, 4),
+                                  padding: const EdgeInsets.fromLTRB(DS.spaceSm,
+                                      DS.spaceSm, DS.spaceSm, DS.spaceXs),
                                   child: Align(
                                       alignment: Alignment.centerLeft,
                                       child: Text(_titles[_tab],
                                           style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 11,
+                                              color: DS.white,
+                                              fontSize: DS.fontSmall,
                                               fontWeight: FontWeight.w800)))),
                             Expanded(child: _content(chat)),
                           ])),
                         ])),
                     if (chat.error != null && box.maxHeight >= 140)
                       Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: DS.spaceSm),
                           child: Text(chat.error!,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  color: Color(0xFFFFBC9E), fontSize: 11))),
+                                  color: DS.chatError,
+                                  fontSize: DS.fontSmall))),
                     if (!chat.ready && !compact)
                       TextButton(
                           onPressed: _reconnecting || chat.connecting
@@ -379,10 +387,9 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                               _reconnecting || chat.connecting
                                   ? 'Đang kết nối chat…'
                                   : 'Thử kết nối lại',
-                              style:
-                                  const TextStyle(color: Color(0xFF8DE8EF)))),
+                              style: const TextStyle(color: DS.chatAccent))),
                     Padding(
-                        padding: const EdgeInsets.all(6),
+                        padding: const EdgeInsets.all(DS.space6),
                         child: Row(
                             key: const ValueKey('chat-composer'),
                             children: [
@@ -391,7 +398,7 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                                       key: const ValueKey('fishing-chat-input'),
                                       controller: _text,
                                       enabled: chat.ready,
-                                      cursorColor: const Color(0xFF8DE8EF),
+                                      cursorColor: DS.chatAccent,
                                       textInputAction: TextInputAction.send,
                                       inputFormatters: [
                                         TextInputFormatter.withFunction(
@@ -402,38 +409,37 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                                       ],
                                       onSubmitted: (_) => _send(),
                                       style: const TextStyle(
-                                          color: Color(0xFFF2F4EE),
-                                          fontSize: 11),
+                                          color: DS.chatText,
+                                          fontSize: DS.fontSmall),
                                       decoration: InputDecoration(
                                           hintText: chat.ready
                                               ? 'Nhập tin nhắn…'
                                               : 'Chat chưa sẵn sàng',
                                           hintStyle: const TextStyle(
-                                              color: Color(0xFF8EA6AF),
-                                              fontSize: 10),
+                                              color: DS.chatMuted,
+                                              fontSize: DS.fontCaption),
                                           isDense: true,
                                           filled: true,
-                                          fillColor: const Color(0x9910202A),
+                                          fillColor: DS.chatInput,
                                           contentPadding:
                                               const EdgeInsets.symmetric(
-                                                  horizontal: 9, vertical: 10),
+                                                  horizontal: DS.spaceSm,
+                                                  vertical: DS.spaceSm),
                                           border: InputBorder.none,
                                           enabledBorder: InputBorder.none,
                                           focusedBorder: InputBorder.none,
                                           disabledBorder: InputBorder.none))),
-                              const SizedBox(width: 5),
+                              const SizedBox(width: DS.spaceXs),
                               SizedBox.square(
                                   dimension: 36,
                                   child: IconButton(
                                       tooltip: 'Gửi tin nhắn',
                                       padding: EdgeInsets.zero,
                                       style: IconButton.styleFrom(
-                                          backgroundColor:
-                                              const Color(0x333DB7C5),
-                                          foregroundColor:
-                                              const Color(0xFFF2F4EE),
+                                          backgroundColor: DS.chatHighlight,
+                                          foregroundColor: DS.chatText,
                                           disabledForegroundColor:
-                                              const Color(0x668EA6AF),
+                                              DS.chatMutedSoft,
                                           shape:
                                               const RoundedRectangleBorder()),
                                       onPressed: chat.ready && !chat.sending

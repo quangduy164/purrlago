@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 import 'package:flutter/rendering.dart';
 
 /// Hand-drawn vector hat: folded red cloth, a broad shaggy cuff and a pompom.

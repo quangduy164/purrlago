@@ -147,16 +147,17 @@ class _NightSetupOverlayState extends State<NightSetupOverlay> {
             height: 218,
             padding: const EdgeInsets.all(DS.spaceSm),
             decoration: BoxDecoration(
-              color: picked ? const Color(0xFFFFF0C8) : DS.cream,
+              color: picked ? DS.selectedFill : DS.cream,
               borderRadius: BorderRadius.circular(DS.radiusMd),
               border: Border.all(
-                  color: picked ? DS.goldEdge : DS.wood, width: picked ? 4 : 2),
+                  color: picked ? DS.goldEdge : DS.wood,
+                  width: picked ? DS.borderStrong : DS.borderMd),
             ),
             child: Column(children: [
               Stack(clipBehavior: Clip.none, children: [
                 CatFace(breed.id,
                     size: 58,
-                    background: const Color(0xFFFFE3B0),
+                    background: DS.selectedFill,
                     border: bonded ? DS.goldEdge : DS.wood),
                 if (bonded)
                   const Positioned(

@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 import 'package:material_ui/material_ui.dart';
 import '../../game/night_shift/night_cards.dart';
 import '../../game/night_shift/night_relics.dart';

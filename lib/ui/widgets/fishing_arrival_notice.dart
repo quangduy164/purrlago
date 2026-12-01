@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../../online/fishing_world.dart';
+import '../design.dart';
 
 /// Owns only the temporary banner; presence and join detection live in the world.
 class FishingArrivalNotice extends StatefulWidget {
@@ -66,14 +67,14 @@ class _FishingArrivalNoticeState extends State<FishingArrivalNotice> {
           child: _name == null
               ? const SizedBox.shrink()
               : Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: DS.spaceLg, vertical: DS.spaceSm),
                   decoration: BoxDecoration(
-                      color: const Color(0xDD24373D),
-                      borderRadius: BorderRadius.circular(12)),
+                      color: DS.chatChip,
+                      borderRadius: BorderRadius.circular(DS.radiusMd)),
                   child: Text('$_name đã vào phòng',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          color: Colors.white, fontSize: 13)))));
+                          color: DS.white, fontSize: DS.fontBody)))));
 }

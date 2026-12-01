@@ -9,6 +9,7 @@ import 'fishing_fish_art.dart';
 import 'game_surfaces.dart';
 import 'fishing_dialog_kit.dart';
 import '../../audio/game_audio.dart';
+import 'coin_icon.dart';
 
 /// The floating market's counter: tap a basket fish to sell one, or sell
 /// everything at once. Today's wanted species sells for double.
@@ -60,7 +61,7 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
           FishingMarket.priceOf(f, _today) *
               FishCollection.instance.stockOf(f));
 
-  static const _wood = Color(0xFF8A5A33);
+  static const _wood = DS.goldEdge;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +70,8 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
     final keep = fish.where((f) => f.isLegendary).length;
     return GameDialog(
       maxWidth: 660,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      padding: const EdgeInsets.fromLTRB(
+          DS.spaceLg, DS.spaceMd, DS.spaceLg, DS.spaceLg),
       child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
         FishingDialogHeader(
@@ -77,7 +79,7 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
             title: 'Chợ cá nổi',
             trailing: FishingCoinPill(coins: CampState.instance.coins),
             onClose: () => Navigator.pop(context)),
-        const SizedBox(height: 6),
+        const SizedBox(height: DS.space6),
         SizedBox(
             // Shrinks on short phones so "Bán hết" stays on screen.
             height:
@@ -85,21 +87,21 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
             child:
                 Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _order(),
-              const SizedBox(width: 10),
+              const SizedBox(width: DS.spaceSm),
               Expanded(
                   child: Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(DS.spaceSm),
                       decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: .7),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFE2D3B5))),
+                          color: DS.white.withValues(alpha: .7),
+                          borderRadius: BorderRadius.circular(DS.radiusLg),
+                          border: Border.all(color: DS.mutedFill)),
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(children: [
                               const Icon(Icons.shopping_basket_rounded,
                                   color: _wood, size: 18),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: DS.space6),
                               const Text('Giỏ cá',
                                   style: TextStyle(
                                       color: _wood,
@@ -108,9 +110,9 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
                               if (fish.isNotEmpty)
                                 const Text('Chạm cá để bán 1 con',
                                     style: TextStyle(
-                                        color: DS.soft, fontSize: 11.5)),
+                                        color: DS.soft, fontSize: DS.fontBody)),
                             ]),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: DS.space2),
                             if (fish.isEmpty)
                               const Expanded(
                                   child: Center(
@@ -121,8 +123,11 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
                             else
                               Expanded(
                                   child: SingleChildScrollView(
-                                      padding:
-                                          const EdgeInsets.fromLTRB(6, 8, 6, 4),
+                                      padding: const EdgeInsets.fromLTRB(
+                                          DS.space6,
+                                          DS.spaceSm,
+                                          DS.space6,
+                                          DS.spaceXs),
                                       child: Wrap(
                                           spacing: 10,
                                           runSpacing: 10,
@@ -131,12 +136,13 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
                                           ]))),
                           ]))),
             ])),
-        const SizedBox(height: 10),
+        const SizedBox(height: DS.spaceSm),
         Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+            padding: const EdgeInsets.fromLTRB(
+                DS.spaceMd, DS.spaceSm, DS.spaceSm, DS.spaceSm),
             decoration: BoxDecoration(
-                color: const Color(0xFFF3E6CC),
-                borderRadius: BorderRadius.circular(14)),
+                color: DS.surfaceMuted,
+                borderRadius: BorderRadius.circular(DS.radiusMd)),
             child: Row(children: [
               Expanded(
                   child: Column(
@@ -156,15 +162,14 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
                             fontWeight: FontWeight.w900)),
                     if (keep > 0)
                       const Row(children: [
-                        Icon(Icons.shield_rounded,
-                            size: 13, color: Color(0xFF6B5BB5)),
-                        SizedBox(width: 3),
+                        Icon(Icons.shield_rounded, size: 13, color: DS.bait),
+                        SizedBox(width: DS.spaceXs),
                         Flexible(
                             child: Text(
                                 'Cá huyền thoại được giữ lại để hiến tế',
                                 style: TextStyle(
-                                    color: Color(0xFF6B5BB5),
-                                    fontSize: 11.5,
+                                    color: DS.bait,
+                                    fontSize: DS.fontBody,
                                     fontWeight: FontWeight.w700))),
                       ]),
                   ])),
@@ -200,13 +205,12 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
             onTap: _busy ? null : () => _sell([(f, 1)]),
             caption:
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Icon(Icons.monetization_on_rounded,
-                  size: 13, color: fishingGold),
-              const SizedBox(width: 2),
+              const CoinIcon(size: 14),
+              const SizedBox(width: DS.space2),
               Text('$price',
                   style: TextStyle(
-                      color: wanted ? const Color(0xFFC0503A) : DS.ink,
-                      fontSize: 12.5,
+                      color: wanted ? DS.alert : DS.ink,
+                      fontSize: DS.fontBody,
                       fontWeight: FontWeight.w900)),
             ])));
   }
@@ -216,28 +220,29 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
     final have = FishCollection.instance.stockOf(_wanted);
     return Container(
         width: 150,
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+        padding: const EdgeInsets.fromLTRB(
+            DS.spaceSm, DS.spaceSm, DS.spaceSm, DS.spaceSm),
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: const Color(0xFF5E3A22),
-            border: Border.all(color: const Color(0xFF3E2618), width: 2)),
+            borderRadius: BorderRadius.circular(DS.radiusLg),
+            color: DS.ink,
+            border: Border.all(color: DS.inkDeep, width: DS.borderStrong)),
         child: FittedBox(
             child: SizedBox(
                 width: 126,
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const Text('ĐƠN HÀNG HÔM NAY',
                       style: TextStyle(
-                          color: Color(0xFFFFE08A),
-                          fontSize: 11,
+                          color: DS.goldLight,
+                          fontSize: DS.fontSmall,
                           letterSpacing: .6,
                           fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: DS.space6),
                   (Container(
                       width: double.infinity,
                       decoration: BoxDecoration(
-                          color: const Color(0xFFFFF4DA),
-                          borderRadius: BorderRadius.circular(10)),
-                      padding: const EdgeInsets.all(8),
+                          color: DS.cream,
+                          borderRadius: BorderRadius.circular(DS.radiusMd)),
+                      padding: const EdgeInsets.all(DS.spaceSm),
                       child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -250,9 +255,9 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
                               const Positioned(
                                   right: -10,
                                   top: -6,
-                                  child: FishingBadge('x2', Color(0xFFC0503A))),
+                                  child: FishingBadge('x2', DS.alert)),
                             ]),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: DS.spaceXs),
                             Text(_wanted.label,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
@@ -261,23 +266,21 @@ class _FishingMarketDialogState extends State<FishingMarketDialog> {
                             Text(
                                 '${FishingMarket.priceOf(_wanted, _today)} xu/con',
                                 style: const TextStyle(
-                                    color: Color(0xFFC0503A),
+                                    color: DS.alert,
                                     fontWeight: FontWeight.w900)),
                           ]))),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: DS.space6),
                   Text(have > 0 ? 'Bạn có $have con' : 'Chưa có trong giỏ',
                       style: TextStyle(
-                          color: have > 0
-                              ? const Color(0xFFB4E8A5)
-                              : const Color(0xFFE7CFAE),
-                          fontSize: 12,
+                          color: have > 0 ? DS.successSoft : DS.mutedFill,
+                          fontSize: DS.fontBody,
                           fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: DS.space2),
                   Text('Đổi đơn sau\n${fishingUntilReset()}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                          color: Color(0xFFE7CFAE),
-                          fontSize: 11,
+                          color: DS.mutedFill,
+                          fontSize: DS.fontSmall,
                           height: 1.2,
                           fontWeight: FontWeight.w700)),
                 ]))));

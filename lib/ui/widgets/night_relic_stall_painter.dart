@@ -1,3 +1,4 @@
+// design: art (scene drawing, keeps its own colours; see DESIGN.md)
 import 'package:material_ui/material_ui.dart';
 
 /// Wooden moon-market booth on a 740×370 canvas.

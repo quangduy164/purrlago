@@ -11,8 +11,8 @@ All measurements below are design units, scaled by `UiScaleBox`.
 | Group | Tokens / rule |
 | --- | --- |
 | Spacing | `space2` 2, `spaceXs` 4, `spaceSm` 8, `spaceMd` 12, `spaceLg` 16, `spaceXl` 24, `space2xl` 32 |
-| Radius | `radiusXs` 6, `radiusSm` 8, `radiusMd` 12, `radiusControl` 14, `radiusLg` 16, `radiusCard` 20, `radiusXl` 24 |
-| Border | `borderThin` 1, `borderSubtle` 1.5, `borderControl` 2, `borderRaised` 2.5, `borderStrong` 3 |
+| Radius | `radiusSm` 6, `radiusMd` 10, `radiusLg` 14, `radiusPill` (round) |
+| Border | `borderThin` 1, `borderMd` 1.5, `borderStrong` 2 |
 | Icons | `iconSm` 16, `iconMd` 20, `iconLg` 24, `iconXl` 32 |
 | Controls | `controlHeight` 40, `compactHeight` 32; round/icon actions use `touchTarget` 48 |
 | Raised depth | `buttonDepth` 4; home feature buttons use `featureDepth` 6 |
@@ -117,6 +117,55 @@ Additional semantic colours: `surfaceRaised` for inset content,
 `borderSoft`/`borderMedium` for internal dividers, `success`, `danger` and
 `info` for status, and `selectedFill` for selected items. Mode tiles and badges
 share `modeFishing`, `modeAdventure`, `modeRescue`, `modeHerd`, `modeCamp`.
+
+### Colour rules (system UI vs in-game art)
+
+1. **System UI** = popups/dialogs, panels, cards, HUD buttons and the Flame
+   HUD panels (`hud_component.dart`, `adventure_hud.dart`, `herd_hud.dart`),
+   chips, chat, overlays and barriers in every mode. Colours, corner radii,
+   border widths and font sizes come **only** from `DS`. Never write
+   `Color(0x...)`, `Colors.white/black` (use `DS.white`, `DS.black`,
+   `DS.whiteSoft`...; `Colors.transparent` is fine) or a bare number there.
+   To restyle, change the token once in `design.dart`.
+2. **In-game art** keeps its own colours:
+   - a whole scene file starts with the line
+     `// design: art (scene drawing, keeps its own colours; see DESIGN.md)`;
+   - inside a UI file, anything drawn on a `Canvas` (`CustomPainter`,
+     `Paint()..color`, `drawX`, `Color.lerp`, `RRect`) is art;
+   - a single art value inside UI code (hearts, gauges, statue glow) ends
+     its line with `// art`.
+3. **Pick the closest existing token first.** Add a new token only for a new
+   role, in the right group of `design.dart` (shadows/overlays, ink & wood,
+   gold & glow, success/brand/heart, teal panels, chat glass, night panels,
+   fish rarity, herd traits, shrine glow/HUD gauges). Name by role
+   (`nightGlass`, `rarityEpicDeep`), not by hue or screen.
+4. **Translucent variants are their own token** (`chatGlass`, `glowSoft`):
+   `.withValues(alpha:)` cannot be used in `const` widgets.
+5. **Third-party brand colours** (Google sign-in button) stay inline with a
+   `// brand colour (...)` comment.
+6. Theme roles: `primary` = gold (`DS.primaryColor`), `secondary` = river blue
+   (`DS.secondaryColor`), `tertiary` = Purrlago orange (`DS.brand`);
+   `success`/`alert`/`danger` only for status.
+7. **Corner radius**: light rounded corners, only four levels from `DS`:
+   `radiusSm` 6 (chips, tags, small tiles) · `radiusMd` 10 (buttons, inputs,
+   cards, rows) · `radiusLg` 14 (popups, panels, large cards) · `radiusPill`
+   (fully round chips, name button). Inner boxes use a smaller level than
+   their container. Art shapes drawn with `RRect`/`Rect` keep their own radii.
+8. **Border width**: three levels only from `DS`: `borderThin` 1 (dividers,
+   inputs, secondary cards) · `borderMd` 1.5 (cards, chips, secondary buttons)
+   · `borderStrong` 2 (popups, primary buttons, selected state). A selected
+   state goes one level up (`borderMd` -> `borderStrong`), never above 2.
+9. **Font size** from `DS` only: `fontMicro` 9 · `fontCaption` 10 ·
+   `fontSmall` 11 · `fontBody` 12 · `fontHeading` 14 · `fontTitle` 16 ·
+   `fontDisplay` 18 · `fontLarge` 22 · `fontSymbol` 28. Sizes scaled at run
+   time (`fontSize: 11 * scale`) are allowed.
+10. **Spacing** (`EdgeInsets` and `SizedBox` gaps) from `DS` only: `space2` 2 ·
+    `spaceXs` 4 · `space6` 6 (tight chips, chat, HUD) · `spaceSm` 8 · `spaceMd` 12 ·
+    `spaceLg` 16 · `spaceXl` 24 · `space2xl` 32. `0`/`1` and fixed layout sizes
+    above 34 may stay as numbers; computed insets (`8 * scale`) are allowed.
+11. Before committing UI work run `dart run tool/check_ui_colors.dart`; it
+    lists any hard-coded colour, `Colors.*`, corner radius, border width,
+    font size or spacing left in system UI files.
 
 Text is always bold: titles `w900`, secondary `w600` or regular. Small caps
 labels use letter spacing 1–1.5.

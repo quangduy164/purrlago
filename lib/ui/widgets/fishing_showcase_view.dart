@@ -4,6 +4,7 @@ import '../../collection/fish_species.dart';
 import '../../fishing/fishing_showcase.dart';
 import '../../game/constants.dart';
 import 'fishing_fish_art.dart';
+import '../design.dart';
 
 /// Shared local/remote fish art, attached to the same fish-hold sheet paws.
 class FishingShowcaseView extends StatelessWidget {
@@ -48,7 +49,7 @@ class FishingShowcaseView extends StatelessWidget {
                   decoration: BoxDecoration(
                       gradient: legendary
                           ? const RadialGradient(
-                              colors: [Color(0x66FFE28A), Color(0x00FFE28A)])
+                              colors: [DS.glowStrong, DS.glowClear])
                           : null),
                   child: CustomPaint(painter: FishingFishArt(showcase.fish))))),
       Positioned(
@@ -63,12 +64,12 @@ class FishingShowcaseView extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  color: legendary ? const Color(0xFFFFDF8B) : Colors.white,
-                  fontSize: 11,
+                  color: legendary ? DS.goldLight : DS.white,
+                  fontSize: DS.fontSmall,
                   fontWeight: FontWeight.w700,
                   shadows: const [
                     Shadow(
-                        color: Color(0xFF172E3B),
+                        color: DS.chatSurface,
                         blurRadius: 3,
                         offset: Offset(0, 1))
                   ]))),

@@ -520,23 +520,25 @@ class _FishingScreenState extends State<FishingScreen>
                                                         size: 7,
                                                         color: FishingMinimap
                                                             .localColor),
-                                                    SizedBox(width: 4),
+                                                    SizedBox(width: DS.spaceXs),
                                                     Text('Bạn',
                                                         style: TextStyle(
                                                             color: DS.cream,
-                                                            fontSize: 10)),
-                                                    SizedBox(width: 10),
+                                                            fontSize: DS
+                                                                .fontCaption)),
+                                                    SizedBox(width: DS.spaceSm),
                                                     Icon(Icons.circle,
                                                         size: 7,
                                                         color: FishingMinimap
                                                             .peerColor),
-                                                    SizedBox(width: 4),
+                                                    SizedBox(width: DS.spaceXs),
                                                     Text('Cùng phòng',
                                                         style: TextStyle(
                                                             color: DS.cream,
-                                                            fontSize: 10)),
+                                                            fontSize: DS
+                                                                .fontCaption)),
                                                   ]))),
-                                      const SizedBox(width: 8),
+                                      const SizedBox(width: DS.spaceSm),
                                       Tooltip(
                                           message: 'Sao chép mã phòng',
                                           child: TextButton.icon(
@@ -555,7 +557,7 @@ class _FishingScreenState extends State<FishingScreen>
                                                     .withValues(alpha: .6),
                                                 padding:
                                                     const EdgeInsets.symmetric(
-                                                        horizontal: 6)),
+                                                        horizontal: DS.space6)),
                                             icon: const Icon(Icons.copy_rounded,
                                                 size: 13),
                                             label: Text(
@@ -564,7 +566,7 @@ class _FishingScreenState extends State<FishingScreen>
                                                     : 'Mã phòng $code',
                                                 maxLines: 1,
                                                 style: const TextStyle(
-                                                    fontSize: 11)),
+                                                    fontSize: DS.fontSmall)),
                                           ))
                                     ]);
                                   })),
@@ -731,8 +733,8 @@ class _FishingScreenState extends State<FishingScreen>
           return;
         }
         // Only the most recent friend's room is remembered.
-        unawaited(FishCollection.instance.preferences
-            .setString(_lastRoomKey, code));
+        unawaited(
+            FishCollection.instance.preferences.setString(_lastRoomKey, code));
         _lastRoom = code;
       }
       if (!mounted) return;
@@ -771,8 +773,7 @@ class _FishingScreenState extends State<FishingScreen>
 
   static const _lastRoomKey = 'fishing_last_room_v1';
   late String? _lastRoom = () {
-    final saved =
-        FishCollection.instance.preferences.getString(_lastRoomKey);
+    final saved = FishCollection.instance.preferences.getString(_lastRoomKey);
     return saved != null && FishingWorld.validCode(saved) ? saved : null;
   }();
 
@@ -797,7 +798,7 @@ class _FishingScreenState extends State<FishingScreen>
                   builder: (context, updateDialog) => GameDialog(
                       maxWidth: 560,
                       padding: EdgeInsets.zero,
-                      insetPadding: const EdgeInsets.all(12),
+                      insetPadding: const EdgeInsets.all(DS.spaceMd),
                       child: FishingWorldLobby(
                           world: _world,
                           code: _visitCode,
@@ -874,7 +875,7 @@ class _FishingScreenState extends State<FishingScreen>
                         // Everything under the cat shares one layer.
                         RepaintBoundary(
                             child: Stack(fit: StackFit.expand, children: [
-                          const ColoredBox(color: Color(0xFFA7BF78)),
+                          const ColoredBox(color: DS.sage),
                           FishingRiverBackdrop(
                               round: _river,
                               frames: _frames,
@@ -985,35 +986,34 @@ class _FishingScreenState extends State<FishingScreen>
                                                           round: _river,
                                                           frames: _frames),
                                                       Container(
-                                                          constraints: const BoxConstraints(
-                                                              maxWidth: 110),
-                                                          margin:
-                                                              const EdgeInsets.only(
-                                                                  top: 3),
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  horizontal: 7,
-                                                                  vertical: 2),
+                                                          constraints:
+                                                              const BoxConstraints(
+                                                                  maxWidth:
+                                                                      110),
+                                                          margin: const EdgeInsets.only(
+                                                              top: DS.spaceXs),
+                                                          padding: const EdgeInsets.symmetric(
+                                                              horizontal:
+                                                                  DS.spaceSm,
+                                                              vertical:
+                                                                  DS.space2),
                                                           decoration: BoxDecoration(
                                                               color: const Color(
                                                                   0xB31E2A30),
-                                                              borderRadius:
-                                                                  BorderRadius.circular(
-                                                                      8)),
+                                                              borderRadius: BorderRadius.circular(
+                                                                  DS.radiusSm)),
                                                           child: Text(_area,
                                                               textAlign: TextAlign
                                                                   .center,
                                                               maxLines: 1,
-                                                              overflow:
-                                                                  TextOverflow
-                                                                      .ellipsis,
+                                                              overflow: TextOverflow
+                                                                  .ellipsis,
                                                               style: const TextStyle(
                                                                   color: Colors
                                                                       .white,
-                                                                  fontSize: 11,
-                                                                  fontWeight:
-                                                                      FontWeight.w700))),
+                                                                  fontSize:
+                                                                      DS.fontSmall,
+                                                                  fontWeight: FontWeight.w700))),
                                                     ]))))),
                                   Positioned(
                                       left: padding.left + 12,
@@ -1187,10 +1187,10 @@ extension on _FishingScreenState {
                 offset: Offset(0, math.sin(_controller.clock * 6).abs() * -10),
                 child: const Icon(Icons.arrow_downward_rounded,
                     size: 44,
-                    color: Color(0xFFFFE08A),
+                    color: DS.goldLight,
                     shadows: [
-                      Shadow(color: Color(0xFF4A2E1D), blurRadius: 4),
-                      Shadow(color: Color(0xFF4A2E1D), blurRadius: 2),
+                      Shadow(color: DS.ink, blurRadius: 4),
+                      Shadow(color: DS.ink, blurRadius: 2),
                     ]))));
     return [
       Positioned(
@@ -1200,29 +1200,32 @@ extension on _FishingScreenState {
           child: Center(
               child: Container(
                   constraints: const BoxConstraints(maxWidth: 520),
-                  padding: const EdgeInsets.fromLTRB(14, 7, 6, 7),
+                  padding: const EdgeInsets.fromLTRB(
+                      DS.spaceLg, DS.spaceSm, DS.space6, DS.spaceSm),
                   decoration: BoxDecoration(
-                      color: const Color(0xCCF1F8E7),
-                      borderRadius: BorderRadius.circular(10)),
+                      color: DS.successGlass,
+                      borderRadius: BorderRadius.circular(DS.radiusMd)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Flexible(
                         child: Text(text,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                                color: Color(0xFF28564C),
+                                color: DS.selectionSurface,
                                 fontSize: DS.fontBody,
                                 fontWeight: FontWeight.bold,
                                 height: 1.25))),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: DS.space6),
                     TextButton(
                         style: TextButton.styleFrom(
                             minimumSize: const Size(0, 28),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            foregroundColor: const Color(0xFF6B7F74)),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: DS.spaceSm),
+                            foregroundColor: DS.mutedText),
                         onPressed: _controller.finishTutorial,
                         child: const Text('Bỏ qua',
                             style: TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w700))),
+                                fontSize: DS.fontBody,
+                                fontWeight: FontWeight.w700))),
                   ])))),
       if (target == FishingTutorialTarget.rod)
         Positioned(

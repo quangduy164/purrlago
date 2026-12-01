@@ -143,12 +143,12 @@ class _AdventureCatPickerState extends State<AdventureCatPicker> {
                 borderRadius: BorderRadius.circular(DS.radiusMd),
                 border: Border.all(
                     color: selected ? DS.gold : DS.selectionBorder,
-                    width: selected ? 2 : 1)),
+                    width: selected ? DS.borderStrong : DS.borderThin)),
             child: Row(children: [
               CatFace(breed.id,
                   size: 30,
                   background: selected
-                      ? const Color(0xFFFFDFA6)
+                      ? DS.goldLight
                       : breed.color.withValues(alpha: .25)),
               const SizedBox(width: DS.spaceXs),
               Expanded(
@@ -225,8 +225,7 @@ class _AdventureCatPickerState extends State<AdventureCatPicker> {
                         height: 8,
                         decoration: BoxDecoration(
                             color: color.withValues(alpha: .22),
-                            borderRadius:
-                                BorderRadius.circular(DS.radiusCard))),
+                            borderRadius: BorderRadius.circular(DS.radiusLg))),
                   ),
                   Positioned(
                     bottom: -8,
