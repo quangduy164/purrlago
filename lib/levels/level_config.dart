@@ -2,13 +2,13 @@ import '../game/cats/cat_catch_rule.dart';
 import '../game/cats/cat_skill.dart';
 import 'level_goal.dart';
 import '../game/world/shelter_map.dart';
+import '../l10n/app_language.dart';
 
 class LevelConfig {
   const LevelConfig({
     required this.id,
     required this.catTypes,
     required this.timeLimit,
-    required this.name,
     this.isTutorial = false,
     this.speedMultiplier = 1,
     this.readySeconds = 3,
@@ -33,7 +33,28 @@ class LevelConfig {
   final ShelterMap? map;
 
   final int id;
-  final String name;
+  String get name => switch (id) {
+        201 => l10n.campLevelGettingStarted,
+        202 => l10n.campLevelFishDryingRack,
+        203 => l10n.campLevelChubbyOrangeCat,
+        204 => l10n.campLevelTimidCat,
+        205 => l10n.campLevelTiptoe,
+        206 => l10n.campLevelVeryShyHimalayan,
+        207 => l10n.campLevelWhatsOnMenu,
+        208 => l10n.campLevelFreeloadingOrangeCat,
+        209 => l10n.campLevelGourmetScottish,
+        210 => l10n.campLevelPlayfulCat,
+        211 => l10n.campLevelTangledYarn,
+        212 => l10n.campLevelWildCalico,
+        213 => l10n.campLevelMoonlight,
+        214 => l10n.campLevelCloudedMoon,
+        215 => l10n.campLevelGhostBlackCat,
+        216 => l10n.campLevelRainstorm,
+        217 => l10n.campLevelRisingWater,
+        218 => l10n.campLevelBossFamily,
+        99 => l10n.campLevelNightShift,
+        _ => l10n.campLevelPractice,
+      };
   final List<String> catTypes;
   final int timeLimit;
   final bool isTutorial, allowRun;
@@ -81,26 +102,29 @@ class LevelConfig {
   int get shelterCount => catTypes.toSet().length;
 
   String get mission => isInfinite
-      ? 'Trụ qua càng nhiều đêm'
+      ? l10n.campSurviveAsManyNightsAs
       : flood > 0
-          ? 'Đưa ${catTypes.length} mèo lên xe cứu hộ'
-          : 'Cứu ${catTypes.length} mèo vào $shelterCount ổ';
+          ? l10n.campGetCatsIntoRescueVan(catTypes.length)
+          : l10n.campRescueCatsIntoBeds(catTypes.length, shelterCount);
 
   /// Short toast lines about this level's twist, shown when it starts.
   List<String> get twistLines => [
         if (map != null) '${map!.name}: ${map!.rule}',
         if (bossType != null)
-          'Trùm: ${CatCatchRule.bossHint(bossType!, dishes: dishes, bushes: map?.bushes.isNotEmpty == true, toys: toys, moon: map?.moonbeams.isNotEmpty == true, yard: map?.rack != null)}',
-        if (dishes) 'Kéo đúng món Scottish đang nghĩ trong bong bóng',
-        if (toys)
-          'Thả cuộn len cho Tam thể chơi; mèo khác ở gần cũng chạy theo',
-        if (flood > 0)
-          'Không có ổ! Chờ xe cứu hộ đỗ rồi thả mèo lên xe',
-        if (bossParade) 'Cả nhà trùm kéo đến, từng con một',
-        if (fishLimit > 0) 'Chỉ có $fishLimit cá mồi',
-        if (waveSize > 0) 'Mèo đến từng đợt',
-        if (movingBeds) 'Các ổ sẽ dời chỗ',
-        if (darkness) 'Tắt đèn! Thả cá để soi đường',
+          l10n.campBoss(CatCatchRule.bossHint(bossType!,
+              dishes: dishes,
+              bushes: map?.bushes.isNotEmpty == true,
+              toys: toys,
+              moon: map?.moonbeams.isNotEmpty == true,
+              yard: map?.rack != null)),
+        if (dishes) l10n.campDragDishScottishIsThinking,
+        if (toys) l10n.campDropYarnBallForCalico,
+        if (flood > 0) l10n.campNoBedsWaitForRescue,
+        if (bossParade) l10n.campWholeBossFamilyArrivesOne,
+        if (fishLimit > 0) l10n.campOnlyBaitFish(fishLimit),
+        if (waveSize > 0) l10n.campCatsArriveInWaves,
+        if (movingBeds) l10n.campBedsWillMoveAround,
+        if (darkness) l10n.campLightsOutDropFishTo,
       ];
 
   CatSkill skillFor(String type) => switch (type) {

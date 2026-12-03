@@ -4,6 +4,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'fishing_sticker.dart';
+import '../l10n/app_language.dart';
 
 class FishingChatMessage {
   const FishingChatMessage(
@@ -14,6 +15,7 @@ class FishingChatMessage {
       required this.stamp});
   final String id, uid, name, text;
   final int stamp;
+
   /// Emotes are cat stickers drawn by the game, never device emoji.
   bool get isEmote => FishingSticker.parse(text) != null;
   static String singleLine(String text) =>
@@ -61,12 +63,12 @@ class FishingChat extends ChangeNotifier {
   final Set<String> _blocked;
   int get blockedCount => _blocked.length;
   static const displayDurationMs = 6000;
-  static const quickMessages = [
-    'Ra đây câu cùng!',
-    'Cá to quá!',
-    'Đợi tui!',
-    'Đi ngủ thôi!'
-  ];
+  static List<String> get quickMessages => [
+        l10n.fishComeFishWithMe,
+        l10n.fishWhatBigFish,
+        l10n.fishWaitForMe,
+        l10n.fishBedtime
+      ];
   List<FishingChatMessage> _messages = [];
 
   /// Chat history: emotes only show as bubbles, never in the history.
@@ -160,8 +162,8 @@ class FishingChat extends ChangeNotifier {
       debugPrint('FishingChat listen: $e');
       error = e is FirebaseException &&
               (e.code == 'permission-denied' || e.code == 'permission_denied')
-          ? 'Phòng chưa cho phép chat. Cần cập nhật quyền Firebase.'
-          : 'Chưa kết nối được chat trong phòng.';
+          ? l10n.fishChatIsNotAllowedIn
+          : l10n.fishCouldNotConnectToRoom;
       notifyListeners();
     });
     notifyListeners();
@@ -171,17 +173,17 @@ class FishingChat extends ChangeNotifier {
     final text = FishingChatMessage.singleLine(input);
     if (_disposed || sending) return false;
     if (!ready) {
-      error = 'Kết nối mạng để trò chuyện trong phòng.';
+      error = l10n.fishConnectToInternetToChat;
       notifyListeners();
       return false;
     }
     if (text.isEmpty || text.runes.length > 120 || text.length > 240) {
-      error = 'Nhập từ 1 đến 120 ký tự.';
+      error = l10n.fishEnter1To120Characters;
       notifyListeners();
       return false;
     }
     if (now() - _lastSent < 1000) {
-      error = 'Đợi một chút rồi gửi tiếp nhé.';
+      error = l10n.fishWaitMomentBeforeSendingAgain;
       notifyListeners();
       return false;
     }
@@ -195,7 +197,7 @@ class FishingChat extends ChangeNotifier {
     final write = ref.update({
       'messages/$id': {
         'uid': _uid,
-        'name': display.isEmpty ? 'Mèo' : display,
+        'name': display.isEmpty ? l10n.commonCat : display,
         'text': text,
         'stamp': ServerValue.timestamp
       },
@@ -268,8 +270,8 @@ class FishingChat extends ChangeNotifier {
 
   static String _errorText(Object e) => e is FirebaseException &&
           (e.code == 'permission-denied' || e.code == 'permission_denied')
-      ? 'Chat chưa sẵn sàng. Đợi một chút rồi thử lại.'
-      : 'Chưa gửi được tin. Kiểm tra kết nối rồi thử lại.';
+      ? l10n.fishChatIsNotReadyWait
+      : l10n.fishCouldNotSendCheckYour;
 
   void _expireBubbles() {
     _expiry?.cancel();

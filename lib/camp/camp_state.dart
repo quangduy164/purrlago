@@ -5,27 +5,47 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../game/cats/cat_breed.dart';
+import '../l10n/app_language.dart';
 
 /// One buyable decoration with a fixed spot in the camp yard (fractions of the
 /// yard size), so buying is enough to see it placed.
 /// Shop sections.
 enum CampCategory {
-  toys('Đồ chơi'),
-  beds('Chỗ ngủ'),
-  furniture('Nội thất'),
-  wall('Treo tường'),
-  plants('Cây & đèn');
+  toys,
+  beds,
+  furniture,
+  wall,
+  plants;
 
-  const CampCategory(this.label);
-  final String label;
+  String get label => switch (this) {
+        toys => l10n.campShopToys,
+        beds => l10n.campShopBeds,
+        furniture => l10n.campShopFurniture,
+        wall => l10n.campShopWall,
+        plants => l10n.campShopPlants,
+      };
 }
 
 class CampDecoration {
-  const CampDecoration(this.id, this.name, this.price, this.x, this.y,
+  const CampDecoration(this.id, this.price, this.x, this.y,
       {this.scale = 1, required this.cat});
   final CampCategory cat;
   final String id;
-  final String name;
+  String get name => switch (id) {
+        'yarn' => l10n.campDecorYarn,
+        'flowers' => l10n.campDecorFlowers,
+        'frames' => l10n.campDecorFrames,
+        'bed' => l10n.campDecorBed,
+        'shelf' => l10n.campDecorShelf,
+        'post' => l10n.campDecorPost,
+        'rug' => l10n.campDecorRug,
+        'lantern' => l10n.campDecorLantern,
+        'lamp' => l10n.campDecorLamp,
+        'bowl' => l10n.campDecorBowl,
+        'sofa' => l10n.campDecorSofa,
+        'house' => l10n.campDecorHouse,
+        _ => id,
+      };
   final int price;
 
   /// Centre of the item as fractions of the room size.
@@ -36,25 +56,19 @@ class CampDecoration {
   final double scale;
 
   static const all = [
-    CampDecoration('yarn', 'Cuộn len', 20, .30, .86, cat: CampCategory.toys),
-    CampDecoration('flowers', 'Chậu hoa', 25, .06, .64,
-        cat: CampCategory.plants),
-    CampDecoration('frames', 'Tranh treo tường', 30, .46, .2,
-        scale: 1.4, cat: CampCategory.wall),
-    CampDecoration('bed', 'Ổ đệm êm', 40, .16, .82, cat: CampCategory.beds),
-    CampDecoration('shelf', 'Kệ sách', 45, .16, .2,
-        scale: 1.6, cat: CampCategory.wall),
-    CampDecoration('post', 'Trụ cào móng', 50, .8, .62, cat: CampCategory.toys),
-    CampDecoration('rug', 'Thảm tròn', 55, .46, .8,
-        scale: 3.4, cat: CampCategory.furniture),
-    CampDecoration('lantern', 'Đèn lồng', 60, .34, .1, cat: CampCategory.wall),
-    CampDecoration('lamp', 'Đèn cây', 70, .93, .38,
-        scale: 2.2, cat: CampCategory.plants),
-    CampDecoration('bowl', 'Bể cá nhỏ', 80, .68, .84, cat: CampCategory.toys),
-    CampDecoration('sofa', 'Ghế sofa', 120, .42, .44,
+    CampDecoration('yarn', 20, .30, .86, cat: CampCategory.toys),
+    CampDecoration('flowers', 25, .06, .64, cat: CampCategory.plants),
+    CampDecoration('frames', 30, .46, .2, scale: 1.4, cat: CampCategory.wall),
+    CampDecoration('bed', 40, .16, .82, cat: CampCategory.beds),
+    CampDecoration('shelf', 45, .16, .2, scale: 1.6, cat: CampCategory.wall),
+    CampDecoration('post', 50, .8, .62, cat: CampCategory.toys),
+    CampDecoration('rug', 55, .46, .8, scale: 3.4, cat: CampCategory.furniture),
+    CampDecoration('lantern', 60, .34, .1, cat: CampCategory.wall),
+    CampDecoration('lamp', 70, .93, .38, scale: 2.2, cat: CampCategory.plants),
+    CampDecoration('bowl', 80, .68, .84, cat: CampCategory.toys),
+    CampDecoration('sofa', 120, .42, .44,
         scale: 2.8, cat: CampCategory.furniture),
-    CampDecoration('house', 'Nhà gỗ mèo', 150, .58, .63,
-        cat: CampCategory.beds),
+    CampDecoration('house', 150, .58, .63, cat: CampCategory.beds),
   ];
 }
 

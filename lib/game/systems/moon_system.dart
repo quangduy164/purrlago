@@ -6,6 +6,7 @@ import 'package:flame/components.dart';
 import '../../audio/game_audio.dart';
 import '../components/cat_component.dart';
 import '../world/shelter_map.dart';
+import '../../l10n/app_language.dart';
 
 class _Print {
   _Print(this.at, this.angle, this.delay);
@@ -113,7 +114,7 @@ class MoonSystem {
         if (p.jump >= jumpSeconds) {
           p.jump = -1;
           p.stay = phantomStay;
-          cat.emergeFromCover(p.to - cat.size / 2, line: 'Hù! Ở đây nè!');
+          cat.emergeFromCover(p.to - cat.size / 2, line: l10n.campBooOverHere);
         }
         continue;
       }

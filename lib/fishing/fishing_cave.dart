@@ -5,6 +5,7 @@ import 'package:flutter/painting.dart';
 import '../collection/fish_collection.dart';
 import '../collection/fish_species.dart';
 import '../audio/game_audio.dart';
+import '../l10n/app_language.dart';
 
 /// One-way ledge: the cat lands on [top] between [left] and [right].
 /// A [crumble] ledge drops away [CaveRun.crumbleDelay] after it is stood on.
@@ -48,7 +49,8 @@ class FishingCave {
   static double speedAt(double x) =>
       startSpeed + (endSpeed - startSpeed) * (x / length).clamp(0.0, 1.0);
 
-  static const sectionNames = ['Cửa hang', 'Hang sâu', 'Lòng núi'];
+  static List<String> get sectionNames =>
+      [l10n.fishCaveMouth, l10n.fishDeepCave, l10n.fishMountainHeart];
 
   /// Respawn points: the start of each section.
   static const checkpoints = [40.0, 2420.0, 4820.0];

@@ -2,6 +2,7 @@ import 'dart:math';
 import '../components/cat_component.dart';
 import 'night_game.dart';
 import 'night_cards.dart';
+import '../../l10n/app_language.dart';
 
 /// Common-card triggers are independent of map and relic triggers.
 class NightCardEffects {
@@ -31,7 +32,7 @@ class NightCardEffects {
         run.earnMoonlight(reward);
         _earned += reward;
         night.game.hud
-            .showBanner(['Cứu đúng nhịp · +$reward Nguyệt quang'], 1.5);
+            .showBanner([l10n.nightRescueRhythmMoonlight(reward)], 1.5);
       }
       _rhythmLeft = run.chainWindow;
     }

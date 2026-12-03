@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'firebase_session.dart';
+import '../l10n/app_language.dart';
 
 /// Optional Google account on top of the anonymous guest. Signing in links
 /// the guest, so the uid (room code, online data) stays the same; if that
@@ -36,7 +37,7 @@ class GameAccount extends ChangeNotifier {
       if (!available) await FirebaseSession.instance.connect();
       final auth = _auth;
       if (auth == null) {
-        error = 'Cần kết nối mạng để đăng nhập.';
+        error = l10n.commonConnectToInternetToSign;
         return false;
       }
       if (kIsWeb) {
@@ -63,19 +64,19 @@ class GameAccount extends ChangeNotifier {
     } on GoogleSignInException catch (e) {
       if (e.code != GoogleSignInExceptionCode.canceled) {
         debugPrint('GameAccount: $e');
-        error = 'Chưa đăng nhập được Google. Thử lại sau.';
+        error = l10n.commonCouldNotSignInWith;
       }
       return false;
     } on FirebaseAuthException catch (e) {
       debugPrint('GameAccount: ${e.code} ${e.message}');
       if (e.code != 'popup-closed-by-user' &&
           e.code != 'cancelled-popup-request') {
-        error = 'Chưa đăng nhập được Google. Thử lại sau.';
+        error = l10n.commonCouldNotSignInWith;
       }
       return false;
     } catch (e) {
       debugPrint('GameAccount: $e');
-      error = 'Chưa đăng nhập được Google. Thử lại sau.';
+      error = l10n.commonCouldNotSignInWith;
       return false;
     } finally {
       busy = false;

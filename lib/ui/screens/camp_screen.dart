@@ -23,6 +23,7 @@ import '../widgets/round_button.dart';
 import '../widgets/game_glyphs.dart';
 import '../widgets/game_surfaces.dart';
 import '../widgets/coin_icon.dart';
+import '../../l10n/app_language.dart';
 
 /// The cat camp: rescued cats wander the yard, the player pets them and buys
 /// decorations with coins earned in every other mode.
@@ -338,9 +339,9 @@ class _CampScreenState extends State<CampScreen>
     });
     setState(() {
       _toast = reachesBond
-          ? '${camp.nameOf(cat.type)} đã thân thiết với bạn!'
-          : '${camp.nameOf(cat.type)} ăn ${fish.label.toLowerCase()}'
-              ' · +${fish.affection}';
+          ? l10n.campCatBonded(camp.nameOf(cat.type))
+          : l10n.campAte(
+              camp.nameOf(cat.type), fish.label.toLowerCase(), fish.affection);
     });
   }
 
@@ -359,8 +360,8 @@ class _CampScreenState extends State<CampScreen>
     if (saved) _labels.forget(oldName);
     setState(() {});
     if (!saved) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Chưa lưu được tên. Hãy thử lại.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n.campSaveNameFailed),
       ));
     }
   }
@@ -536,21 +537,21 @@ class _CampScreenState extends State<CampScreen>
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     _PanelButton(
-                                      label: 'CỬA HÀNG',
+                                      label: l10n.campShop,
                                       icon: _CampIcon.shop,
                                       active: _panel == _Panel.shop,
                                       onTap: () => _toggle(_Panel.shop),
                                     ),
                                     const SizedBox(width: DS.spaceSm),
                                     _PanelButton(
-                                      label: 'GIỎ CÁ',
+                                      label: l10n.campFishBasket,
                                       icon: _CampIcon.fish,
                                       active: _panel == _Panel.basket,
                                       onTap: () => _toggle(_Panel.basket),
                                     ),
                                     const SizedBox(width: DS.spaceSm),
                                     _PanelButton(
-                                      label: 'THÂN THIẾT',
+                                      label: l10n.campBond,
                                       icon: _CampIcon.heart,
                                       active: _panel == _Panel.cats,
                                       onTap: () => _toggle(_Panel.cats),
@@ -675,8 +676,9 @@ class _CatNameDialogState extends State<_CatNameDialog> {
         maxWidth: 360,
         scrollable: true,
         header: GameDialogHeader(
-            title:
-                widget.initialName == null ? 'ĐẶT TÊN CHO MÈO' : 'ĐỔI TÊN MÈO',
+            title: widget.initialName == null
+                ? l10n.campNameYourCat
+                : l10n.campRenameCat,
             onClose: () => Navigator.of(context).pop()),
         child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -691,7 +693,7 @@ class _CatNameDialogState extends State<_CatNameDialog> {
                 onSubmitted: (_) => _confirm(),
                 style: DS.bodyText,
                 decoration: InputDecoration(
-                  labelText: 'Tên của bé',
+                  labelText: l10n.campCatNameLabel,
                   hintText: widget.breed.name,
                   filled: true,
                   fillColor: DS.surfaceRaised,
@@ -699,15 +701,15 @@ class _CatNameDialogState extends State<_CatNameDialog> {
                       borderRadius: BorderRadius.circular(DS.radiusMd)),
                 ),
               ),
-              const Text('Để trống để dùng tên giống mèo.',
-                  style: DS.captionText),
+              Text(l10n.campLeaveEmptyToUseBreed, style: DS.captionText),
               const SizedBox(height: DS.spaceMd),
               ElevatedButton.icon(
                 onPressed: _confirm,
                 icon: const Icon(Icons.pets_rounded, size: DS.iconSm),
                 label: Text(widget.initialName == null
-                    ? 'ĐÓN VỀ · ${CampState.catPrices[widget.breed.id]} XU'
-                    : 'LƯU TÊN'),
+                    ? l10n.campAdoptCoins(
+                        CampState.catPrices[widget.breed.id] ?? 0)
+                    : l10n.campSaveName),
               ),
             ]),
       );
@@ -803,7 +805,7 @@ class _ShopBarState extends State<_ShopBar> {
         },
         avatar: Icon(c == null ? Icons.pets_rounded : _categoryIcons[c],
             size: 16, color: DS.ink),
-        label: Text(c?.label ?? 'Mèo'),
+        label: Text(c?.label ?? l10n.commonCat),
         showCheckmark: false,
         visualDensity: VisualDensity.compact,
         labelStyle: const TextStyle(
@@ -856,10 +858,10 @@ class _ShopBarState extends State<_ShopBar> {
                 height: 26,
                 width: double.infinity,
                 child: owned
-                    ? const Align(
+                    ? Align(
                         alignment: Alignment.centerLeft,
-                        child: Text('✓ Đang ở trại',
-                            style: TextStyle(
+                        child: Text(l10n.campInCamp,
+                            style: const TextStyle(
                                 color: DS.success,
                                 fontSize: DS.fontBody,
                                 fontWeight: FontWeight.w800)))
@@ -882,9 +884,8 @@ class _ShopBarState extends State<_ShopBar> {
                                 if (!mounted) return;
                                 if (!bought) {
                                   ScaffoldMessenger.of(context)
-                                      .showSnackBar(const SnackBar(
-                                    content: Text(
-                                        'Chưa mua được mèo. Hãy kiểm tra số xu và thử lại.'),
+                                      .showSnackBar(SnackBar(
+                                    content: Text(l10n.campBuyCatFailed),
                                   ));
                                   return;
                                 }
@@ -942,10 +943,10 @@ class _ShopBarState extends State<_ShopBar> {
                 height: 26,
                 width: double.infinity,
                 child: owned
-                    ? const Align(
+                    ? Align(
                         alignment: Alignment.centerLeft,
-                        child: Text('✓ Đã có',
-                            style: TextStyle(
+                        child: Text(l10n.campOwned,
+                            style: const TextStyle(
                                 color: DS.success,
                                 fontSize: DS.fontBody,
                                 fontWeight: FontWeight.w800)))
@@ -1194,9 +1195,9 @@ class _BasketBar extends StatelessWidget {
       );
 
   Widget _fishCard(FishSpecies fish, int left) => Tooltip(
-        message: '${fish.label} · +${fish.affection} thân thiết · Còn $left',
+        message: l10n.campBasketFishInfo(fish.label, fish.affection, left),
         child: Semantics(
-          label: '${fish.label}, còn $left, kéo vào mèo để cho ăn',
+          label: l10n.campBasketFishHint(fish.label, left),
           child: SizedBox.square(
             dimension: 54,
             child: Stack(clipBehavior: Clip.none, children: [
@@ -1291,8 +1292,8 @@ class _FeedHint extends StatelessWidget {
               boxShadow: DS.controlShadow),
           child: Text(
               target == null
-                  ? 'Thả lên bé mèo để cho ăn ${held.label.toLowerCase()}'
-                  : 'Thả cho $target ăn · +${held.affection}',
+                  ? l10n.campDropOntoCatToFeed(held.label.toLowerCase())
+                  : l10n.campFeed(target!, held.affection),
               style: const TextStyle(
                   color: DS.ink,
                   fontSize: DS.fontBody,
@@ -1344,18 +1345,18 @@ class _BondBar extends StatelessWidget {
             height: 36,
             child: Row(children: [
               const SizedBox(width: DS.spaceMd),
-              const Text('ĐỘ THÂN THIẾT',
-                  style: TextStyle(
+              Text(l10n.campBondTitle,
+                  style: const TextStyle(
                       color: DS.ink,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1)),
               const SizedBox(width: DS.spaceSm),
-              const Expanded(
-                child: Text(
-                    'Vuốt ve hoặc cho ăn cá trong giỏ để tăng độ thân thiết',
+              Expanded(
+                child: Text(l10n.campPetCatOrFeedIt,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: DS.soft, fontSize: DS.fontCaption)),
+                    style: const TextStyle(
+                        color: DS.soft, fontSize: DS.fontCaption)),
               ),
               Padding(
                 padding:
@@ -1430,8 +1431,9 @@ class _BondBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Tooltip(
-                message:
-                    unlocked ? 'Đổi tên ${camp.nameOf(breed.id)}' : breed.name,
+                message: unlocked
+                    ? l10n.campRename(camp.nameOf(breed.id))
+                    : breed.name,
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
@@ -1460,14 +1462,14 @@ class _BondBar extends StatelessWidget {
               ),
               const SizedBox(height: 1),
               if (!unlocked)
-                const Row(children: [
-                  Icon(Icons.lock_rounded, size: 13, color: DS.mutedText),
-                  SizedBox(width: DS.spaceXs),
+                Row(children: [
+                  const Icon(Icons.lock_rounded, size: 13, color: DS.mutedText),
+                  const SizedBox(width: DS.spaceXs),
                   Expanded(
-                    child: Text('Mua ở cửa hàng',
+                    child: Text(l10n.campBuyInShop,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                             color: DS.mutedText, fontSize: DS.fontCaption)),
                   ),
                 ])
@@ -1490,7 +1492,7 @@ class _BondBar extends StatelessWidget {
                 const SizedBox(height: 1),
                 Text(
                     bonded
-                        ? 'Thân thiết ♥'
+                        ? l10n.campBonded
                         : '$love/${CampState.bondedAffection} ♥',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

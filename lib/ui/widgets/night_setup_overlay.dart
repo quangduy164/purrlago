@@ -9,6 +9,7 @@ import 'night_skill_icon.dart';
 import 'cat_sprite.dart';
 import 'game_glyphs.dart';
 import 'round_button.dart';
+import '../../l10n/app_language.dart';
 
 /// Before the night shift: pick up to two camp cats to bring along. Each one
 /// adds an active skill with the same recharge regardless of affection.
@@ -67,8 +68,8 @@ class _NightSetupOverlayState extends State<NightSetupOverlay> {
   @override
   Widget build(BuildContext context) {
     final record = camp.bestNight > 0
-        ? 'Kỷ lục: đêm ${camp.bestNight} · ${camp.bestNightCats} mèo'
-        : 'Trụ qua càng nhiều đêm càng tốt';
+        ? l10n.commonBestNightCats(camp.bestNight, camp.bestNightCats)
+        : l10n.nightSurviveAsManyNightsAs;
     return Material(
       color: DS.selectionBackdrop,
       child: SafeArea(
@@ -80,8 +81,8 @@ class _NightSetupOverlayState extends State<NightSetupOverlay> {
                   glyph: GameGlyph.home, size: 40, onPressed: widget.onHome),
               Expanded(
                 child: Column(children: [
-                  const Text('CA TRỰC ĐÊM',
-                      style: TextStyle(
+                  Text(l10n.commonNightShift,
+                      style: const TextStyle(
                           color: DS.cream,
                           fontSize: DS.fontTitle,
                           fontWeight: FontWeight.w900,
@@ -96,10 +97,10 @@ class _NightSetupOverlayState extends State<NightSetupOverlay> {
               const SizedBox(width: 40),
             ]),
             const SizedBox(height: DS.spaceXs),
-            const Text(
-                'Cứu đủ mèo trước trời sáng, rồi chọn 1 thẻ. Cứu mèo +1 Nguyệt quang, qua đêm thưởng thêm. Chọn tối đa 2 trợ thủ. Qua mỗi 2 đêm ghé tiệm cổ vật.',
+            Text(l10n.nightRescueEnoughCatsBeforeDawn,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: DS.cream, fontSize: DS.fontCaption)),
+                style:
+                    const TextStyle(color: DS.cream, fontSize: DS.fontCaption)),
             const SizedBox(height: DS.spaceSm),
             Expanded(
               child: Center(
@@ -119,8 +120,8 @@ class _NightSetupOverlayState extends State<NightSetupOverlay> {
                 onPressed: _picked.isEmpty ? null : _start,
                 icon: const Icon(Icons.nights_stay_rounded),
                 label: Text(_picked.isEmpty
-                    ? 'CHỌN ÍT NHẤT 1 MÈO'
-                    : 'BẮT ĐẦU · ${_picked.map(camp.nameOf).join(' + ')}'),
+                    ? l10n.nightPickAtLeast1Cat
+                    : l10n.nightStartWithHelpers(_picked.map(camp.nameOf).join(' + '))),
               ),
             ),
           ]),
@@ -202,12 +203,12 @@ class _NightSetupOverlayState extends State<NightSetupOverlay> {
               ]),
               const SizedBox(height: DS.spaceXs),
               Expanded(
-                child: Text(owned ? skill.summary : 'Mua ở cửa hàng trại mèo',
+                child: Text(owned ? skill.summary : l10n.nightBuyAtCampShop,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         color: DS.soft, fontSize: DS.fontCaption, height: 1.2)),
               ),
-              Text('Hồi ${cooldown.round()}s',
+              Text(l10n.nightHelperCooldown(cooldown.round()),
                   style: TextStyle(
                       color: bonded ? DS.goldEdge : DS.soft,
                       fontSize: DS.fontCaption,

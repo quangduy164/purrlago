@@ -30,6 +30,7 @@ import 'systems/rack_system.dart';
 import 'systems/storm_system.dart';
 import 'cats/cat_breed.dart';
 import 'cats/cat_catch_rule.dart';
+import '../l10n/app_language.dart';
 
 class PurrlagoGame extends FlameGame {
   PurrlagoGame({required this.level, this.onNextLevel, Random? random})
@@ -77,7 +78,7 @@ class PurrlagoGame extends FlameGame {
   static const bedInterval = 18.0;
 
   /// Why the last round was lost, shown on the result board.
-  String lostReason = 'HẾT GIỜ RỒI!';
+  String lostReason = l10n.campTimeUpBanner;
 
   @override
   Future<void> onLoad() async {
@@ -136,7 +137,7 @@ class PurrlagoGame extends FlameGame {
         ? null
         : (StormSystem(floodTop: level.flood, riseSeconds: level.timeLimit * .6)
           ..field = size.clone());
-    lostReason = 'HẾT GIỜ RỒI!';
+    lostReason = l10n.campTimeUpBanner;
     bait.reset(limit: level.fishLimit);
     bait.field = size.clone();
     bait.blocked = (p) => _isMapBlocked(p - Vector2.all(12), Vector2.all(24));
@@ -304,7 +305,7 @@ class PurrlagoGame extends FlameGame {
     if (storm != null) {
       if (storm.onTruck(cat)) return true;
       if (!storm.truckParked) {
-        hud.showBanner(['Xe cứu hộ chưa tới, chờ xe đỗ rồi thả lên'], 2);
+        hud.showBanner([l10n.campVanNotHere], 2);
       }
       return false;
     }
@@ -332,10 +333,10 @@ class PurrlagoGame extends FlameGame {
         GameAudio.instance.playRescue(GameSound.rescueNotice, important: true);
         hud.showBanner(level.bossParade
             ? [
-                'Trùm ${CatBreed.of(type).name} xuất hiện!',
+                l10n.campBossAppears(CatBreed.of(type).name),
                 CatCatchRule.bossHint(type)
               ]
-            : ['Trùm xuất hiện!', level.twistLines.first]);
+            : [l10n.commonBossAppears, level.twistLines.first]);
       }
     }
   }
@@ -343,7 +344,7 @@ class PurrlagoGame extends FlameGame {
   void _handleEscape(CatComponent cat) {
     if (hud.status != RoundStatus.playing) return;
     if (level.isInfinite) {
-      lostReason = 'MÈO ĐÃ CHẠY MẤT!';
+      lostReason = l10n.campCatEscaped;
       showResult(RoundStatus.lost);
       return;
     }
@@ -371,7 +372,7 @@ class PurrlagoGame extends FlameGame {
     if (level.isTutorial || level.isInfinite) return;
     if (level.movingBeds) updateMovingBeds(dt);
     if (outOfFish) {
-      lostReason = 'HẾT CÁ RỒI!';
+      lostReason = l10n.commonOutOfFish;
       showResult(RoundStatus.lost);
       return;
     }
@@ -459,7 +460,7 @@ class PurrlagoGame extends FlameGame {
   void _placeFish(Vector2 point, [Dish dish = Dish.fish]) {
     if (storm?.inWater(point) == true) {
       GameAudio.instance.playRescue(GameSound.rescueSplash);
-      hud.showBanner(['Cá trôi mất! Thả trên chỗ khô nhé'], 1.5);
+      hud.showBanner([l10n.campFishFloatedAwayDropIt], 1.5);
       return;
     }
     if (dish == Dish.yarn) {
@@ -481,12 +482,12 @@ class PurrlagoGame extends FlameGame {
       return;
     }
     if (night?.allowsBait(point) == false) {
-      hud.showBanner(['Chỉ đặt cá trong vùng đánh dấu trên mái giữa'], 1.5);
+      hud.showBanner([l10n.campOnlyPlaceFishInMarked], 1.5);
       return;
     }
     final reach = Vector2(catWidth, catHeight);
     if (_isMapBlocked(point - reach / 2, reach)) {
-      hud.showBanner(['Mèo không tới được chỗ này'], 1.5);
+      hud.showBanner([l10n.campCatsCantReach], 1.5);
       return;
     }
     final cats = children.whereType<CatComponent>().toList();
@@ -549,7 +550,7 @@ class PurrlagoGame extends FlameGame {
     if (!_bedWarned && _bedTimer <= 3) {
       GameAudio.instance.playRescue(GameSound.rescueNotice, important: true);
       _bedWarned = true;
-      hud.showBanner(['Ổ sắp dời chỗ!'], 2.5);
+      hud.showBanner([l10n.campBedIsAboutToMove], 2.5);
     }
     // Never pull a bed away while the player is carrying a cat.
     if (_bedTimer > 0 ||

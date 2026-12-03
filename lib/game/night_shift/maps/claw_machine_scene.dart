@@ -12,6 +12,7 @@ import '../night_run.dart';
 import '../night_scene.dart';
 import 'claw_machine.dart';
 import 'claw_machine_painter.dart';
+import '../../../l10n/app_language.dart';
 
 class ClawMachineScene extends NightScene {
   ClawMachineScene(this.game, {required this.onFirstLight});
@@ -42,10 +43,10 @@ class ClawMachineScene extends NightScene {
   bool get hasBaitInTransit => _cats.isNotEmpty || _landing.isNotEmpty;
   @override
   List<String> get rules => [
-        'Gắp giữa người: càng hạ lệch thì mèo dễ tuột giữa chừng',
-        'Tính nết: mèo đen né càng, tam thể quẫy dễ rơi',
-        if (machine.swing) 'Càng lắc: càng đung đưa khi hạ',
-        if (machine.stage >= 2) 'Mèo nhanh: mèo trong thùng đi nhanh hơn',
+        l10n.nightGrabMiddleIfClawLands,
+        l10n.nightTemperBlackCatsDodgeClaw,
+        if (machine.swing) l10n.nightSwingingClawClawSwaysAs,
+        if (machine.stage >= 2) l10n.nightFastCatsCatsInMachine,
       ];
   @override
   void onMistake() {}
@@ -151,7 +152,7 @@ class ClawMachineScene extends NightScene {
   @override
   bool placeBait(Offset point, {bool free = false}) {
     if (!_inTank(point)) {
-      game.hud.showBanner(['Thả cá vào trong thùng máy'], 1.4);
+      game.hud.showBanner([l10n.nightDropFishInsideMachine], 1.4);
       return false;
     }
     if (!free && !game.bait.spend()) return false;
@@ -238,12 +239,11 @@ class ClawMachineScene extends NightScene {
       switch (event) {
         case ClawEvent.missed:
           GameAudio.instance.playRescue(GameSound.nightLatch);
-          game.hud.showBanner(['Gắp trượt!'], .9);
+          game.hud.showBanner([l10n.nightMissedGrab], .9);
         case ClawEvent.grabbed:
           GameAudio.instance.playRescue(GameSound.nightLatch);
         case ClawEvent.slipped:
-          game.hud
-              .showBanner(['Mèo tuột khỏi càng! Ngắm vào giữa người mèo'], 1.4);
+          game.hud.showBanner([l10n.nightCatSlippedOutOfClaw], 1.4);
           GameAudio.instance.playRescue(GameSound.yarnBounce);
         case ClawEvent.delivered:
           _cats.remove(tank);
@@ -253,7 +253,7 @@ class ClawMachineScene extends NightScene {
     }
     for (final _ in machine.deliveredPrizes) {
       night.run?.earnMoonlight(1);
-      game.hud.showBanner(['Gắp được đồ chơi! +1 Nguyệt quang'], 1.1);
+      game.hud.showBanner([l10n.nightGrabbedToy1Moonlight], 1.1);
       GameAudio.instance.playRescue(GameSound.campBuy);
     }
     machine.deliveredPrizes.clear();

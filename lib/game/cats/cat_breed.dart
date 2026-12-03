@@ -3,12 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import '../skill_glyph.dart';
 import 'cat_catch_rule.dart';
 import 'home_attack.dart';
+import '../../l10n/app_language.dart';
 
 /// The Adventure skill of a breed: how it looks on the skill button and how
 /// long it takes to recharge. The effect itself lives in `AdventureCat`.
 class CatHomeSkill {
-  const CatHomeSkill(this.label, this.glyph, this.color, this.cooldown);
-  final String label;
+  const CatHomeSkill(this.glyph, this.color, this.cooldown);
+  String get label => switch (glyph) {
+        SkillGlyph.sprint => l10n.advMainSkillSprint,
+        SkillGlyph.vanish => l10n.advMainSkillVanish,
+        SkillGlyph.roll => l10n.advMainSkillRoll,
+        SkillGlyph.shield => l10n.advMainSkillShield,
+        SkillGlyph.heal => l10n.advMainSkillHeal,
+        _ => '',
+      };
   final SkillGlyph glyph;
   final Color color;
   final double cooldown;
@@ -23,7 +31,6 @@ class CatHomeSkill {
 class CatBreed {
   const CatBreed({
     required this.id,
-    required this.name,
     required this.color,
     required this.catchRule,
     required this.homeSkill,
@@ -34,7 +41,14 @@ class CatBreed {
   final String id;
 
   /// Display name, e.g. "Mèo cam".
-  final String name;
+  String get name => switch (id) {
+        'orange' => l10n.campBreedOrange,
+        'black' => l10n.campBreedBlack,
+        'himalaya' => l10n.campBreedHimalaya,
+        'scottish' => l10n.campBreedScottish,
+        'calico' => l10n.campBreedCalico,
+        _ => id,
+      };
 
   /// Accent colour for buttons and fallbacks.
   final Color color;
@@ -52,51 +66,37 @@ class CatBreed {
 
   static const orange = CatBreed(
     id: 'orange',
-    name: 'Mèo cam',
     color: Color(0xFFF4A34E),
-    catchRule: CatCatchRule('Ham ăn',
-        'Cho ăn 1 con cá. Ăn xong mèo ngủ khò rất lâu, cứ thong thả bế vào ổ.'),
-    homeSkill:
-        CatHomeSkill('Bứt tốc lửa', SkillGlyph.sprint, Color(0xFFF08A3A), 4),
+    catchRule: CatCatchRule('orange'),
+    homeSkill: CatHomeSkill(SkillGlyph.sprint, Color(0xFFF08A3A), 4),
     attacks: [HomeAttack.fireball, HomeAttack.flameBreath, HomeAttack.fireBomb],
   );
   static const black = CatBreed(
     id: 'black',
-    name: 'Mèo đen',
     color: Color(0xFF536066),
-    catchRule: CatCatchRule(
-        'Cô độc', 'Chỉ ăn cá ở chỗ vắng: quanh con cá không được có mèo khác.'),
-    homeSkill:
-        CatHomeSkill('Hóa bóng', SkillGlyph.vanish, Color(0xFF6D5BA8), 8),
+    catchRule: CatCatchRule('black'),
+    homeSkill: CatHomeSkill(SkillGlyph.vanish, Color(0xFF6D5BA8), 8),
     attacks: [HomeAttack.shadowStep, HomeAttack.decoy, HomeAttack.timeStop],
   );
   static const himalaya = CatBreed(
     id: 'himalaya',
-    name: 'Himalaya',
     color: Color(0xFFDCC7A7),
-    catchRule: CatCatchRule(
-        'Nhút nhát', 'Đặt cá cách xa mèo. Đặt sát quá mèo giật mình bỏ chạy.'),
-    homeSkill: CatHomeSkill('Lăn băng', SkillGlyph.roll, Color(0xFF3E9FB0), 5),
+    catchRule: CatCatchRule('himalaya'),
+    homeSkill: CatHomeSkill(SkillGlyph.roll, Color(0xFF3E9FB0), 5),
     attacks: [HomeAttack.iceShard, HomeAttack.frostNova, HomeAttack.iceBridge],
   );
   static const scottish = CatBreed(
     id: 'scottish',
-    name: 'Scottish',
     color: Color(0xFFB77E64),
-    catchRule:
-        CatCatchRule('Kén ăn', 'Phải ăn đủ 2 con cá thì mèo mới chịu cho bế.'),
-    homeSkill: CatHomeSkill(
-        'Khiên phản chấn', SkillGlyph.shield, Color(0xFF6B9E4E), 7),
+    catchRule: CatCatchRule('scottish'),
+    homeSkill: CatHomeSkill(SkillGlyph.shield, Color(0xFF6B9E4E), 7),
     attacks: [HomeAttack.roar, HomeAttack.stoneWall, HomeAttack.reflect],
   );
   static const calico = CatBreed(
     id: 'calico',
-    name: 'Tam thể',
     color: Color(0xFFE8A86B),
-    catchRule: CatCatchRule('Ham chơi',
-        'Không thèm cá! Chạm vào mèo 3 lần liền để chơi cùng, mèo mệt là bế được.'),
-    homeSkill:
-        CatHomeSkill('Phúc lành', SkillGlyph.heal, Color(0xFFD9657B), 11),
+    catchRule: CatCatchRule('calico'),
+    homeSkill: CatHomeSkill(SkillGlyph.heal, Color(0xFFD9657B), 11),
     attacks: [HomeAttack.magnet, HomeAttack.catEye, HomeAttack.bolt],
   );
 
@@ -107,92 +107,79 @@ class CatBreed {
     List<({HomeAttack attack, String instruction})> steps
   }) get homeCombo => switch (id) {
         'black' => (
-            name: 'Ảnh nổ',
-            hint: 'Đặt phân thân rồi dịch chuyển từ hoặc vào vùng phân thân',
+            name: l10n.advComboCloneBlast,
+            hint: l10n.advComboPlaceCloneThenTeleportFrom,
             steps: [
               (
                 attack: HomeAttack.decoy,
-                instruction:
-                    'Đặt phân thân. Trong 4 giây, bấm lại chiêu 2 để đến phân thân một lần.'
+                instruction: l10n.advComboPlaceCloneWithin4Seconds
               ),
               (
                 attack: HomeAttack.shadowStep,
-                instruction:
-                    'Dùng chiêu 1 từ trong vùng hoặc đáp vào vùng phân thân để kích nổ.'
+                instruction: l10n.advComboUseSkill1FromInside
               ),
             ],
-            effect:
-                'Dịch chuyển từ hoặc vào vùng phân thân đều kích nổ. Chiêu 2 chỉ dịch chuyển, không kích nổ. Combo gây 6 sát thương lên rồng.'
+            effect: l10n.advComboTeleportingFromOrIntoClone
           ),
         'himalaya' => (
-            name: 'Phá băng',
-            hint: 'Đóng băng mục tiêu rồi bắn Mũi băng',
+            name: l10n.advComboIceBreak,
+            hint: l10n.advComboFreezeTargetThenFireIce,
             steps: [
               (
                 attack: HomeAttack.frostNova,
-                instruction:
-                    'Dùng Vùng băng giá hoặc Lăn băng đến gần mục tiêu để đóng băng.'
+                instruction: l10n.advComboUseFrostZoneOrIce
               ),
               (
                 attack: HomeAttack.iceShard,
-                instruction: 'Bắn Mũi băng trúng mục tiêu trước khi băng tan.'
+                instruction: l10n.advComboHitTargetWithIceSpike
               ),
             ],
-            effect:
-                'Lăn tạo vùng băng nhỏ tại điểm đáp. Mũi băng phá địch đóng băng, gây 3 sát thương lên rồng rồi làm tan băng.'
+            effect: l10n.advComboRollLeavesSmallIceZone
           ),
         'scottish' => (
-            name: 'Gầm phản chấn',
-            hint: 'Bật Phản đòn rồi Gầm đẩy đá vào địch',
+            name: l10n.advComboReflectRoar,
+            hint: l10n.advComboActivateCounterThenRoarTo,
             steps: [
               (
                 attack: HomeAttack.reflect,
-                instruction:
-                    'Bật Phản đòn; có thể bật thêm Khiên phản chấn để đỡ đòn.'
+                instruction: l10n.advComboActivateCounterYouCanAlso
               ),
               (
                 attack: HomeAttack.roar,
-                instruction: 'Dùng Tiếng gầm hoặc để khiên vỡ, đẩy đá vào địch.'
+                instruction: l10n.advComboUseRoarOrLetShield
               ),
             ],
-            effect:
-                'Khiên đỡ một đòn rồi đẩy đá. Có Phản đòn, đá gây 4 sát thương lên rồng trong 2,5 giây và không hại mèo.'
+            effect: l10n.advComboShieldBlocksOneHitAnd
           ),
         'calico' => (
-            name: 'Sét tinh anh',
-            hint: 'Bật Mắt mèo rồi Sét trúng địch ở gần',
+            name: l10n.advComboEliteLightning,
+            hint: l10n.advComboActivateCatEyeThenHit,
             steps: [
               (
                 attack: HomeAttack.catEye,
-                instruction:
-                    'Bật Mắt mèo. Dùng Phúc lành để kéo dài thêm 2 giây một lần.'
+                instruction: l10n.advComboActivateCatEyeUseBlessing
               ),
               (
                 attack: HomeAttack.bolt,
-                instruction:
-                    'Thả Sấm sét trúng mục tiêu khi Mắt mèo còn hiệu lực.'
+                instruction: l10n.advComboStrikeTargetWithThunderboltWhile
               ),
             ],
-            effect:
-                'Sét gây 6 sát thương lên rồng, giảm 2 giây hồi chiêu. Phúc lành hồi 1 tim; đầy máu nhận khiên 3 giây.'
+            effect: l10n.advComboLightningDeals6DamageTo
           ),
         _ => (
-            name: 'Bùng cháy',
-            hint: 'Bom rơi rồi bắn Cầu lửa vào vùng cháy',
+            name: l10n.advComboInferno,
+            hint: l10n.advComboDropBombThenShootFireball,
             steps: [
               (
                 attack: HomeAttack.fireBomb,
-                instruction:
-                    'Thả Bom lửa vào mục tiêu, chờ bom nổ tạo vùng cháy.'
+                instruction: l10n.advComboDropFireBombOnTarget
               ),
               (
                 attack: HomeAttack.fireball,
-                instruction:
-                    'Bắn Cầu lửa, hoặc bật Bứt tốc lửa rồi Phun lửa vào vùng cháy.'
+                instruction: l10n.advComboShootFireballOrActivateFire
               ),
             ],
-            effect:
-                'Bom nổ thêm một lần, gây 6 sát thương lên rồng. Khi đang bứt tốc, Phun lửa cũng kích nổ được bom.'
+            effect: l10n.advComboBombExplodesOnceMoreDealing
           ),
       };
 

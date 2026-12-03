@@ -1,3 +1,4 @@
+// l10n: logic (rarity names are logic keys (prices)).
 import 'fishing_quests.dart';
 import 'dart:math' as math;
 

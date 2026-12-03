@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'visual_state.dart';
+import '../l10n/app_language.dart';
 
 /// Persistent room codes/metadata only. No live presence, timers or world switching.
 class FishingWorldDirectory {
@@ -93,21 +94,21 @@ class FishingWorldDirectory {
         .get()
         .timeout(const Duration(seconds: 10));
     if (found.value is! String) {
-      throw const FormatException('Không tìm thấy phòng có mã này.');
+      throw FormatException(l10n.fishNoRoomHasThisCode);
     }
     final id = found.value as String;
     if (id == uid) {
-      throw const FormatException('Đây là mã phòng của bạn.');
+      throw FormatException(l10n.fishThisIsYourOwnRoom);
     }
     final world = await database
         .ref('worlds/$id')
         .get()
         .timeout(const Duration(seconds: 10));
     if (world.child('mapVersion').value != mapVersion) {
-      throw const FormatException('Hai máy cần cùng phiên bản game.');
+      throw FormatException(l10n.fishBothDevicesNeedSameGame);
     }
     if (!world.child('hosts').exists) {
-      throw const FormatException('Chủ phòng chưa vào chơi câu cá.');
+      throw FormatException(l10n.fishHostHasNotStartedFishing);
     }
     return (id: id, metadata: world);
   }

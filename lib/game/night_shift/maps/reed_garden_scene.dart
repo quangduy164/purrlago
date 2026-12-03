@@ -13,6 +13,7 @@ import '../night_run.dart';
 import '../night_scene.dart';
 import 'reed_garden.dart';
 import 'reed_garden_painter.dart';
+import '../../../l10n/app_language.dart';
 
 class ReedGardenScene extends NightScene {
   ReedGardenScene(this.game, {required this.onFirstLight});
@@ -46,10 +47,10 @@ class ReedGardenScene extends NightScene {
       garden.patches.any((p) => p.baited);
   @override
   List<String> get rules => [
-        'Vết lau: mèo đổi bụi để lại vết chân vàng',
-        'Lùa mèo: chạm bụi sát mèo, mèo chạy thẳng 1 bụi ra xa chỗ chạm',
-        'Lùa hụt: chạm mà không mèo nào chạy, mèo gần đó đổi chỗ',
-        if (!garden.softParting) 'Chạm trúng mèo: mèo chạy loạn, tính lỗi',
+        l10n.nightReedTracksCatThatMoves,
+        l10n.nightHerdingTapBushNextTo,
+        l10n.nightMissedHerdIfNoCat,
+        if (!garden.softParting) l10n.nightTappingCatItPanicsAnd,
       ];
   @override
   void onMistake() {}
@@ -171,10 +172,10 @@ class ReedGardenScene extends NightScene {
     if (patch == null || patch.occupied || patch.baited || patch.cool > 0) {
       game.hud.showBanner([
         patch == null
-            ? 'Đặt cá vào một bụi lau'
+            ? l10n.nightPutFishInReedBush
             : patch.occupied
-                ? 'Bụi này có tiếng động, hãy chạm để tìm'
-                : 'Bụi này chưa dùng được'
+                ? l10n.nightThisBushIsRustlingTap
+                : l10n.nightBushNotReady
       ], 1.5);
       return false;
     }
@@ -246,7 +247,7 @@ class ReedGardenScene extends NightScene {
       game.stats.startles++;
       final to = garden.emptyNear(patch, game.random);
       if (to != null) _move(patch, to);
-      game.hud.showBanner(['Chạm trúng chỗ nấp! Mèo chạy loạn'], 1.4);
+      game.hud.showBanner([l10n.nightYouHitHidingSpotCat], 1.4);
       GameAudio.instance.playRescue(GameSound.catWrong);
       return;
     }
@@ -273,19 +274,19 @@ class ReedGardenScene extends NightScene {
         final to = garden.emptyNear(from, game.random);
         if (to != null) _move(from, to);
       }
-      game.hud.showBanner(['Lùa hụt! Mèo quanh đó đổi chỗ'], 1.4);
+      game.hud.showBanner([l10n.nightMissedNearbyCatsSwitchSpots], 1.4);
       GameAudio.instance.playRescue(GameSound.catWrong);
       return;
     }
     GameAudio.instance.playRescue(GameSound.bushRustle);
     game.hud.showBanner([
       saved > 0
-          ? 'Lùa thành công · $saved mèo ra lối'
+          ? l10n.nightHerdedCatsReachedExit(saved)
           : moved > 0
-              ? 'Mèo bị lùa sang bụi xa hơn'
+              ? l10n.nightCatWasHerdedToFarther
               : patch.occupied
-                  ? 'Mèo nép yên trong bụi'
-                  : 'Không có mèo cạnh bụi này'
+                  ? l10n.nightCatIsHidingQuietlyIn
+                  : l10n.nightNoCatNextToThis
     ], 1.3);
   }
 
@@ -299,7 +300,7 @@ class ReedGardenScene extends NightScene {
       }
     }
     if (garden.update(dt, game.random) != null) {
-      game.hud.showBanner(['Chuông lau: có bụi vừa rung mạnh'], 1.2);
+      game.hud.showBanner([l10n.nightReedBellBushJustShook], 1.2);
     }
     for (final cat in game.children.whereType<CatComponent>()) {
       if (!cat.isLoaded ||
@@ -357,7 +358,7 @@ class ReedGardenScene extends NightScene {
       patch.shake = 1.2;
       final cat = _hidden[patch];
       if (cat != null) game.night!.cardEffects.onFed(cat);
-      game.hud.showBanner(['Có mèo vừa chui vào bụi có cá'], 1.3);
+      game.hud.showBanner([l10n.nightCatJustCreptIntoBush], 1.3);
     }
   }
 

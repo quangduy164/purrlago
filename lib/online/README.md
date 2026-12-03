@@ -114,8 +114,8 @@ credential. Joining needs the same `mapVersion` and a live host.
 - Tap another player's message in History: block (local list `fishing_blocked_v1`,
   filters messages and bubbles) or report (`reports/{reporter}/{target}`, write-only,
   one per pair, also blocks). Privacy policy: `web/privacy.html`.
-- Emoji-only messages show as head bubbles, text in the left feed; both
-  expire after 6 s. Opening chat does not pause the world.
+- Cat stickers and emote stickers show as bubbles above the cat; text shows
+  in the left feed. Both expire after 6 s. Opening chat does not pause the world.
 
 ## Rules for changes
 

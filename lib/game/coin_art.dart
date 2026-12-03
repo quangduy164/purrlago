@@ -57,7 +57,7 @@ void paintCoin(Canvas canvas, Rect bounds, {bool dim = false}) {
   canvas.translate(.5, .8);
   canvas.drawPath(letter, stroke(light.withValues(alpha: .85)));
   canvas.restore();
-  canvas.drawPath(letter, stroke(deep));  // Shine.
+  canvas.drawPath(letter, stroke(deep)); // Shine.
   canvas.drawArc(
       const Rect.fromLTWH(4.6, 4.1, 22.8, 22.8),
       -2.85,

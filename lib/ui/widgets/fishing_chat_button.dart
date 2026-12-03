@@ -7,6 +7,7 @@ import '../../online/fishing_sticker.dart';
 import '../design.dart';
 import 'round_button.dart';
 import 'fishing_sticker_art.dart';
+import '../../l10n/app_language.dart';
 
 /// Tap opens chat; dragging immediately selects a sticker without a hold delay.
 class FishingChatButton extends StatefulWidget {
@@ -153,7 +154,7 @@ class _FishingChatButtonState extends State<FishingChatButton>
     final ok = await widget.chat.send(token, name: widget.name());
     if (!ok && mounted) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-          content: Text(widget.chat.error ?? 'Chat chưa sẵn sàng.'),
+          content: Text(widget.chat.error ?? l10n.fishChatIsNotReady),
           duration: const Duration(seconds: 2)));
     }
   }
@@ -162,7 +163,7 @@ class _FishingChatButtonState extends State<FishingChatButton>
     final labels =
         FishingSticker.emotes[widget.cat] ?? FishingSticker.emotes['orange']!;
     final title = _selected == null
-        ? 'Kéo để chọn'
+        ? l10n.fishDragToChoose
         : _selected! < FishingSticker.emoteCount
             ? labels[_selected!]
             : FishingSticker
@@ -241,7 +242,7 @@ class _FishingChatButtonState extends State<FishingChatButton>
                     FlatRoundButton(
                         icon: Icons.chat_bubble_outline_rounded,
                         tooltipTriggerMode: TooltipTriggerMode.manual,
-                        tooltip: 'Trò chuyện trong phòng',
+                        tooltip: l10n.fishRoomChat,
                         onPressed: widget.onPressed),
                     if (widget.chat.unread > 0)
                       Positioned(

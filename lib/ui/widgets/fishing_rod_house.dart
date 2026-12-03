@@ -9,6 +9,7 @@ import 'game_surfaces.dart';
 import 'fishing_dialog_kit.dart';
 import '../../audio/game_audio.dart';
 import 'coin_icon.dart';
+import '../../l10n/app_language.dart';
 
 /// Static village workshop, recorded into the river landscape chunks.
 void paintFishingRodHouse(Canvas c) {
@@ -178,11 +179,11 @@ class _RodHouseDialogState extends State<FishingRodHouseDialog> {
       if (ok) {
         Navigator.pop(context);
       } else {
-        setState(() => _error = 'Chưa lưu được cần câu, hãy thử lại.');
+        setState(() => _error = l10n.fishCouldNotSaveRodTry);
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Chưa lưu được cần câu, hãy thử lại.');
+        setState(() => _error = l10n.fishCouldNotSaveRodTry);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -202,7 +203,7 @@ class _RodHouseDialogState extends State<FishingRodHouseDialog> {
       GameAudio.instance.play(GameSound.campBuy);
       await _choose(rod);
     } else {
-      setState(() => _error = 'Chưa mua được cần, hãy thử lại.');
+      setState(() => _error = l10n.fishCouldNotBuyRodTry);
     }
   }
 
@@ -213,7 +214,7 @@ class _RodHouseDialogState extends State<FishingRodHouseDialog> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
         FishingDialogHeader(
             icon: Icons.phishing_rounded,
-            title: 'Nhà đổi cần câu',
+            title: l10n.fishRodShop,
             trailing: FishingCoinPill(coins: CampState.instance.coins),
             onClose: () => Navigator.pop(context)),
         const SizedBox(height: DS.spaceMd),
@@ -243,12 +244,12 @@ class _RodHouseDialogState extends State<FishingRodHouseDialog> {
                 ? () => _buy(rod)
                 : null;
     final status = using
-        ? 'Đang dùng'
+        ? l10n.fishInUse
         : locked
-            ? 'Mở khi tìm thấy đền Hang biển'
+            ? l10n.fishUnlocksWhenYouFindSea
             : owned
-                ? 'Chọn'
-                : 'Mua · ${rod.price} xu';
+                ? l10n.fishChoose
+                : l10n.fishBuyCoins(rod.price);
     return Material(
         color: using
             ? DS.gold

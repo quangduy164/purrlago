@@ -17,6 +17,7 @@ import 'night_relic_effects.dart';
 import 'night_card_effects.dart';
 import 'night_helper_effects.dart';
 import 'night_variants.dart';
+import '../../l10n/app_language.dart';
 
 /// Owns the night-shift rules; PurrlagoGame only hosts shared cats/fields.
 class NightGame {
@@ -136,7 +137,6 @@ class NightGame {
     final wave = run.night - 1;
     return LevelConfig(
       id: game.level.id,
-      name: game.level.name,
       catTypes: game.level.catTypes,
       timeLimit: 0,
       speedMultiplier: (.8 + wave * .08).clamp(.8, 1.5) * run.speed,
@@ -193,7 +193,8 @@ class NightGame {
         final type = _nightCatType();
         game.spawnCat(type, boss: true);
         GameAudio.instance.playRescue(GameSound.rescueNotice, important: true);
-        game.hud.showBanner(['Trùm xuất hiện!', CatCatchRule.bossHint(type)]);
+        game.hud
+            .showBanner([l10n.commonBossAppears, CatCatchRule.bossHint(type)]);
       } else {
         game.spawnCat(_nightCatType());
       }
@@ -284,21 +285,23 @@ class NightGame {
         if (night > NightMap.values.length)
           '${run.variant.title}: ${run.variant.description}',
         if (night > NightMap.values.length)
-          'Nhịp ${run.arrival.title.toLowerCase()}: ${run.arrival.description}',
+          l10n.nightArrivalRule(
+              run.arrival.title.toLowerCase(), run.arrival.description),
         ...scene.rules,
-        if (night == 1) 'Mèo trong vùng sáng ngoan hơn, chờ bế lâu gấp đôi',
-        if (_thickClouds) 'Mây dày: trăng bị che lâu hơn',
+        if (night == 1) l10n.nightCatsInLightBehaveBetter,
+        if (_thickClouds) l10n.nightThickCloudsMoonStaysCovered,
         if (_bedTwist)
-          'Các ổ dời chỗ sau mỗi ${PurrlagoGame.bedInterval.round()} giây',
-        if (game.bait.limited) 'Chỉ có ${game.bait.fishCount} cá mồi cả đêm',
-        if (run.bossNight) 'Con mèo cuối cùng là mèo trùm',
+          l10n.nightBedsMoveEvery(PurrlagoGame.bedInterval.round()),
+        if (game.bait.limited)
+          l10n.nightOnlyBaitFishAllNight(game.bait.fishCount),
+        if (run.bossNight) l10n.nightLastCatIsBossCat,
       ]
       ..nightTags = [
         if (night > NightMap.values.length) run.variant.title,
-        if (_thickClouds) 'Mây dày',
-        if (_bedTwist) 'Ổ dời chỗ',
-        if (game.bait.limited) '${game.bait.fishCount} cá',
-        if (run.bossNight) 'Có trùm',
+        if (_thickClouds) l10n.nightThickClouds,
+        if (_bedTwist) l10n.nightMovingBeds,
+        if (game.bait.limited) l10n.nightFish(game.bait.fishCount),
+        if (run.bossNight) l10n.commonBossNight,
       ]
       ..startNight();
     _updateArrivalHint();
@@ -322,10 +325,10 @@ class NightGame {
     game.hud.arrivalHint = run.night <= NightMap.values.length
         ? ''
         : run.spawnedTonight >= run.quota
-            ? 'Đã tới đủ mèo'
+            ? l10n.nightAllCatsHaveArrived
             : run.spawnedTonight < arrivals.released
-                ? 'Đợt tới chờ chỗ'
-                : 'Đợt tới: ${arrivals.remaining.ceil()}s';
+                ? l10n.nightNextWaveWaitsForSpace
+                : l10n.nightNextWaveIn(arrivals.remaining.ceil());
   }
 
   /// Opens the briefing at night start or from the information button.
@@ -484,7 +487,7 @@ class NightGame {
     cardEffects.update(dt);
     if (_bedTwist) game.updateMovingBeds(dt);
     if (game.outOfFish) {
-      game.lostReason = 'HẾT CÁ RỒI!';
+      game.lostReason = l10n.commonOutOfFish;
       game.showResult(RoundStatus.lost);
       return;
     }
@@ -496,7 +499,7 @@ class NightGame {
         GameAudio.instance.playRescue(GameSound.rescueNotice, important: true);
       }
       if (game.hud.secondsLeft <= 0) {
-        game.lostReason = 'TRỜI SÁNG MẤT RỒI!';
+        game.lostReason = l10n.nightDaybreakAlready;
         game.showResult(RoundStatus.lost);
       }
     }

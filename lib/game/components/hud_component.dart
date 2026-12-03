@@ -8,6 +8,7 @@ import 'package:flutter/painting.dart';
 import '../../levels/level_goal.dart';
 import '../silver_token_art.dart';
 import '../text_cache.dart';
+import '../../l10n/app_language.dart';
 
 enum RoundStatus { playing, won, lost }
 
@@ -175,7 +176,8 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
     final screen = game.size;
     const width = 132.0, pad = 7.0, barH = 7.0;
     const inner = width - pad * 2;
-    final head = _text('ĐÊM $night', DS.fontBody, DS.ink, bold: true);
+    final head =
+        _text(l10n.commonNight(night), DS.fontBody, DS.ink, bold: true);
     final count = _text('$tonight/$totalCats', DS.fontBody,
         tonight >= totalCats ? DS.success : DS.ink,
         bold: true);
@@ -223,16 +225,14 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
           Rect.fromLTWH(box.left + pad + i * (seg + gap), y, seg, barH),
           const Radius.circular(3)); // art
       final done = i < tonight;
-      canvas.drawRRect(
-          r,
-          Paint()
-            ..color = done ? const Color(0xFF6DBE63) : DS.inkFaint); // art
+      canvas.drawRRect(r,
+          Paint()..color = done ? const Color(0xFF6DBE63) : DS.inkFaint); // art
       if (done && i == tonight - 1 && _pop > 0) {
         canvas.drawRRect(
             r.inflate(_pop * 5),
             Paint()
-              ..color =
-                  const Color(0xFF6DBE63).withValues(alpha: _pop / .35 * .5)); // art
+              ..color = const Color(0xFF6DBE63) // art
+                  .withValues(alpha: _pop / .35 * .5));
       }
     }
     y += barH;
@@ -252,7 +252,9 @@ class HudComponent extends PositionComponent with HasGameReference<FlameGame> {
           RRect.fromRectAndRadius(
               Rect.fromLTWH(x, y, w, tagH), const Radius.circular(6.5)),
           Paint()
-            ..color = nightTags[i] == 'Có trùm' ? DS.heart : DS.mysteryEdge);
+            ..color = nightTags[i] == l10n.commonBossNight
+                ? DS.heart
+                : DS.mysteryEdge);
       tag.paint(canvas, Offset(x + 4, y + (tagH - tag.height) / 2));
       x += w + 3;
     }

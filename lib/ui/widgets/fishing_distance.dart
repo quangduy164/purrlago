@@ -1,5 +1,6 @@
 import '../design.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../l10n/app_language.dart';
 
 class FishingDistance extends StatelessWidget {
   const FishingDistance({super.key, required this.progress});
@@ -7,13 +8,13 @@ class FishingDistance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Khoảng cách từ cá đến thuyền',
-        value: '${((1 - progress) * 100).round()} phần trăm',
+        label: l10n.fishDistanceFromFishToBoat,
+        value: l10n.fishPercentLabel(((1 - progress) * 100).round()),
         child: Column(children: [
           const Icon(Icons.sailing_rounded,
               size: 23, color: DS.selectionSurface),
-          const Text('THUYỀN',
-              style: TextStyle(
+          Text(l10n.fishBoat,
+              style: const TextStyle(
                   fontSize: DS.fontCaption,
                   fontWeight: FontWeight.w900,
                   color: DS.tealInk)),
@@ -64,8 +65,8 @@ class FishingDistance extends StatelessWidget {
                   fontSize: DS.fontValue,
                   fontWeight: FontWeight.w900,
                   color: DS.tealInk)),
-          const Text('CÒN LẠI',
-              style: TextStyle(
+          Text(l10n.fishLeft,
+              style: const TextStyle(
                   fontSize: DS.fontCaption,
                   fontWeight: FontWeight.w800,
                   color: DS.tealInk)),

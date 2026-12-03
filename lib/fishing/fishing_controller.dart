@@ -23,6 +23,7 @@ import 'package:flutter/services.dart';
 
 import '../collection/fish_collection.dart';
 import '../collection/fish_species.dart';
+import '../l10n/app_language.dart';
 
 enum FishingPhase {
   ready,
@@ -293,25 +294,22 @@ class FishingController extends ChangeNotifier {
     const none = FishingTutorialTarget.none, rod = FishingTutorialTarget.rod;
     return switch (_phase) {
       FishingPhase.ready || FishingPhase.lost => _tutorialCaught
-          ? (
-              'Bước 5/5 · Bấm giỏ cá ở góc trái dưới để xem cá vừa câu',
-              FishingTutorialTarget.basket
-            )
+          ? (l10n.fishStep55TapFish, FishingTutorialTarget.basket)
           : !_tutorialRowed
-              ? ('Bước 1/5 · Bấm vào mặt nước để chèo thuyền tới đó', none)
-              : ('Bước 2/5 · Bấm nút cần câu ở góc phải để thả câu', rod),
+              ? (l10n.fishStep15TapWater, none)
+              : (l10n.fishStep25TapRod, rod),
       FishingPhase.casting || FishingPhase.waiting => (
-          'Bước 3/5 · Chờ phao chìm xuống, đừng bấm vội…',
+          l10n.fishStep35WaitFor,
           none
         ),
-      FishingPhase.bite => ('Bước 3/5 · Cá cắn rồi! Bấm nút giật cần!', rod),
+      FishingPhase.bite => (l10n.fishStep35BiteTap, rod),
       FishingPhase.reeling => fight.dangerous || fight.blocked
-          ? ('Bước 4/5 · Thả tay ra! Cá đang giật mạnh', rod)
+          ? (l10n.fishStep45LetGo, rod)
           : _tension > .7
-              ? ('Bước 4/5 · Dây căng quá, thả tay cho dây chùng', rod)
-              : ('Bước 4/5 · Giữ nút để kéo cá vào', rod),
+              ? (l10n.fishStep45LineToo, rod)
+              : (l10n.fishStep45HoldButton, rod),
       FishingPhase.saving || FishingPhase.caught => (
-          'Câu được rồi! Giỏi lắm',
+          l10n.fishCaughtItWellDone,
           none
         ),
     };
@@ -339,26 +337,26 @@ class FishingController extends ChangeNotifier {
   /// so travel/visit hints outrank the fishing phase.
   String get guide {
     final island = river.island;
-    if (river.cabin.pending) return 'Đang chèo tới thuyền gỗ…';
+    if (river.cabin.pending) return l10n.fishRowingToWoodenShip;
     if (!island.ashore &&
         !active &&
         (river.boat - FishingVisit.cabinShip.anchor).distance < 650) {
-      return 'Bấm thuyền lớn để vào khoang nghỉ';
+      return l10n.fishTapBigShipToEnter;
     }
-    if (island.lookout) return 'Ngắm toàn vùng biển · Bấm để leo xuống';
+    if (island.lookout) return l10n.fishViewingWholeSeaTapTo;
     switch (navigation.requested) {
       case FishingVisit.rodHouse:
-        return 'Đang tới nhà đổi cần câu…';
+        return l10n.fishHeadingToRodShop;
       case FishingVisit.boatHouse:
         return island.ashore
-            ? 'Mèo đang tới nhà thuyền…'
-            : 'Đang chèo về bến nhà thuyền…';
+            ? l10n.fishHeadingToBoathouse
+            : l10n.fishRowingBackToBoathousePier;
       case FishingVisit.market:
-        return 'Đang chèo tới chợ cá nổi…';
+        return l10n.fishRowingToFloatingMarket;
       case FishingVisit.shrine:
-        return 'Đang chèo tới đền hiến tế…';
+        return l10n.fishRowingToShrine;
       case FishingVisit.baitHouse:
-        return 'Đang chèo tới nhà pha mồi…';
+        return l10n.fishRowingToBaitHouse;
       case FishingVisit.cabinShip:
       case null:
         break;
@@ -367,47 +365,48 @@ class FishingController extends ChangeNotifier {
         !active &&
         (river.boat - FishingVisit.shrine.anchor).distance < 500) {
       return collection.shrineOfferings >= FishingShrine.requiredFish
-          ? 'Đền Hang biển đã thức tỉnh'
-          : 'Bấm đền đá để dâng 3 loài huyền thoại';
+          ? l10n.fishSeaCaveShrineHasAwakened
+          : l10n.fishTapStoneShrineToOffer;
     }
     if (!island.ashore &&
         !active &&
         (river.boat - FishingVisit.market.anchor).distance < 600) {
-      return 'Bấm chợ cá nổi để bán cá lấy xu';
+      return l10n.fishTapFloatingMarketToSell;
     }
     if (!island.ashore &&
         !active &&
         (river.boat - FishingVisit.baitHouse.anchor).distance < 400) {
-      return 'Nhà pha mồi · Đổi 5 cá phổ biến lấy mồi huyền thoại';
+      return l10n.fishBaitHouseTrade5Common;
     }
-    if (island.lookoutRequested) return 'Mèo đang tới hải đăng…';
-    if (island.caveRequested) return 'Mèo đang tới cửa hang trong núi…';
-    if (_shoreCastPending) return 'Mèo đang ra mép nước để câu…';
+    if (island.lookoutRequested) return l10n.fishHeadingToLighthouse;
+    if (island.caveRequested) return l10n.fishHeadingToCaveInMountain;
+    if (_shoreCastPending) return l10n.fishWalkingToShore;
     if (island.ashore && !showFishingArt) {
-      if (island.boardRequested) return 'Mèo đang quay lại thuyền…';
-      if (island.onBank) return 'Bấm trên bờ để đi · Về thuyền để chèo tiếp';
-      return 'Sò ${island.collectedShells.length}/6 · Bấm Về thuyền để quay lại bến';
+      if (island.boardRequested) return l10n.fishHeadingBackToBoat;
+      if (island.onBank) {
+        return l10n.fishTapShoreToWalkBack;
+      }
+      return l10n.fishShells6TapBackTo(island.collectedShells.length);
     }
-    if (island.dockRequested) return 'Đang cập bến…';
+    if (island.dockRequested) return l10n.fishDocking;
     if (canSail && (river.boat - FishingIslandVisit.mooring).distance < 600) {
-      return 'Bấm cầu gỗ trên đảo để cập bến khám phá';
+      return l10n.fishTapWoodenPierOnIsland;
     }
     return switch (_phase) {
       FishingPhase.ready => river.moving
-          ? 'Đang chèo · Bấm cần câu góc phải để câu tại đây'
+          ? l10n.fishRowingTapRodOnRight
           : _nearbyCastActivity(angler, _castDirection) != null
-              ? 'Có cá động gần đây! Bấm cần câu để thử vận may'
-              : 'Bấm nước để chèo · Bấm bờ để xuống đi bộ',
-      FishingPhase.casting => _activeWater
-          ? 'Thả vào chỗ cá động · Cơ hội cá hiếm tăng!'
-          : 'Mèo đang thả cần…',
-      FishingPhase.waiting => 'Chờ phao động rồi bấm giật cần',
-      FishingPhase.bite => 'Cá cắn! Bấm nút giật cần!',
+              ? l10n.fishActiveFishNearbyTapRod
+              : l10n.fishTapWaterToRowTap,
+      FishingPhase.casting =>
+        _activeWater ? l10n.fishCastIntoActiveSpotBetter : l10n.fishCasting,
+      FishingPhase.waiting => l10n.fishWaitForFloatToMove,
+      FishingPhase.bite => l10n.fishBiteTapToStrike,
       FishingPhase.reeling => '',
-      FishingPhase.saving => _error ?? 'Đang cất cá vào giỏ…',
+      FishingPhase.saving => _error ?? l10n.fishPuttingFishInBasket,
       FishingPhase.caught => message,
       FishingPhase.lost =>
-        '${_error ?? "Cá thoát rồi"} · Bấm cần câu để thử lại',
+        l10n.fishTapRodToTryAgain(_error ?? l10n.fishFishGotAway),
     };
   }
 
@@ -528,16 +527,17 @@ class FishingController extends ChangeNotifier {
   }
 
   String get message => switch (_phase) {
-        FishingPhase.ready => 'SÔNG CÂU',
-        FishingPhase.casting => 'Đang thả câu',
-        FishingPhase.waiting => 'Chờ cá cắn…',
-        FishingPhase.bite => 'CÁ CẮN!',
-        FishingPhase.reeling => _surging ? 'Cá đang vùng mạnh!' : 'Đang kéo cá',
-        FishingPhase.saving => _error ?? 'Đang lưu cá…',
+        FishingPhase.ready => l10n.fishRiverFishing,
+        FishingPhase.casting => l10n.fishCastingTitle,
+        FishingPhase.waiting => l10n.fishWaitingForBite,
+        FishingPhase.bite => l10n.fishBite,
+        FishingPhase.reeling =>
+          _surging ? l10n.fishFishIsThrashing : l10n.fishReelingIn,
+        FishingPhase.saving => _error ?? l10n.fishSavingFish,
         FishingPhase.caught => _fish.isJunk
-            ? 'Ối! Câu được ${_fish.label.toLowerCase()}'
-            : '+1 ${_fish.label} · Đã vào giỏ cá',
-        FishingPhase.lost => _error ?? 'Cá đã thoát',
+            ? l10n.fishOopsCaught(_fish.label.toLowerCase())
+            : l10n.fish1AddedToBasket(_fish.label),
+        FishingPhase.lost => _error ?? l10n.fishFishGotAway,
       };
 
   void _setPhase(FishingPhase phase) {
@@ -602,7 +602,7 @@ class FishingController extends ChangeNotifier {
         }
       case FishingPhase.bite:
         if (!_tutorial && _elapsed > (beginner ? 3 : 2)) {
-          _lose('Cá đã nhả mồi');
+          _lose(l10n.fishFishLetGoOfBait);
         }
       case FishingPhase.reeling:
         final behavior = fight;
@@ -690,16 +690,16 @@ class FishingController extends ChangeNotifier {
         if (_tutorial) {
           if (_tension >= .97) {
             _tension = .97;
-            _nudge('Bước 4/5 · Dây sắp đứt! Thả tay ra');
+            _nudge(l10n.fishStep45LineAbout);
           }
           _progress = math.max(_progress, .1);
           _elapsed = math.min(_elapsed, 30);
         }
         // Slack lets the fish gain distance; it does not snap the line.
         if (_tension >= 1) {
-          _lose('Dây câu bị đứt', snapped: true);
+          _lose(l10n.fishLineSnapped, snapped: true);
         } else if (_progress <= 0 || _elapsed > 35) {
-          _lose('Cá đã tuột khỏi lưỡi câu');
+          _lose(l10n.fishFishSlippedOffHook);
         } else if (_progress >= 1) {
           _spot = spot;
           _setPhase(FishingPhase.saving);
@@ -807,7 +807,7 @@ class FishingController extends ChangeNotifier {
       _finishCast(baited);
     } catch (_) {
       if (!_disposed) {
-        _error = 'Chưa chuẩn bị được mồi câu, hãy thử lại';
+        _error = l10n.fishCouldNotPrepareBaitTry;
         _setPhase(FishingPhase.lost);
       }
     } finally {
@@ -823,7 +823,7 @@ class FishingController extends ChangeNotifier {
       // Pay only when a fish takes this cast; canceling the wait costs nothing.
       if (_castBaited && !await collection.consumeLegendaryBait()) {
         if (!_disposed) {
-          _error = 'Chưa lưu được mồi câu, hãy thử lại';
+          _error = l10n.fishCouldNotSaveBaitTry;
           _setPhase(FishingPhase.lost);
         }
         return;
@@ -834,7 +834,7 @@ class FishingController extends ChangeNotifier {
       _vibrate(HapticFeedback.mediumImpact);
     } catch (_) {
       if (!_disposed) {
-        _error = 'Chưa lưu được mồi câu, hãy thử lại';
+        _error = l10n.fishCouldNotSaveBaitTry;
         _setPhase(FishingPhase.lost);
       }
     } finally {
@@ -927,9 +927,9 @@ class FishingController extends ChangeNotifier {
       _vibrate(HapticFeedback.mediumImpact);
     } else if (_phase == FishingPhase.waiting) {
       if (_tutorial) {
-        _nudge('Bước 3/5 · Chưa đâu! Chờ phao chìm hẳn rồi mới bấm');
+        _nudge(l10n.fishStep35NotYet);
       } else {
-        _lose('Giật cần quá sớm');
+        _lose(l10n.fishStruckTooEarly);
       }
     }
     notifyListeners();
@@ -975,7 +975,7 @@ class FishingController extends ChangeNotifier {
       _vibrate(HapticFeedback.heavyImpact);
     } catch (_) {
       if (_disposed) return;
-      _error = 'Chưa lưu được cá';
+      _error = l10n.fishCouldNotSaveFish;
     } finally {
       _savingCatch = false;
     }

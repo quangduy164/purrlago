@@ -1,70 +1,82 @@
 import 'night_cards.dart';
+import '../../l10n/app_language.dart';
 
 /// Every advertised card combo has an explicit mechanical bonus.
 enum NightRelic {
-  embers('Than hồng', 22,
-      'Kéo dài lợi thế của map: đèn, cầu, lồng, vết, bè, tàu.', {
-    NightCard.longWick: '+2s dư sáng mỗi cấp',
-    NightCard.backupPower: '+1s yên tĩnh sau xe mỗi cấp',
-    NightCard.sturdyPlanks: '+2s dư sáng mỗi cấp',
-    NightCard.lanternRelay: 'Kéo dài đèn trước khi chuyển sang dư sáng',
-    NightCard.lastStep: 'Giữ cầu đến khi qua hết, rồi mới dư sáng',
-    NightCard.deepBait: '+2s dư sáng mỗi cấp',
-    NightCard.dewTracks: '+2s dư sáng mỗi cấp',
-    NightCard.slowCurrent: '+2s dư sáng mỗi cấp',
-    NightCard.longStop: '+2s dư sáng mỗi cấp',
-  }),
-  bell('Chuông đèn', 26,
-      'Lần đầu dùng mỗi điểm điều khiển: giúp 1 mèo gần đó.', {
-    NightCard.reedBell: '+1 mèo nhận chuông',
-    NightCard.porter: '+1 mèo nhận chuông',
-    NightCard.extraLantern: '+1 mèo nhận chuông/cấp (tối đa 3)',
-    NightCard.widePlanks: '+1 mèo nhận chuông/cấp (tối đa 3)',
-    NightCard.brightLantern: '+25% tầm chuông mỗi cấp',
-    NightCard.railLights: '+50% tầm chuông',
-    NightCard.pairedBridges: 'Hai cầu mở lần đầu đều phát nhịp chuông',
-    NightCard.autoBridge: 'Lần tự mở lại phát thêm nhịp chuông',
-  }),
-  moonPouch(
-      'Túi trăng',
-      28,
-      'Mở đèn/cầu hoặc mồi ngăn lồng lần đầu: hồi trợ thủ 2s. Mây tới: hồi 3s (cách 10s).',
-      {
-        NightCard.fullMoon: 'Nhịp mở đèn/cầu hồi thêm 2s',
-        NightCard.eagerHelpers: 'Mỗi nhịp hồi thêm 1s mỗi cấp',
-        NightCard.relayRescue: 'Thêm hồi trợ thủ mỗi lần cứu mèo',
-        NightCard.autoBridge: 'Lần cầu tự mở lại cũng phát nhịp hồi',
-      }),
-  feastCharm('Bùa liên hoàn', 34,
-      'Cứu trong sáng: mèo gần tiến 1 bước. Nối trong 8s: tác động 2 mèo.', {
-    NightCard.warmHug: '+2s nối chuỗi mỗi cấp',
-    NightCard.scentedFish: '+35% tầm lan mỗi cấp',
-    NightCard.patience: 'Chuỗi từ 3: tác động thêm 1 mèo',
-    NightCard.rescueRhythm: 'Cùng nối chuỗi cứu để kiếm Nguyệt quang',
-    NightCard.nurturingMeal: 'Nhịp ăn do Bùa cũng kéo dài chờ bế cho mèo gần',
-  }),
-  prism(
-      'Lăng kính',
-      38,
-      'Giao trăng và đèn/lồng: giữ thanh chờ/bế hoặc chốt lồng. Cứu tại đó: +3 Nguyệt quang.',
-      {
-        NightCard.fullMoon: '+2 Nguyệt quang mỗi lần cứu ở giao sáng',
-        NightCard.hotCoins: '+1 Nguyệt quang mỗi cấp ở giao sáng',
-        NightCard.moonEcho: 'Đốm trăng giao đèn cũng kích hoạt Lăng kính',
-      });
+  embers(22),
+  bell(26),
+  moonPouch(28),
+  feastCharm(34),
+  prism(38);
 
-  const NightRelic(this.title, this.price, this.description, this.cardCombos);
-  final String title, description;
+  const NightRelic(this.price);
   final int price;
-  final Map<NightCard, String> cardCombos;
+  String get title => switch (this) {
+        embers => l10n.nightRelicEmbers,
+        bell => l10n.nightLanternBell,
+        moonPouch => l10n.nightRelicMoonPouch,
+        feastCharm => l10n.nightRelicFeastCharm,
+        prism => l10n.nightRelicPrism,
+      };
+  String get description => switch (this) {
+        embers => l10n.nightRelicEmbersInfo,
+        bell => l10n.nightRelicBellInfo,
+        moonPouch => l10n.nightRelicMoonPouchInfo,
+        feastCharm => l10n.nightRelicFeastCharmInfo,
+        prism => l10n.nightRelicPrismInfo,
+      };
+
+  /// Bonus this relic gives together with each card.
+  Map<NightCard, String> get cardCombos => switch (this) {
+        embers => {
+            NightCard.longWick: l10n.nightCombo2sAfterglowPerLevel,
+            NightCard.backupPower: l10n.nightCombo1sQuietAfterCarts,
+            NightCard.sturdyPlanks: l10n.nightCombo2sAfterglowPerLevel,
+            NightCard.lanternRelay:
+                l10n.nightComboExtendsLanternsBeforeSwitching,
+            NightCard.lastStep: l10n.nightComboKeepsBridgesOpenUntil,
+            NightCard.deepBait: l10n.nightCombo2sAfterglowPerLevel,
+            NightCard.dewTracks: l10n.nightCombo2sAfterglowPerLevel,
+            NightCard.slowCurrent: l10n.nightCombo2sAfterglowPerLevel,
+            NightCard.longStop: l10n.nightCombo2sAfterglowPerLevel,
+          },
+        bell => {
+            NightCard.reedBell: l10n.nightCombo1CatHearsBell,
+            NightCard.porter: l10n.nightCombo1CatHearsBell,
+            NightCard.extraLantern: l10n.nightCombo1CatHearsBellMax3,
+            NightCard.widePlanks: l10n.nightCombo1CatHearsBellMax3,
+            NightCard.brightLantern: l10n.nightCombo25BellRangePer,
+            NightCard.railLights: l10n.nightCombo50BellRange,
+            NightCard.pairedBridges: l10n.nightComboBothBridgesOpenedFor,
+            NightCard.autoBridge: l10n.nightComboAutoReopenRingsBell,
+          },
+        moonPouch => {
+            NightCard.fullMoon: l10n.nightComboLanternBridgeBeatsRecharge,
+            NightCard.eagerHelpers: l10n.nightComboEachBeatRecharges1s,
+            NightCard.relayRescue: l10n.nightComboExtraHelperRechargeOn,
+            NightCard.autoBridge: l10n.nightComboBridgeAutoReopenAlso,
+          },
+        feastCharm => {
+            NightCard.warmHug: l10n.nightCombo2sChainWindowPer,
+            NightCard.scentedFish: l10n.nightCombo35SpreadRangePer,
+            NightCard.patience: l10n.nightComboChainsOf3Affects,
+            NightCard.rescueRhythm: l10n.nightComboChainRescuesTogetherTo,
+            NightCard.nurturingMeal: l10n.nightComboCharmDrivenMealsAlso,
+          },
+        prism => {
+            NightCard.fullMoon: l10n.nightCombo2MoonlightPerRescue,
+            NightCard.hotCoins: l10n.nightCombo1MoonlightPerLevel,
+            NightCard.moonEcho: l10n.nightComboMoonSpotsCrossingLanterns,
+          },
+      };
 
   /// What each level above 1 adds (levels go up to 3).
   String get levelPerk => switch (this) {
-        embers => '+2s dư sáng',
-        bell => '+1 mèo nhận chuông, +20% tầm',
-        moonPouch => '+1s hồi trợ thủ mỗi nhịp',
-        feastCharm => '+2s cửa sổ nối chuỗi',
-        prism => '+1 Nguyệt quang mỗi lần cứu ở giao sáng',
+        embers => l10n.night2sAfterglow,
+        bell => l10n.night1CatHearsBell20,
+        moonPouch => l10n.night1sHelperRechargePerBeat,
+        feastCharm => l10n.night2sChainWindow,
+        prism => l10n.night1MoonlightPerRescueAt,
       };
   Iterable<NightCard> get comboCards => cardCombos.keys;
   String get details => [
@@ -76,36 +88,33 @@ enum NightRelic {
   /// The same relic, worded for one map. Shown in the night briefing.
   String effectOn(NightMap map) => switch (this) {
         NightRelic.embers => switch (map) {
-            NightMap.backyard => 'Đèn tắt còn sáng thêm',
-            NightMap.marketAlley => 'Yên tĩnh sau xe lâu hơn',
-            NightMap.rooftops => 'Cầu thu lại còn sáng thêm',
-            NightMap.warehouse => 'Mèo nán trong lồng lâu hơn',
-            NightMap.reedGarden => 'Vết chân hiện lâu hơn',
-            NightMap.harbor => 'Cá neo bè lâu hơn',
-            NightMap.station => 'Tàu dừng ga lâu hơn',
-            NightMap.clawMachine => 'Cá giữ mèo tụ lâu hơn',
+            NightMap.backyard => l10n.nightLanternsGlowWhileAfterGoing,
+            NightMap.marketAlley => l10n.nightQuietAfterCartsLastsLonger,
+            NightMap.rooftops => l10n.nightRetractedBridgesGlowWhileLonger,
+            NightMap.warehouse => l10n.nightCatsLingerInCagesLonger,
+            NightMap.reedGarden => l10n.nightPawPrintsStayVisibleLonger,
+            NightMap.harbor => l10n.nightRaftAnchorFishLastsLonger,
+            NightMap.station => l10n.nightTrainsStayAtPlatformLonger,
+            NightMap.clawMachine => l10n.nightFishKeepsCatsGatheredLonger,
           },
         NightRelic.bell => switch (map) {
-            NightMap.reedGarden => '${map.control}: mèo nhích về giỏ',
-            NightMap.harbor => '${map.control}: giữ bè gần 2s',
-            NightMap.station => '${map.control}: mèo tự ra vạch',
-            NightMap.clawMachine => '${map.control}: mèo gần nằm yên',
-            NightMap.warehouse => '${map.control}: mèo gần tin mồi',
-            _ => '${map.control}: mèo gần tiến bước',
+            NightMap.reedGarden => l10n.nightCatsEdgeTowardsBasket(map.control),
+            NightMap.harbor => l10n.nightHoldNearbyRafts2s(map.control),
+            NightMap.station => l10n.nightCatsWalkToTheirLine(map.control),
+            NightMap.clawMachine => l10n.nightNearbyCatsLieStill(map.control),
+            NightMap.warehouse => l10n.nightNearbyCatsTrustBait(map.control),
+            _ => l10n.nightNearbyCatsMoveStep(map.control),
           },
-        NightRelic.moonPouch => '${map.control}: trợ thủ hồi 2s',
-        NightRelic.feastCharm => 'Cứu liên tiếp: giúp mèo gần',
-        NightRelic.prism => 'Cứu ở giao trăng và ${map.light}: +3',
+        NightRelic.moonPouch => l10n.nightHelpersRecharge2s(map.control),
+        NightRelic.feastCharm => l10n.nightChainRescuesHelpNearbyCats,
+        NightRelic.prism => l10n.nightRescueWhereMoonMeets3(map.light),
       };
 
   String get relicCombo => switch (this) {
-        NightRelic.embers =>
-          'Dư sáng vẫn nối chuỗi Bùa và giao sáng Lăng kính.',
-        NightRelic.bell => 'Túi trăng: cùng kích hoạt ở lần dùng đầu tiên.',
-        NightRelic.moonPouch => 'Chuông đèn: vừa tiến bước vừa hồi trợ thủ.',
-        NightRelic.feastCharm =>
-          'Lăng kính: chuỗi từ 3 thưởng thêm 2 Nguyệt quang.',
-        NightRelic.prism =>
-          'Bùa liên hoàn: chuỗi từ 3 thưởng thêm 2 Nguyệt quang.',
+        NightRelic.embers => l10n.nightAfterglowStillChainsCharmAnd,
+        NightRelic.bell => l10n.nightMoonPouchTriggersTogetherOn,
+        NightRelic.moonPouch => l10n.nightLanternBellMovesCatsStep,
+        NightRelic.feastCharm => l10n.nightPrismChainsOf3Give,
+        NightRelic.prism => l10n.nightChainCharmChainsOf3,
       };
 }

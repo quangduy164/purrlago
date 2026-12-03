@@ -8,6 +8,7 @@ import '../../text_cache.dart';
 import '../static_layer.dart';
 import 'claw_machine.dart';
 import 'claw_machine_scene.dart';
+import '../../../l10n/app_language.dart';
 
 const _ink = Color(0xFF2A1830);
 Paint _stroke(Color color, double width) => Paint()
@@ -508,7 +509,7 @@ class ClawDropButton extends PositionComponent
     canvas.drawCircle(c + Offset(-10, -12 + press), 9,
         Paint()..color = const Color(0x66FFFFFF));
     final label = TextCache.layout(
-        'THẢ',
+        l10n.nightDrop,
         const TextStyle(
             color: Color(0xFFFFF4DA),
             fontSize: 18,

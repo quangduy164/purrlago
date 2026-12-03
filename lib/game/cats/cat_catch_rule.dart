@@ -1,10 +1,29 @@
+import '../../l10n/app_language.dart';
+
 /// How a breed has to be caught: a short trait and the explanation shown in
 /// the guide. Each breed's rule lives on its CatBreed; the tuning numbers
 /// used by the behaviour are below.
 class CatCatchRule {
-  const CatCatchRule(this.trait, this.how);
-  final String trait;
-  final String how;
+  const CatCatchRule(this.breed);
+
+  /// Breed id the rule belongs to.
+  final String breed;
+  String get trait => switch (breed) {
+        'orange' => l10n.campBreedOrangeTrait,
+        'black' => l10n.campBreedBlackTrait,
+        'himalaya' => l10n.campBreedHimalayaTrait,
+        'scottish' => l10n.campBreedScottishTrait,
+        'calico' => l10n.campBreedCalicoTrait,
+        _ => '',
+      };
+  String get how => switch (breed) {
+        'orange' => l10n.campBreedOrangeHow,
+        'black' => l10n.campBreedBlackHow,
+        'himalaya' => l10n.campBreedHimalayaHow,
+        'scottish' => l10n.campBreedScottishHow,
+        'calico' => l10n.campBreedCalicoHow,
+        _ => '',
+      };
 
   /// Himalaya refuses fish closer than this and is startled by it.
   static const shyDistance = 120.0;
@@ -44,21 +63,16 @@ class CatCatchRule {
           bool moon = false,
           bool yard = false}) =>
       switch (type) {
-        'orange' when yard =>
-          'Mèo cam béo phải ăn 3 cá, no rồi sẽ về ổ rơm ngủ, ngủ rồi mới bế được',
-        'black' when moon =>
-          'Mèo đen bóng ma nhảy giữa các góc tối; dấu chân tím chỉ chỗ sắp hiện',
-        'calico' when toys =>
-          'Tam thể quậy: chạm đúng nhịp vòng vàng 6 lần, sai nhịp mất 1 lần và bé hất len',
-        'himalaya' when bushes =>
-          'Himalaya siêu nhát lẻn từ bụi này sang bụi khác: thả cá thật xa để chặn đường',
-        'scottish' when dishes =>
-          'Scottish sành ăn gọi 3 món theo thứ tự, ăn xong món đầu sẽ đổi ý',
-        'orange' => 'Mèo cam béo phải ăn 3 cá',
-        'himalaya' => 'Himalaya siêu nhát: 2 cá, đặt thật xa',
-        'scottish' => 'Scottish sành ăn phải ăn 4 cá',
-        'calico' => 'Tam thể quậy: chạm 6 lần liền',
-        'black' => 'Mèo đen bóng ma: 2 cá ở chỗ thật vắng',
-        _ => 'Mèo trùm',
+        'orange' when yard => l10n.campChubbyOrangeCatMustEat,
+        'black' when moon => l10n.campGhostBlackCatHopsBetween,
+        'calico' when toys => l10n.campWildCalicoTapOnYellow,
+        'himalaya' when bushes => l10n.campVeryShyHimalayanSneaksFrom,
+        'scottish' when dishes => l10n.campGourmetScottishOrders3Dishes,
+        'orange' => l10n.campChubbyOrangeCatMustEat2,
+        'himalaya' => l10n.campVeryShyHimalayan2Fish,
+        'scottish' => l10n.campGourmetScottishMustEat4,
+        'calico' => l10n.campWildCalicoTap6Times,
+        'black' => l10n.campGhostBlackCat2Fish,
+        _ => l10n.campBossCat,
       };
 }

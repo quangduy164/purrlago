@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/app_language.dart';
 
 /// The name other players see (fishing rooms, chat). Saved with the
 /// progress, so a Google account carries it to other devices (the Google
@@ -29,7 +30,7 @@ abstract final class PlayerName {
   static String get current {
     final picked = custom;
     if (picked != null && picked.isNotEmpty) return picked;
-    return 'Mèo ${_preferences?.getInt(_tagKey) ?? 1000}';
+    return l10n.commonDefaultCatName(_preferences?.getInt(_tagKey) ?? 1000);
   }
 
   /// Single line, no control characters, at most [maxLength] characters.

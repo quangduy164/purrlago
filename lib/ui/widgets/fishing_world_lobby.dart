@@ -7,6 +7,7 @@ import '../../online/fishing_invite.dart';
 import '../../online/fishing_world.dart';
 import '../design.dart';
 import 'paw_loader.dart';
+import '../../l10n/app_language.dart';
 
 /// A scenic postcard and clear guest action; reduces to the form with a keyboard.
 class FishingWorldLobby extends StatelessWidget {
@@ -86,8 +87,8 @@ class FishingWorldLobby extends StatelessWidget {
                                       child: const Icon(Icons.explore_rounded,
                                           size: 20, color: DS.cream)),
                                   const SizedBox(width: DS.spaceSm),
-                                  const Text('PHÒNG CHƠI',
-                                      style: TextStyle(
+                                  Text(l10n.fishRooms,
+                                      style: const TextStyle(
                                           fontSize: DS.fontHeading,
                                           fontWeight: FontWeight.w900,
                                           color: _ink)),
@@ -123,7 +124,7 @@ class FishingWorldLobby extends StatelessWidget {
                                 right: 0,
                                 top: header ? 0 : 7,
                                 child: FishingMenuButton(
-                                    tooltip: 'Đóng',
+                                    tooltip: l10n.commonClose,
                                     onPressed: onClose,
                                     size: 32,
                                     child: const Icon(Icons.close_rounded,
@@ -139,13 +140,13 @@ class FishingWorldLobby extends StatelessWidget {
     final inputTop = title ? 37.0 : 0.0;
     return Stack(children: [
       if (title)
-        const Positioned(
-            key: ValueKey('room-form-title'),
+        Positioned(
+            key: const ValueKey('room-form-title'),
             left: 0,
             right: 0,
             top: 0,
-            child: Text('Vào phòng',
-                style: TextStyle(
+            child: Text(l10n.fishJoinRoom,
+                style: const TextStyle(
                     fontSize: DS.fontDisplay,
                     fontWeight: FontWeight.w900,
                     color: _ink))),
@@ -175,7 +176,7 @@ class FishingWorldLobby extends StatelessWidget {
                   letterSpacing: 2,
                   color: _ink),
               decoration: InputDecoration(
-                  hintText: 'Nhập mã phòng',
+                  hintText: l10n.fishEnterRoomCode,
                   counterText: '',
                   isDense: true,
                   filled: true,
@@ -214,7 +215,7 @@ class FishingWorldLobby extends StatelessWidget {
               icon: Icon(
                   hasCode ? Icons.arrow_forward_rounded : Icons.home_rounded,
                   size: 19),
-              label: Text(hasCode ? 'VÀO PHÒNG' : 'PHÒNG CỦA TÔI',
+              label: Text(hasCode ? l10n.fishJoinRoomButton : l10n.fishMyRoom,
                   maxLines: 1,
                   style: const TextStyle(
                       fontSize: DS.fontBody, fontWeight: FontWeight.w900)))),
@@ -233,7 +234,7 @@ class FishingWorldLobby extends StatelessWidget {
   }
 
   Widget _rejoin(String room) => Tooltip(
-      message: 'Vào lại phòng gần nhất',
+      message: l10n.fishRejoinLastRoom,
       child: OutlinedButton.icon(
           onPressed: enabled ? onRejoin : null,
           style: OutlinedButton.styleFrom(
@@ -246,7 +247,7 @@ class FishingWorldLobby extends StatelessWidget {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(DS.radiusMd))),
           icon: const Icon(Icons.history_rounded, size: 17),
-          label: Text('Vào lại $room',
+          label: Text(l10n.fishRejoin(room),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -257,7 +258,7 @@ class FishingWorldLobby extends StatelessWidget {
       child: Stack(fit: StackFit.expand, children: [
         Image.asset('assets/images/previews/fishing_island.webp',
             fit: BoxFit.cover,
-            semanticLabel: 'Đảo hải đăng và thuyền cướp biển trong game',
+            semanticLabel: l10n.fishLighthouseIslandAndPirateShip,
             filterQuality: FilterQuality.medium),
         const DecoratedBox(
             decoration: BoxDecoration(
@@ -274,8 +275,8 @@ class FishingWorldLobby extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('MÃ PHÒNG CỦA BẠN',
-                      style: TextStyle(
+                  Text(l10n.fishYourRoomCode,
+                      style: const TextStyle(
                           fontSize: DS.fontCaption,
                           fontWeight: FontWeight.w800,
                           color: DS.tealLight,
@@ -289,7 +290,7 @@ class FishingWorldLobby extends StatelessWidget {
                 ? Align(
                     alignment: Alignment.centerLeft,
                     child: PawLoader(size: 22, color: dark ? DS.cream : _ink))
-                : Text(world.homeCode ?? 'Chưa có mã',
+                : Text(world.homeCode ?? l10n.fishNoCodeYet,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -299,8 +300,8 @@ class FishingWorldLobby extends StatelessWidget {
                         color: dark ? DS.white : _ink))),
         Tooltip(
             message: world.homeCode == null
-                ? (world.error ?? 'Lấy mã phòng')
-                : 'Sao chép mã',
+                ? (world.error ?? l10n.fishGetRoomCode)
+                : l10n.fishCopyCode,
             child: IconButton(
                 onPressed: !enabled || world.busy
                     ? null
@@ -320,7 +321,7 @@ class FishingWorldLobby extends StatelessWidget {
         if (world.homeCode != null) ...[
           const SizedBox(width: DS.spaceXs),
           Tooltip(
-              message: 'Sao chép link mời',
+              message: l10n.fishCopyInviteLink,
               child: IconButton(
                   onPressed: enabled
                       ? () => Clipboard.setData(ClipboardData(

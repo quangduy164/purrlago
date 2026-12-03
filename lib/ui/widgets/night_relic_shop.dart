@@ -7,6 +7,7 @@ import '../design.dart';
 import 'night_relic_icon.dart';
 import 'night_relic_stall_painter.dart';
 import 'silver_token_icon.dart';
+import '../../l10n/app_language.dart';
 
 /// Moon-market relic stall between nights. Laid out on the stall painter's
 /// 740×370 canvas and scaled down to fit: wallet and reroll on top, three
@@ -59,13 +60,13 @@ class _NightRelicShopState extends State<NightRelicShop> {
                       child: Stack(clipBehavior: Clip.none, children: [
                         const Positioned.fill(
                             child: CustomPaint(painter: RelicStallPainter())),
-                        const Positioned(
+                        Positioned(
                           left: 170,
                           right: 170,
                           top: 22,
-                          child: Text('CỔ VẬT DƯỚI TRĂNG',
+                          child: Text(l10n.nightMoonlightRelics,
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: const TextStyle(
                                   color: DS.cream,
                                   fontSize: DS.fontTitle,
                                   fontWeight: FontWeight.w900,
@@ -109,7 +110,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
                             onPressed: game.leaveNightShop,
                             icon: const Icon(Icons.arrow_forward_rounded,
                                 size: 18),
-                            label: Text('ĐI TIẾP · ĐÊM ${run.night + 1}',
+                            label: Text(l10n.nightContinueNight(run.night + 1),
                                 style: const TextStyle(
                                     fontSize: DS.fontBody,
                                     fontWeight: FontWeight.w900)),
@@ -130,9 +131,8 @@ class _NightRelicShopState extends State<NightRelicShop> {
                       ]),
                     ),
                     const SizedBox(height: DS.space6),
-                    const Text(
-                        'Mua lại cổ vật đã có để lên bậc · Chạm ô trong túi để xem hoặc bán',
-                        style: TextStyle(
+                    Text(l10n.nightBuyRelicYouOwnTo,
+                        style: const TextStyle(
                             color: DS.nightTextSoft, fontSize: DS.fontCaption)),
                   ]),
                 ),
@@ -169,7 +169,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
     final price = run.rerollPrice;
     final ok = run.silver >= price;
     return Tooltip(
-      message: 'Đổi hàng trên quầy · $price Nguyệt quang',
+      message: l10n.nightRefreshCounterMoonlight(price),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Material(
           color: ok ? DS.gold : DS.nightMuted,
@@ -204,8 +204,8 @@ class _NightRelicShopState extends State<NightRelicShop> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('TÚI',
-                style: TextStyle(
+            Text(l10n.nightBag,
+                style: const TextStyle(
                     color: DS.goldLight,
                     fontSize: DS.fontSmall,
                     fontWeight: FontWeight.w900,
@@ -236,7 +236,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
     final relic = run.relics[index];
     final tier = run.relicLevel(relic);
     return Tooltip(
-      message: '${relic.title} · Bậc $tier/3',
+      message: l10n.nightRelicTier(relic.title, tier),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -273,7 +273,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
   Widget _slotOffer() {
     final ok = run.silver >= NightRun.slotPrice;
     return Tooltip(
-      message: 'Mở thêm 1 ô túi · ${NightRun.slotPrice} Nguyệt quang',
+      message: l10n.nightUnlock1MoreBagSlot(NightRun.slotPrice),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -360,7 +360,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
                             fontSize: DS.fontCaption,
                             fontWeight: FontWeight.w700)),
                   const SizedBox(height: DS.spaceXs),
-                  Text('Mỗi bậc thêm: ${relic.levelPerk}',
+                  Text(l10n.nightEachLevelAdds(relic.levelPerk),
                       style: const TextStyle(
                           color: DS.success,
                           fontSize: DS.fontCaption,
@@ -379,7 +379,7 @@ class _NightRelicShopState extends State<NightRelicShop> {
                       child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text('BÁN +${run.sellPrice(relic)}',
+                            Text(l10n.nightRelicSell(run.sellPrice(relic)),
                                 style: const TextStyle(
                                     fontSize: DS.fontBody,
                                     fontWeight: FontWeight.w900)),
@@ -405,9 +405,9 @@ class _NightRelicShopState extends State<NightRelicShop> {
     final tier = run.relicLevel(relic);
     final combos = relic.comboCards.where(run.has).toList();
     final hint = owned
-        ? 'Lên bậc ${tier + 1}: ${relic.levelPerk}'
+        ? l10n.nightRelicNextTier(tier + 1, relic.levelPerk)
         : combos.isNotEmpty
-            ? 'Ghép ${combos.first.title}'
+            ? l10n.nightPairsWith(combos.first.title)
             : null;
     return Tooltip(
       message: relic.details,
@@ -476,11 +476,11 @@ class _NightRelicShopState extends State<NightRelicShop> {
                   ],
                   Text(
                       bought
-                          ? 'ĐÃ MUA'
+                          ? l10n.nightBought
                           : full
-                              ? 'TÚI ĐẦY'
+                              ? l10n.nightBagFull
                               : owned
-                                  ? 'BẬC ${tier + 1} · $price'
+                                  ? l10n.nightRelicBuyTier(tier + 1, price)
                                   : '$price',
                       style: const TextStyle(
                           fontSize: DS.fontBody, fontWeight: FontWeight.w900)),

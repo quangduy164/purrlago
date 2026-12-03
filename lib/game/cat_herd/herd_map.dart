@@ -7,6 +7,7 @@ import 'herd_traits.dart';
 import 'herd_grandma.dart';
 import 'herd_station.dart';
 import 'herd_farm.dart';
+import '../../l10n/app_language.dart';
 
 export 'herd_market.dart';
 export 'herd_desert.dart';
@@ -30,7 +31,7 @@ enum HerdMapKind {
 /// Layout and terrain tuning shared by the simulation and painters.
 /// Coordinates use fractions of the playable viewport, not pixels.
 class HerdMap {
-  const HerdMap(this.kind, this.name, this.hint, this.color,
+  const HerdMap(this.kind, this.color,
       {required this.route,
       this.walls = const [],
       this.softSand = const [],
@@ -54,7 +55,26 @@ class HerdMap {
       this.geese = const []});
   final HerdMapKind kind;
   final HerdRoute route;
-  final String name, hint;
+  String get name => switch (kind) {
+        HerdMapKind.tutorial => l10n.herdMapTutorial,
+        HerdMapKind.playground => l10n.herdMapPlayground,
+        HerdMapKind.nightMarket => l10n.herdMapNightMarket,
+        HerdMapKind.dunes => l10n.herdMapDunes,
+        HerdMapKind.snow => l10n.herdMapSnow,
+        HerdMapKind.grandma => l10n.herdMapGrandma,
+        HerdMapKind.station => l10n.herdMapStation,
+        HerdMapKind.farm => l10n.herdMapFarm,
+      };
+  String get hint => switch (kind) {
+        HerdMapKind.tutorial => l10n.herdMapTutorialHint,
+        HerdMapKind.playground => l10n.herdMapPlaygroundHint,
+        HerdMapKind.nightMarket => l10n.herdMapNightMarketHint,
+        HerdMapKind.dunes => l10n.herdMapDunesHint,
+        HerdMapKind.snow => l10n.herdMapSnowHint,
+        HerdMapKind.grandma => l10n.herdMapGrandmaHint,
+        HerdMapKind.station => l10n.herdMapStationHint,
+        HerdMapKind.farm => l10n.herdMapFarmHint,
+      };
   final Color color;
   final List<Rect> walls, softSand, slopes, ice, landings, snowPads;
   final List<HerdVendor> vendors;
@@ -102,30 +122,21 @@ class HerdMap {
     station,
     farm
   ];
-  static const tutorial = HerdMap(HerdMapKind.tutorial, 'SÂN TẬP DẪN ĐÀN',
-      'Tập joystick, né các tảng đá và đón đủ 12 bé về nhà.', Color(0xFF8DB6A2),
+  static const tutorial = HerdMap(HerdMapKind.tutorial, Color(0xFF8DB6A2),
       route: HerdRoute.tutorial,
       walls: [
         Rect.fromLTWH(.36, .37, .05, .16),
         Rect.fromLTWH(.54, .52, .055, .17),
         Rect.fromLTWH(.73, .42, .055, .12),
       ]);
-  static const playground = HerdMap(
-      HerdMapKind.playground,
-      'SÂN ĐỒ CHƠI',
-      'Len qua khối gỗ, canh xe chạy vòng và né bóng nảy. Bóng chỉ đẩy lệch đàn, không mất mạng.',
-      Color(0xFF74A46B),
+  static const playground = HerdMap(HerdMapKind.playground, Color(0xFF74A46B),
       route: HerdRoute.playground,
       walls: [
         Rect.fromLTWH(.14, .19, .035, .28),
         Rect.fromLTWH(.14, .19, .325, .035),
         Rect.fromLTWH(.43, .19, .035, .28),
       ]);
-  static const market = HerdMap(
-      HerdMapKind.nightMarket,
-      'PHỐ CHỢ ĐÊM',
-      'Bác bán hàng thấy mèo trong vùng sáng sẽ xua cả đàn. Chờ bác quay đi hoặc đèn lồng tắt rồi lẻn qua.',
-      Color(0xFF8470B4),
+  static const market = HerdMap(HerdMapKind.nightMarket, Color(0xFF8470B4),
       route: HerdRoute.market,
       walls: [
         Rect.fromLTWH(.14, .20, .23, .04),
@@ -146,11 +157,7 @@ class HerdMap {
         Rect.fromLTWH(.43, .17, .33, .27),
         Rect.fromLTWH(.55, .63, .42, .32),
       ]);
-  static const desert = HerdMap(
-      HerdMapKind.dunes,
-      'ĐỒI CÁT',
-      'Nắng làm mèo trong đàn nóng dần; đi qua bóng râm để mát lại. Bão cát có báo trước: nấp sau đá hoặc lều.',
-      Color(0xFFD69C55),
+  static const desert = HerdMap(HerdMapKind.dunes, Color(0xFFD69C55),
       route: HerdRoute.desert,
       walls: [
         Rect.fromLTWH(.13, .25, .10, .09),
@@ -176,11 +183,7 @@ class HerdMap {
         Rect.fromLTWH(.76, .75, .16, .12),
         Rect.fromLTWH(.79, .44, .10, .10),
       ]);
-  static const winter = HerdMap(
-      HerdMapKind.snow,
-      'XỨ TUYẾT',
-      'Băng mỏng trên hồ chỉ chịu được ít mèo: đàn đông đi qua sẽ làm băng nứt vỡ. Làn trượt một chiều đưa đàn đi rất nhanh.',
-      Color(0xFF6AAEC5),
+  static const winter = HerdMap(HerdMapKind.snow, Color(0xFF6AAEC5),
       route: HerdRoute.snow,
       walls: [
         Rect.fromLTWH(.13, .21, .20, .045),
@@ -205,11 +208,7 @@ class HerdMap {
         HerdChute(Rect.fromLTWH(.875, .36, .06, .30), Offset(0, -1)),
       ]);
 
-  static const grandma = HerdMap(
-      HerdMapKind.grandma,
-      'NHÀ BÀ NGOẠI',
-      'Bé Mập không chui lọt cửa mèo. Đồng hồ cúc cu reo sẽ gọi Bé Ngủ Say dậy. Né robot hút bụi!',
-      Color(0xFFC98A6B),
+  static const grandma = HerdMap(HerdMapKind.grandma, Color(0xFFC98A6B),
       route: HerdRoute.grandma,
       walls: [...HerdHouse.walls, ...HerdHouse.furniture],
       catFlaps: HerdHouse.flaps,
@@ -223,11 +222,7 @@ class HerdMap {
         [HerdTrait.curious, HerdTrait.curious],
       ]);
 
-  static const station = HerdMap(
-      HerdMapKind.station,
-      'NHÀ GA TÀU NHỎ',
-      'Tàu dừng mở cửa vài giây: dẫn cả đàn lên toa để qua đường ray hoặc đi nhờ sang ga bên kia. Còi tàu làm Bé Nhát Gan chạy trốn!',
-      Color(0xFF7C9A6B),
+  static const station = HerdMap(HerdMapKind.station, Color(0xFF7C9A6B),
       route: HerdRoute.station,
       walls: [
         HerdStation.hall,
@@ -244,11 +239,7 @@ class HerdMap {
         [HerdTrait.shy, HerdTrait.sleepy],
       ]);
 
-  static const farm = HerdMap(
-      HerdMapKind.farm,
-      'NÔNG TRẠI BÁC BA',
-      'Bé đầu tiên bước lên bàn đạp sẽ ngồi giữ cổng. Bàn đạp chuồng gà chỉ Bé Mập đè nổi. Né đàn ngỗng!',
-      Color(0xFFB7A24E),
+  static const farm = HerdMap(HerdMapKind.farm, Color(0xFFB7A24E),
       route: HerdRoute.farm,
       walls: [
         ...HerdFarm.fences,

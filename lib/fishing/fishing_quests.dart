@@ -11,63 +11,53 @@ import '../collection/fish_collection.dart';
 import '../collection/fish_species.dart';
 import 'fishing_river.dart';
 import 'fishing_shrine.dart';
+import '../l10n/app_language.dart';
 
 /// Main fishing storyline: steps leading to the Sea Cave shrine.
 /// Each step teaches one system on the way. Add a step by adding a row
 /// here and a rule in [FishingQuests.onCatch] / [FishingQuests._doneByState].
 enum FishingQuest {
-  villageFish(
-      'Câu 3 con cá ở Làng', 'Bấm nước để chèo, bấm cần câu để thả câu.', 3,
-      coins: 10),
-  bambooRare(
-      'Câu 1 cá hiếm ở Sông tre',
-      'Chèo tới Sông tre, thử câu cá trê, koi hoặc cá vàng rồi tiếp tục khám phá.',
-      1,
-      coins: 15,
-      bait: 1),
-  activeWater(
-      'Câu ở chỗ nước có cá động',
-      'Đi tiếp đến Rừng ngập mặn, tìm nước sủi bọt hoặc cá quẫy. Điểm cá động ở vùng khác cũng được tính.',
-      1,
-      coins: 15),
-  sell('Bán cá ở chợ cá nổi',
-      'Đi tiếp ra Cửa biển. Bấm chợ nổi để bán cá lấy xu.', 1,
-      bait: 1),
-  findShrine('Tìm đền trong Hang biển',
-      'Hang nằm ở bờ trên Vịnh đá. Chèo vào cửa hang.', 1,
-      coins: 20),
-  exploreWorld(
-      'Khám phá đủ 7 vùng',
-      'Ghé đủ các vùng trên bản đồ, gồm cả Hang biển và Biển rộng. Sau đó bắt đầu tìm 3 cá huyền thoại để hiến tế.',
-      7,
-      coins: 20),
-  nessie(
-      'Câu được Mèo Nessie',
-      'Nessie chỉ cắn câu ở Sông tre. Mồi huyền thoại giúp dễ gặp hơn; câu hụt nhiều lần ở đó chắc chắn sẽ gặp.',
-      1,
-      bait: 1),
-  moonfish(
-      'Câu cá nguyệt quang',
-      'Chỉ cắn câu ban đêm trong Hang biển. Khi kéo, nới dây lúc cá lặn và kéo mạnh lúc cá sáng bạc.',
-      1,
-      bait: 1),
-  seaDragon(
-      'Câu Rồng biển',
-      'Chỉ cắn câu ở Biển rộng. Mồi huyền thoại giúp dễ gặp hơn; khi kéo, nới dây lúc rồng lao.',
-      1,
-      bait: 1),
-  shrine('Hiến đủ 3 loài huyền thoại',
-      'Mang 3 cá huyền thoại tới đền trong Hang biển.', 3,
-      coins: 99999);
+  villageFish(3, coins: 10),
+  bambooRare(1, coins: 15, bait: 1),
+  activeWater(1, coins: 15),
+  sell(1, bait: 1),
+  findShrine(1, coins: 20),
+  exploreWorld(7, coins: 20),
+  nessie(1, bait: 1),
+  moonfish(1, bait: 1),
+  seaDragon(1, bait: 1),
+  shrine(3, coins: 99999);
 
-  const FishingQuest(this.title, this.hint, this.goal,
-      {this.coins = 0, this.bait = 0});
-  final String title, hint;
+  const FishingQuest(this.goal, {this.coins = 0, this.bait = 0});
+  String get title => switch (this) {
+        villageFish => l10n.fishQuestVillageFish,
+        bambooRare => l10n.fishQuestBambooRare,
+        activeWater => l10n.fishQuestActiveWater,
+        sell => l10n.fishQuestSell,
+        findShrine => l10n.fishQuestFindShrine,
+        exploreWorld => l10n.fishQuestExploreWorld,
+        nessie => l10n.fishQuestNessie,
+        moonfish => l10n.fishQuestMoonfish,
+        seaDragon => l10n.fishQuestSeaDragon,
+        shrine => l10n.fishQuestShrine,
+      };
+  String get hint => switch (this) {
+        villageFish => l10n.fishQuestVillageFishHint,
+        bambooRare => l10n.fishQuestBambooRareHint,
+        activeWater => l10n.fishQuestActiveWaterHint,
+        sell => l10n.fishQuestSellHint,
+        findShrine => l10n.fishQuestFindShrineHint,
+        exploreWorld => l10n.fishQuestExploreWorldHint,
+        nessie => l10n.fishQuestNessieHint,
+        moonfish => l10n.fishQuestMoonfishHint,
+        seaDragon => l10n.fishQuestSeaDragonHint,
+        shrine => l10n.fishQuestShrineHint,
+      };
   final int goal, coins, bait;
 
   String get reward => [
-        if (coins > 0) '$coins xu',
-        if (bait > 0) '$bait mồi huyền thoại',
+        if (coins > 0) l10n.fishCoins(coins),
+        if (bait > 0) l10n.fishLegendaryBaitCount(bait),
       ].join(' · ');
 
   /// World point the step asks the player to reach, if any.

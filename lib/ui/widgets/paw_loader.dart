@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flame/game.dart';
 
 import '../design.dart';
+import '../../l10n/app_language.dart';
 
 /// Loading indicator: a little trail of cat paw prints that appear one after
 /// another, as if a cat were walking across the box, then fade and repeat.
@@ -43,7 +44,7 @@ class _PawLoaderState extends State<PawLoader>
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Đang tải',
+        label: l10n.commonLoading,
         child: RepaintBoundary(
           child: SizedBox.square(
             dimension: widget.size,

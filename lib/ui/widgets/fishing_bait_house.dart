@@ -13,6 +13,7 @@ import 'game_surfaces.dart';
 import 'fishing_dialog_kit.dart';
 import '../../audio/game_audio.dart';
 import 'coin_icon.dart';
+import '../../l10n/app_language.dart';
 
 class FishingBaitHouseView extends StatefulWidget {
   const FishingBaitHouseView(
@@ -193,12 +194,11 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
           : await FishCollection.instance.exchangeLegendaryBait();
       if (mounted) {
         if (ok) GameAudio.instance.play(GameSound.rescueMilestone);
-        setState(() => _note = ok
-            ? 'Đã nhận 1 mồi huyền thoại!'
-            : 'Chưa đổi được mồi, hãy thử lại.');
+        setState(() => _note =
+            ok ? l10n.fishGot1LegendaryBait : l10n.fishCouldNotTradeForBait);
       }
     } catch (_) {
-      if (mounted) setState(() => _note = 'Chưa lưu được, hãy thử lại.');
+      if (mounted) setState(() => _note = l10n.fishCouldNotSaveTryAgain);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -221,7 +221,7 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
           FishingDialogHeader(
               icon: Icons.science_rounded,
-              title: 'Nhà pha mồi',
+              title: l10n.fishBaitHouse,
               trailing: FishingCoinPill(coins: CampState.instance.coins),
               onClose: () => Navigator.pop(context)),
           const SizedBox(height: DS.spaceSm),
@@ -233,26 +233,26 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
                 const SizedBox(width: DS.spaceSm),
                 Expanded(
                     child: _offer(
-                        title: 'Đổi cá',
+                        title: l10n.fishTradeFish,
                         price: const SizedBox(
                             width: 50,
                             height: 34,
                             child: CustomPaint(
                                 painter: FishingFishArt(FishSpecies.perch))),
-                        cost: '$cost cá phổ biến',
-                        have: 'Đang có $fishHave cá',
+                        cost: l10n.fishCommonFish(cost),
+                        have: l10n.fishYouHaveFish(fishHave),
                         enough: fishHave >= cost,
-                        button: 'ĐỔI 5 CÁ LẤY 1 MỒI',
+                        button: l10n.fishTrade5FishFor1,
                         onPressed: () => _exchange())),
                 const SizedBox(width: DS.spaceSm),
                 Expanded(
                     child: _offer(
-                        title: 'Mua bằng xu',
+                        title: l10n.fishBuyWithCoins,
                         price: const CoinIcon(size: 40),
-                        cost: '$price xu',
-                        have: 'Đang có $coins xu',
+                        cost: l10n.fishCoins(price),
+                        have: l10n.fishYouHaveCoins(coins),
                         enough: coins >= price,
-                        button: 'MUA 1 MỒI · $price XU',
+                        button: l10n.fishBuy1BaitCoins(price),
                         onPressed: () => _exchange(withCoins: true))),
               ])),
           const SizedBox(height: DS.spaceSm),
@@ -262,7 +262,9 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
                 padding: const EdgeInsets.only(top: DS.spaceSm),
                 child: Text(_note!,
                     style: TextStyle(
-                        color: _note!.startsWith('Đã') ? DS.success : DS.danger,
+                        color: _note == l10n.fishGot1LegendaryBait
+                            ? DS.success
+                            : DS.danger,
                         fontWeight: FontWeight.w800))),
         ])));
   }
@@ -303,8 +305,8 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
                 fontSize: DS.fontSymbol,
                 height: 1.1,
                 fontWeight: FontWeight.w900)),
-        const Text('Mồi huyền thoại',
-            style: TextStyle(
+        Text(l10n.fishLegendaryBait,
+            style: const TextStyle(
                 color: DS.surfaceRaised,
                 fontSize: DS.fontBody,
                 fontWeight: FontWeight.w800)),
@@ -315,16 +317,17 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
             decoration: BoxDecoration(
                 color: DS.glowSoft,
                 borderRadius: BorderRadius.circular(DS.radiusMd)),
-            child: const Text('Cá huyền thoại ×6',
+            child: Text(l10n.fishLegendaryFish6,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                     color: DS.goldLight,
                     fontSize: DS.fontSmall,
                     fontWeight: FontWeight.w800))),
         const SizedBox(height: DS.spaceXs),
-        const Text('1 mồi cho 1 lần câu',
+        Text(l10n.fish1BaitFor1Cast,
             textAlign: TextAlign.center,
-            style: TextStyle(color: DS.chatMuted, fontSize: DS.fontCaption)),
+            style:
+                const TextStyle(color: DS.chatMuted, fontSize: DS.fontCaption)),
       ]));
 
   /// One way to get bait: price, what the player has, and the button.
@@ -384,8 +387,8 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
                 child: ElevatedButton(
                     style: DS.primary,
                     onPressed: _busy || !enough ? null : onPressed,
-                    child:
-                        FittedBox(child: Text(_busy ? 'Đang đổi…' : button)))),
+                    child: FittedBox(
+                        child: Text(_busy ? l10n.fishTrading : button)))),
           ]));
 
   /// Common fish in the basket that can be traded.
@@ -401,9 +404,10 @@ class _BaitHouseDialogState extends State<FishingBaitHouseDialog> {
             const Icon(Icons.shopping_basket_rounded, color: _wood, size: 20),
             const SizedBox(width: DS.spaceSm),
             if (common.isEmpty)
-              const Expanded(
-                  child: Text('Giỏ chưa có cá phổ biến · Câu ở Làng là dễ nhất',
-                      style: TextStyle(color: _wood, fontSize: DS.fontBody)))
+              Expanded(
+                  child: Text(l10n.fishNoCommonFishInBasket,
+                      style:
+                          const TextStyle(color: _wood, fontSize: DS.fontBody)))
             else
               Expanded(
                   child: Padding(

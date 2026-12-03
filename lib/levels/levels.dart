@@ -1,14 +1,23 @@
 import 'level_config.dart';
 import 'level_goal.dart';
 import '../game/world/shelter_map.dart';
+import '../l10n/app_language.dart';
 
 export 'level_goal.dart';
 
 /// A group of levels that introduces one breed and its catch rule, then mixes
 /// it with breeds the player already knows.
 class LevelChapter {
-  const LevelChapter(this.title, this.breed, this.levels);
-  final String title;
+  const LevelChapter(this.breed, this.levels);
+  String get title => switch (levels.first.id) {
+        201 => l10n.campChapterFrontYard,
+        204 => l10n.campChapterFlowerGarden,
+        207 => l10n.campChapterKitchen,
+        210 => l10n.campChapterRooms,
+        213 => l10n.campChapterDarkCorner,
+        216 => l10n.campChapterBigRescue,
+        _ => '',
+      };
 
   /// The breed this chapter teaches; drawn on the chapter header.
   final String breed;
@@ -19,10 +28,9 @@ class LevelChapter {
 // judged on time only) never mix with the new mission stars.
 // Every chapter: an intro level, a twist level, then a boss.
 const levelChapters = <LevelChapter>[
-  LevelChapter('Sân trước', 'orange', [
+  LevelChapter('orange', [
     LevelConfig(
         id: 201,
-        name: 'Làm quen',
         catTypes: ['orange'],
         timeLimit: 0,
         isTutorial: true,
@@ -35,7 +43,6 @@ const levelChapters = <LevelChapter>[
     LevelConfig(
         id: 202,
         map: ShelterMap.yard,
-        name: 'Giàn phơi cá',
         catTypes: ['orange', 'orange', 'orange'],
         timeLimit: 120,
         speedMultiplier: .6,
@@ -47,7 +54,6 @@ const levelChapters = <LevelChapter>[
     LevelConfig(
         id: 203,
         map: ShelterMap.yard,
-        name: 'Mèo cam béo',
         catTypes: ['orange', 'orange', 'orange'],
         timeLimit: 130,
         speedMultiplier: .7,
@@ -59,11 +65,10 @@ const levelChapters = <LevelChapter>[
   ]),
   // Garden: Himalaya hides in flower bushes and only comes out after a few
   // quiet seconds; dropped fish, carried cats and startles nearby are noise.
-  LevelChapter('Vườn hoa', 'himalaya', [
+  LevelChapter('himalaya', [
     LevelConfig(
         id: 204,
         map: ShelterMap.hedge,
-        name: 'Mèo rụt rè',
         catTypes: ['himalaya', 'orange', 'orange'],
         timeLimit: 130,
         speedMultiplier: .65,
@@ -75,7 +80,6 @@ const levelChapters = <LevelChapter>[
     LevelConfig(
         id: 205,
         map: ShelterMap.hedge,
-        name: 'Rón rén',
         catTypes: ['himalaya', 'himalaya', 'orange', 'orange'],
         timeLimit: 140,
         speedMultiplier: .75,
@@ -85,7 +89,6 @@ const levelChapters = <LevelChapter>[
     LevelConfig(
         id: 206,
         map: ShelterMap.hedge,
-        name: 'Himalaya siêu nhát',
         catTypes: ['himalaya', 'himalaya', 'orange'],
         timeLimit: 140,
         speedMultiplier: .8,
@@ -97,12 +100,11 @@ const levelChapters = <LevelChapter>[
   ]),
   // Kitchen: a tray of three dishes; Scottish only eats the dish in its
   // thought bubble, while orange and Himalaya eat anything.
-  LevelChapter('Bếp ăn', 'scottish', [
+  LevelChapter('scottish', [
     LevelConfig(
         id: 207,
         map: ShelterMap.kitchen,
         dishes: true,
-        name: 'Món gì đây?',
         catTypes: ['scottish', 'orange', 'himalaya'],
         timeLimit: 130,
         speedMultiplier: .65,
@@ -116,7 +118,6 @@ const levelChapters = <LevelChapter>[
         id: 208,
         map: ShelterMap.kitchen,
         dishes: true,
-        name: 'Mèo cam ăn chực',
         catTypes: ['scottish', 'scottish', 'orange', 'orange'],
         timeLimit: 140,
         speedMultiplier: .75,
@@ -128,7 +129,6 @@ const levelChapters = <LevelChapter>[
         id: 209,
         map: ShelterMap.kitchen,
         dishes: true,
-        name: 'Scottish sành ăn',
         catTypes: ['scottish', 'scottish', 'himalaya'],
         timeLimit: 150,
         speedMultiplier: .85,
@@ -141,12 +141,11 @@ const levelChapters = <LevelChapter>[
   ]),
   // Playroom: yarn on the tray tires Calico out, but it rolls when dropped
   // and any other cat close to where it stops runs over and bats it away.
-  LevelChapter('Phòng chơi', 'calico', [
+  LevelChapter('calico', [
     LevelConfig(
         id: 210,
         map: ShelterMap.playroom,
         toys: true,
-        name: 'Mèo ham chơi',
         catTypes: ['calico', 'orange', 'scottish'],
         timeLimit: 130,
         speedMultiplier: .65,
@@ -158,7 +157,6 @@ const levelChapters = <LevelChapter>[
         id: 211,
         map: ShelterMap.playroom,
         toys: true,
-        name: 'Len rối',
         catTypes: ['calico', 'calico', 'scottish', 'orange'],
         timeLimit: 140,
         speedMultiplier: .8,
@@ -170,7 +168,6 @@ const levelChapters = <LevelChapter>[
         id: 212,
         map: ShelterMap.playroom,
         toys: true,
-        name: 'Tam thể quậy',
         catTypes: ['calico', 'calico', 'himalaya', 'orange'],
         timeLimit: 150,
         speedMultiplier: .85,
@@ -182,11 +179,10 @@ const levelChapters = <LevelChapter>[
   ]),
   // Attic: dark except for drifting moonbeams. Black cats are only seen in
   // moonlight and only take fish that lies in it; clouds cover the beams.
-  LevelChapter('Góc tối', 'black', [
+  LevelChapter('black', [
     LevelConfig(
         id: 213,
         map: ShelterMap.attic,
-        name: 'Ánh trăng',
         catTypes: ['black', 'orange', 'himalaya'],
         timeLimit: 130,
         speedMultiplier: .65,
@@ -198,7 +194,6 @@ const levelChapters = <LevelChapter>[
     LevelConfig(
         id: 214,
         map: ShelterMap.attic,
-        name: 'Mây che trăng',
         catTypes: ['black', 'black', 'orange', 'scottish'],
         timeLimit: 150,
         speedMultiplier: .75,
@@ -208,7 +203,6 @@ const levelChapters = <LevelChapter>[
     LevelConfig(
         id: 215,
         map: ShelterMap.attic,
-        name: 'Mèo đen bóng ma',
         catTypes: ['black', 'black', 'calico', 'scottish'],
         timeLimit: 160,
         speedMultiplier: .85,
@@ -220,12 +214,11 @@ const levelChapters = <LevelChapter>[
   ]),
   // Finale on a stormy night: water rises from the bottom and there are no
   // beds; a rescue truck parks now and then and takes any cat.
-  LevelChapter('Đại cứu hộ', 'calico', [
+  LevelChapter('calico', [
     LevelConfig(
         id: 216,
         map: ShelterMap.storm,
         flood: .80,
-        name: 'Mưa bão',
         catTypes: [
           'orange',
           'himalaya',
@@ -246,7 +239,6 @@ const levelChapters = <LevelChapter>[
         id: 217,
         map: ShelterMap.storm,
         flood: .60,
-        name: 'Nước dâng',
         catTypes: ['scottish', 'calico', 'black', 'orange', 'himalaya'],
         timeLimit: 160,
         speedMultiplier: .85,
@@ -260,7 +252,6 @@ const levelChapters = <LevelChapter>[
         map: ShelterMap.storm,
         flood: .72,
         bossParade: true,
-        name: 'Cả nhà trùm',
         catTypes: ['orange', 'himalaya', 'scottish', 'calico', 'black'],
         timeLimit: 240,
         speedMultiplier: .9,
@@ -284,7 +275,6 @@ int? levelNumber(LevelConfig level) {
 
 const infiniteLevel = LevelConfig(
     id: 99,
-    name: 'Ca trực đêm',
     catTypes: ['orange', 'himalaya', 'scottish', 'calico', 'black'],
     timeLimit: 0,
     speedMultiplier: .8,
@@ -300,7 +290,6 @@ LevelConfig tutorialLevelFor(String type) => type == 'orange'
     : LevelConfig(
         id: 100 +
             const ['himalaya', 'scottish', 'calico', 'black'].indexOf(type),
-        name: 'Tập bắt mèo',
         catTypes: [type],
         timeLimit: 0,
         isTutorial: true,
@@ -322,6 +311,27 @@ LevelConfig? requiredCatchTutorial(LevelConfig level, Map<String, int> stars) {
     if (!learned) return tutorial;
   }
   return null;
+}
+
+/// Night shift opens after every level of the fifth catch chapter is won.
+const nightShiftChapter = 4;
+
+/// Completed levels in the gate chapter, for the home-screen unlock popup.
+int nightShiftProgress(Map<String, int> stars) =>
+    nightShiftChapter >= levelChapters.length
+        ? 0
+        : levelChapters[nightShiftChapter]
+            .levels
+            .where((level) => (stars['${level.id}'] ?? 0) > 0)
+            .length;
+
+/// A previous night-shift record also keeps access, so an update never locks
+/// out a player who was already using the mode.
+bool nightShiftUnlocked(Map<String, int> stars, {required int bestNight}) {
+  if (bestNight > 0) return true;
+  if (nightShiftChapter >= levelChapters.length) return true;
+  final chapter = levelChapters[nightShiftChapter];
+  return nightShiftProgress(stars) == chapter.levels.length;
 }
 
 /// Winning is one star; each met goal adds one.

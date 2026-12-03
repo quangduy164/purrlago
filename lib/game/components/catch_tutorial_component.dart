@@ -7,6 +7,7 @@ import '../cats/cat_breed.dart';
 import '../cats/cat_catch_rule.dart';
 import 'cat_component.dart';
 import 'shelter_zone_component.dart';
+import '../../l10n/app_language.dart';
 
 /// Guided hints for a practice round: one caption plus an animated arrow or
 /// ring that shows exactly what to do next for this breed.
@@ -46,39 +47,39 @@ class CatchTutorialComponent extends PositionComponent {
     var ring = false;
     if (fed) {
       text = type == 'orange'
-          ? 'Mèo cam no bụng ngủ khò rồi! Giữ và kéo mèo vào ổ'
+          ? l10n.campOrangeCatIsFullAnd
           : type == 'calico'
-              ? 'Tam thể chơi mệt rồi! Giữ và kéo mèo vào ổ'
-              : 'Thanh xanh hiện rồi! Giữ và kéo $name vào ổ';
+              ? l10n.campCalicoIsTiredFromPlaying
+              : l10n.campGreenBarIsUpHold(name);
       final bed = shelter();
       from = center;
       to = bed.position + Vector2(bed.size.x * .5, bed.size.y * .45);
     } else if (approaching) {
-      text = '$name đang đến ăn cá…';
+      text = l10n.campIsComingToEatFish(name);
     } else {
       switch (type) {
         case 'himalaya':
-          text = 'Himalaya nhút nhát: thả cá NGOÀI vòng tròn, xa mèo ra';
+          text = l10n.campShyHimalayanDropFishOutside;
           _drawShyZone(canvas, center);
           from = bottom;
           to = center + Vector2(-CatCatchRule.shyDistance - 50, 50);
         case 'scottish':
           text = kitten.meals == 0
-              ? 'Scottish kén ăn: cho mèo ăn 2 con cá'
-              : 'Mới ${kitten.meals}/2 thôi! Thả thêm 1 con cá nữa';
+              ? l10n.campPickyScottishFeedCat2
+              : l10n.campOnly2Drop1More(kitten.meals);
           from = bottom;
           to = center;
         case 'calico':
-          text = 'Tam thể không thèm cá! Chạm vào mèo 3 lần '
-              '(${kitten.playTaps}/${CatCatchRule.calicoTaps})';
+          text = l10n.campCalicoWantsPlay(
+              kitten.playTaps, CatCatchRule.calicoTaps);
           to = center;
           ring = true;
         case 'black':
-          text = 'Mèo đen cô độc: chỉ ăn cá ở chỗ không có mèo khác';
+          text = l10n.campLonelyBlackCatOnlyEats;
           from = bottom;
           to = center + Vector2(0, 40);
         default:
-          text = 'Mèo cam ham ăn: kéo cá ở dưới đến cạnh mèo để cho ăn';
+          text = l10n.campHungryOrangeCatDragFish;
           from = bottom;
           to = center;
       }

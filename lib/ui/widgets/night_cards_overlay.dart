@@ -7,6 +7,7 @@ import '../../game/night_shift/night_relics.dart';
 import '../design.dart';
 import 'night_card_icons.dart';
 import 'silver_token_icon.dart';
+import '../../l10n/app_language.dart';
 
 /// Compact three-choice draft; long-press reveals the complete combo text.
 class NightCardsOverlay extends StatefulWidget {
@@ -61,14 +62,15 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       Row(children: [
                         Expanded(
-                            child: Text('CHỌN THẺ · QUA ĐÊM ${run.night}',
+                            child: Text(
+                                l10n.nightPickCardNightCleared(run.night),
                                 style: const TextStyle(
                                     color: DS.cream,
                                     fontSize: DS.fontTitle,
                                     fontWeight: FontWeight.w900))),
                         const SilverTokenIcon(size: 23),
                         const SizedBox(width: DS.spaceXs),
-                        Text('+${run.lastSilverReward} · Ví ${run.silver}',
+                        Text(l10n.nightWallet(run.lastSilverReward, run.silver),
                             style: const TextStyle(
                                 color: DS.cream,
                                 fontSize: DS.fontBody,
@@ -78,25 +80,27 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                       Row(children: [
                         Expanded(
                             child: Text(
-                                'Đêm tới: ${run.mapFor(run.night + 1).title}',
+                                l10n.nightNextNight(
+                                    run.mapFor(run.night + 1).title),
                                 style: const TextStyle(
                                     color: DS.gold, fontSize: DS.fontBody))),
                         if (run.night.isEven)
-                          const Text('Chọn xong ghé cửa hàng',
-                              style: TextStyle(
+                          Text(l10n.nightVisitShopAfterPicking,
+                              style: const TextStyle(
                                   color: DS.cream, fontSize: DS.fontCaption)),
                       ]),
                       const SizedBox(height: DS.spaceMd),
                       if (game.cardOffer.isEmpty) ...[
-                        const Padding(
-                            padding: EdgeInsets.symmetric(vertical: DS.spaceXl),
-                            child: Text('Đã nâng tối đa mọi thẻ.',
-                                style: TextStyle(color: DS.cream))),
+                        Padding(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: DS.spaceXl),
+                            child: Text(l10n.nightEveryCardIsFullyUpgraded,
+                                style: const TextStyle(color: DS.cream))),
                         ElevatedButton.icon(
                             onPressed:
                                 _canChoose ? game.continueWithoutCard : null,
                             icon: const Icon(Icons.arrow_forward_rounded),
-                            label: const Text('TIẾP TỤC')),
+                            label: Text(l10n.commonContinue)),
                       ] else
                         Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -108,8 +112,8 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                         Expanded(
                             child: Text(
                                 _canChoose
-                                    ? 'Chọn 1 thẻ · Giữ thẻ để xem chi tiết'
-                                    : 'Xem thẻ trước · Mở chọn sau 2 giây',
+                                    ? l10n.nightPick1CardHoldCard
+                                    : l10n.nightPreviewCardsPickingOpensIn,
                                 style: const TextStyle(
                                     color: DS.cream,
                                     fontSize: DS.fontCaption))),
@@ -117,7 +121,7 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                           Tooltip(
                               message: taken.join('\n'),
                               child: Text(
-                                  'Bộ thẻ: ${run.cards.length} · Giữ để xem',
+                                  l10n.nightDeckHoldToView(run.cards.length),
                                   style: const TextStyle(
                                       color: DS.cream,
                                       fontSize: DS.fontCaption))),
@@ -145,8 +149,8 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
     final details = [
       card.title,
       card.perk,
-      if (card.cost != null) 'Đổi lại: ${card.cost}',
-      if (card.paysOnPick) 'Chọn ngay: +${NightCard.mapCardBonus} Nguyệt quang',
+      if (card.cost != null) l10n.nightTradeOff(card.cost!),
+      if (card.paysOnPick) l10n.nightPickNowMoonlight(NightCard.mapCardBonus),
       for (final relic in combos) '${relic.title}: ${relic.cardCombos[card]}',
       if (card.comboHint != null) card.comboHint!,
     ].join('\n');
@@ -179,10 +183,10 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                 children: [
                   Text(
                       deal
-                          ? 'GIAO KÈO'
+                          ? l10n.nightDeal
                           : card.map != null
-                              ? 'THẺ BẢN ĐỒ'
-                              : 'DÙNG CHUNG',
+                              ? l10n.nightMapCard
+                              : l10n.nightGeneral,
                       style: TextStyle(
                           color: deal ? DS.gold : DS.soft,
                           fontSize: DS.fontMicro,
@@ -219,17 +223,18 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                                       fontWeight: FontWeight.w800)),
                               if (card.paysOnPick) ...[
                                 const SizedBox(height: DS.spaceXs),
-                                const Text(
-                                    'Chọn ngay: +${NightCard.mapCardBonus} Nguyệt quang',
+                                Text(
+                                    l10n.nightPickNowMoonlight(
+                                        NightCard.mapCardBonus),
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                         color: DS.goldEdge,
                                         fontSize: DS.fontCaption,
                                         fontWeight: FontWeight.w800)),
                               ],
                               if (card.cost != null) ...[
                                 const SizedBox(height: DS.spaceXs),
-                                Text('Đổi lại: ${card.cost}',
+                                Text(l10n.nightTradeOff(card.cost!),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                         color: DS.chatError,
@@ -262,10 +267,13 @@ class _NightCardsOverlayState extends State<NightCardsOverlay> {
                       Expanded(
                           child: Text(
                               combo != null
-                                  ? '${run.relics.contains(combo) ? 'Đang ghép' : 'Ghép'} ${combo.title}'
+                                  ? run.relics.contains(combo)
+                                      ? l10n.nightPairingWith(combo.title)
+                                      : l10n.nightPairsWith(combo.title)
                                   : card.comboHint != null
-                                      ? 'Có combo · Giữ để xem'
-                                      : 'Đã chọn ${run.count(card)}/${card.limit}',
+                                      ? l10n.nightHasComboHoldToView
+                                      : l10n.nightPicked(
+                                          run.count(card), card.limit),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

@@ -5,6 +5,7 @@ import '../../collection/fish_species.dart';
 import 'fishing_fish_art.dart';
 import '../design.dart';
 import 'game_surfaces.dart';
+import '../../l10n/app_language.dart';
 
 /// Fish journal: tabbed grid on the left, details of the picked entry on
 /// the right. Undiscovered entries show as silhouettes named "???".
@@ -248,7 +249,7 @@ class _RarityTag extends StatelessWidget {
             Icon(Icons.star_rounded, size: 11, color: foreground),
           const SizedBox(width: DS.spaceXs),
         ],
-        Text(fish.rarity,
+        Text(fish.rarityLabel,
             style: TextStyle(
                 color: fish.isJunk || level == 0 ? DS.white : foreground,
                 fontSize: DS.fontCaption,
@@ -261,8 +262,8 @@ class _RarityTag extends StatelessWidget {
 
 /// Nocturnal species receive the regional night-time weight bonus.
 (IconData, String) _biteTime(FishSpecies fish) => fish.nightActive
-    ? (Icons.bedtime_rounded, 'Ban đêm nhiều hơn')
-    : (Icons.schedule_rounded, 'Cả ngày lẫn đêm');
+    ? (Icons.bedtime_rounded, l10n.fishMoreAtNight)
+    : (Icons.schedule_rounded, l10n.fishDayAndNight);
 
 class _FishCollectionDialogState extends State<FishCollectionDialog> {
   bool _junkTab = false;
@@ -276,8 +277,8 @@ class _FishCollectionDialogState extends State<FishCollectionDialog> {
     if (!junk) {
       entries.sort((a, b) {
         final region = FishSpecies.habitats
-            .indexOf(a.habitat)
-            .compareTo(FishSpecies.habitats.indexOf(b.habitat));
+            .indexOf(a.habitatVi)
+            .compareTo(FishSpecies.habitats.indexOf(b.habitatVi));
         if (region != 0) return region;
         final rarity = _rarityLevel(a).compareTo(_rarityLevel(b));
         return rarity != 0 ? rarity : a.index.compareTo(b.index);
@@ -344,7 +345,7 @@ class _FishCollectionDialogState extends State<FishCollectionDialog> {
               const Icon(Icons.menu_book_rounded,
                   color: DS.goldEdge, size: DS.iconLg),
               const SizedBox(width: DS.spaceSm),
-              const Text('BỘ SƯU TẬP', style: DS.title),
+              Text(l10n.fishCollection, style: DS.title),
               const Spacer(),
               _Tabs(
                   junk: _junkTab,
@@ -352,7 +353,7 @@ class _FishCollectionDialogState extends State<FishCollectionDialog> {
                   junkFound: '${_found(true)}/${_of(true).length}',
                   onChanged: _switchTab),
               IconButton(
-                tooltip: 'Đóng bộ sưu tập',
+                tooltip: l10n.fishCloseCollection,
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.close_rounded, size: DS.iconMd),
               ),
@@ -378,7 +379,7 @@ class _FishCollectionDialogState extends State<FishCollectionDialog> {
                             const Icon(Icons.place_rounded,
                                 size: 15, color: DS.goldEdge),
                             const SizedBox(width: DS.spaceXs),
-                            Text(region,
+                            Text(FishSpecies.habitatLabel(region),
                                 style: const TextStyle(
                                     color: DS.ink,
                                     fontSize: DS.fontBody,
@@ -386,7 +387,7 @@ class _FishCollectionDialogState extends State<FishCollectionDialog> {
                           ]),
                         )),
                         _grid(_entries
-                            .where((fish) => fish.habitat == region)
+                            .where((fish) => fish.habitatVi == region)
                             .toList()),
                       ],
                   ],
@@ -431,8 +432,9 @@ class _Tabs extends StatelessWidget {
             borderRadius: BorderRadius.circular(DS.radiusMd),
             border: Border.all(color: DS.borderMedium)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          _segment('Cá', fishFound, !junk, () => onChanged(false)),
-          _segment('Đồ thất lạc', junkFound, junk, () => onChanged(true)),
+          _segment(l10n.commonFish, fishFound, !junk, () => onChanged(false)),
+          _segment(
+              l10n.fishLostItemShort, junkFound, junk, () => onChanged(true)),
         ]),
       );
 
@@ -578,35 +580,29 @@ class _DetailPanel extends StatelessWidget {
   final VoidCallback? onShowFish;
 
   String get _note => switch (fish) {
-        FishSpecies.goby => 'Nhỏ nhắn, giật dây từng nhịp ngắn trong rễ đước.',
-        FishSpecies.mudskipper => 'Mắt lồi ngộ nghĩnh, quẫy nhanh ở bãi bùn.',
-        FishSpecies.grouper => 'Thân đốm, kéo chậm nhưng rất lì trong vịnh đá.',
-        FishSpecies.butterflyfish => 'Vây vàng như cánh bướm, bơi lượn sát đá.',
-        FishSpecies.cavefish =>
-          'Màu nhạt, mắt tiêu giảm. Thỉnh thoảng lặn sâu.',
-        FishSpecies.lanternfish => 'Chấm sáng xanh trong hang, bơi theo vòng.',
-        FishSpecies.perch => 'Nhanh nhẹn, hay giật dây liên tục.',
-        FishSpecies.tilapia => 'Hiền lành, hợp với người mới câu.',
-        FishSpecies.carp => 'Khoẻ và lì, kéo chậm nhưng mạnh.',
-        FishSpecies.catfish =>
-          'Bọt nổi báo sắp lặn. Nới dây, chờ cá nổi mới kéo.',
-        FishSpecies.koi => 'Lượn vòng. Vuốt ngược mũi tên để ghìm thuyền.',
-        FishSpecies.goldfish => 'Nhỏ xíu mà lượn rất nhanh.',
-        FishSpecies.catMew =>
-          'Chỉ cắn câu ở Sông tre. Lùi ngược bất ngờ, nhớ nới dây.',
-        FishSpecies.seaDragon =>
-          'Chỉ cắn câu ở Biển rộng. Lao mạnh từng đợt, nhớ nới dây.',
-        FishSpecies.moonfish =>
-          'Chỉ cắn câu ban đêm trong Hang biển. Kéo mạnh lúc cá sáng bạc.',
-        FishSpecies.sardine => 'Cá biển nhỏ, đi theo đàn và khá dễ câu.',
-        FishSpecies.mackerel => 'Nới dây lúc lao nhanh. Kéo khi cá dừng nghỉ.',
-        FishSpecies.clownfish => 'Áo sọc cam trắng, lượn zíc zắc ở biển.',
-        FishSpecies.pufferfish =>
-          'Phồng lên thì ngừng kéo. Xẹp xuống hãy thu dây.',
-        FishSpecies.flipFlop => 'Ai đó làm rơi khi lội suối.',
-        FishSpecies.oldBoot => 'Đã cũ nhưng vẫn còn nguyên đế.',
-        FishSpecies.tinCan => 'Nhớ nhặt rác giúp hồ sạch nhé.',
-        FishSpecies.seashell => 'Nhặt trên bãi cát của đảo, mỗi ngày 6 chiếc.',
+        FishSpecies.goby => l10n.fishSmallTugsInShortBursts,
+        FishSpecies.mudskipper => l10n.fishGoggleEyedAndCuteDarts,
+        FishSpecies.grouper => l10n.fishSpottedBodySlowButStubborn,
+        FishSpecies.butterflyfish => l10n.fishFinsYellowAsButterflyWings,
+        FishSpecies.cavefish => l10n.fishPaleWithTinyEyesDives,
+        FishSpecies.lanternfish => l10n.fishGlowingBlueDotsInCave,
+        FishSpecies.perch => l10n.fishQuickTugsLineAgainAnd,
+        FishSpecies.tilapia => l10n.fishGentleGoodForNewAnglers,
+        FishSpecies.carp => l10n.fishStrongAndStubbornSlowBut,
+        FishSpecies.catfish => l10n.fishRisingBubblesMeanDiveGive,
+        FishSpecies.koi => l10n.fishSwimsInCirclesSwipeAgainst,
+        FishSpecies.goldfish => l10n.fishTinyButVeryFast,
+        FishSpecies.catMew => l10n.fishOnlyBitesOnBambooRiver,
+        FishSpecies.seaDragon => l10n.fishOnlyBitesInOpenSea,
+        FishSpecies.moonfish => l10n.fishOnlyBitesAtNightIn,
+        FishSpecies.sardine => l10n.fishSmallSeaFishInSchools,
+        FishSpecies.mackerel => l10n.fishGiveSlackWhenItDashes,
+        FishSpecies.clownfish => l10n.fishOrangeAndWhiteStripesZigzags,
+        FishSpecies.pufferfish => l10n.fishStopReelingWhenItPuffs,
+        FishSpecies.flipFlop => l10n.fishSomeoneDroppedItWadingStream,
+        FishSpecies.oldBoot => l10n.fishOldButSoleIsStill,
+        FishSpecies.tinCan => l10n.fishRememberToPickUpLitter,
+        FishSpecies.seashell => l10n.fishPickedUpOnIslandBeach,
       };
 
   @override
@@ -671,7 +667,7 @@ class _DetailPanel extends StatelessWidget {
                           Positioned(
                               left: 8,
                               bottom: 4,
-                              child: Text('Đã câu ×$count',
+                              child: Text(l10n.fishCaught(count),
                                   style: const TextStyle(
                                       color: DS.ink,
                                       fontSize: DS.fontCaption,
@@ -694,15 +690,15 @@ class _DetailPanel extends StatelessWidget {
                                 const Icon(Icons.emoji_events_rounded,
                                     size: 21, color: DS.goldEdge),
                                 const SizedBox(width: DS.spaceSm),
-                                const Expanded(
-                                    child: Text('KỶ LỤC',
-                                        style: TextStyle(
+                                Expanded(
+                                    child: Text(l10n.fishRecord,
+                                        style: const TextStyle(
                                             color: DS.label,
                                             fontSize: DS.fontCaption,
                                             fontWeight: FontWeight.w800))),
                                 Text(
                                     locked || heaviest == null
-                                        ? 'Chưa cân'
+                                        ? l10n.fishNotWeighed
                                         : formatFishWeight(heaviest!),
                                     style: const TextStyle(
                                         color: DS.ink,
@@ -713,31 +709,29 @@ class _DetailPanel extends StatelessWidget {
                         ],
                         _InfoRow(
                             icon: Icons.place_rounded,
-                            label: 'Khu vực',
+                            label: l10n.fishArea,
                             value: fish.nightOnly
-                                ? '${fish.habitat} · ban đêm'
+                                ? l10n.fishHabitatNight(fish.habitat)
                                 : fish.habitat),
                         const SizedBox(height: DS.spaceXs),
                         _InfoRow(
                             icon: timeIcon,
-                            label: fish.isJunk ? 'Hay gặp' : 'Hay cắn',
+                            label:
+                                fish.isJunk ? l10n.fishOftenIn : l10n.fishBites,
                             value: timeText),
                         if (!fish.isJunk && !compact) ...[
                           const SizedBox(height: DS.spaceXs),
                           _Pips(
-                              label: 'Sức kéo',
+                              label: l10n.fishPull,
                               value: locked ? 0 : fish.pullStrength / 1.6),
                           const SizedBox(height: DS.spaceXs),
                           _Pips(
-                              label: 'Tốc độ',
+                              label: l10n.fishSpeed,
                               value: locked ? 0 : fish.movementSpeed / 1.7),
                         ],
                         if (!compact) ...[
                           const SizedBox(height: DS.spaceXs),
-                          Text(
-                              locked
-                                  ? 'Chưa câu được. Ghé khu vực này để tìm nhé!'
-                                  : _note,
+                          Text(locked ? l10n.fishNotCaughtYetVisitThis : _note,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -754,7 +748,9 @@ class _DetailPanel extends StatelessWidget {
                                   onPressed: locked ? null : onShowFish,
                                   icon: const ShowFishIcon(size: 22),
                                   label: Text(
-                                      locked ? 'Chưa câu được' : 'Giơ cá lên',
+                                      locked
+                                          ? l10n.fishNotCaughtYet
+                                          : l10n.fishShowOffFish,
                                       style: const TextStyle(
                                           fontSize: DS.fontBody,
                                           fontWeight: FontWeight.w800)))),

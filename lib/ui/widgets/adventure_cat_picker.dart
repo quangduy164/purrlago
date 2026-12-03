@@ -10,6 +10,7 @@ import 'paw_loader.dart';
 import 'game_glyphs.dart';
 import 'round_button.dart';
 import 'skill_glyphs.dart';
+import '../../l10n/app_language.dart';
 
 /// Previewing a breed never starts the game; only the main action commits it.
 class AdventureCatPicker extends StatefulWidget {
@@ -71,10 +72,10 @@ class _AdventureCatPickerState extends State<AdventureCatPicker> {
                   onPressed: _starting ? null : widget.onHome,
                   size: 40,
                 ),
-                const Expanded(
-                  child: Text('CHỌN MÈO',
+                Expanded(
+                  child: Text(l10n.advChooseCat,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                           color: DS.cream,
                           fontSize: DS.fontTitle,
                           fontWeight: FontWeight.w900,
@@ -174,11 +175,11 @@ class _AdventureCatPickerState extends State<AdventureCatPicker> {
     final breed = _selected;
     final color = breed.homeSkill.color;
     final (role, hint) = switch (breed.id) {
-      'black' => ('BÓNG TỐI', 'Dịch chuyển linh hoạt, đánh lạc hướng đối thủ.'),
-      'himalaya' => ('BĂNG GIÁ', 'Đóng băng vật cản, mở lối qua suối.'),
-      'scottish' => ('PHÒNG THỦ', 'Đỡ đòn, đẩy lùi và phản công.'),
-      'calico' => ('HỖ TRỢ', 'Hồi phục, hút vật phẩm và gọi sấm sét.'),
-      _ => ('HỎA LỰC', 'Bứt tốc và dùng lửa phá chướng ngại.'),
+      'black' => (l10n.advRoleShadow, l10n.advRoleShadowInfo),
+      'himalaya' => (l10n.advRoleFrost, l10n.advRoleFrostInfo),
+      'scottish' => (l10n.advRoleDefense, l10n.advRoleDefenseInfo),
+      'calico' => (l10n.advRoleSupport, l10n.advRoleSupportInfo),
+      _ => (l10n.advRoleFirepower, l10n.advRoleFirepowerInfo),
     };
     final skills = [
       (
@@ -269,7 +270,7 @@ class _AdventureCatPickerState extends State<AdventureCatPicker> {
             ]),
           ),
           const SizedBox(height: DS.spaceXs),
-          Text(_loadFailed ? 'Không tải được mèo. Hãy thử lại.' : 'BỘ KỸ NĂNG',
+          Text(_loadFailed ? l10n.advLoadCatsFailed : l10n.advSkillSet,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -324,7 +325,8 @@ class _AdventureCatPickerState extends State<AdventureCatPicker> {
                       icon: _starting
                           ? const PawLoader(size: 20, color: DS.ink)
                           : const Icon(Icons.play_arrow_rounded, size: 23),
-                      label: Text(_starting ? 'ĐANG TẢI' : 'BẮT ĐẦU',
+                      label: Text(
+                          _starting ? l10n.advLoading : l10n.commonStart,
                           style: const TextStyle(
                               color: DS.ink,
                               fontFamily: 'Nunito',
@@ -341,8 +343,8 @@ class _AdventureCatPickerState extends State<AdventureCatPicker> {
           String label, SkillGlyph glyph, Color color, double cooldown,
           {required bool main}) =>
       Tooltip(
-        message:
-            '$label · Hồi chiêu ${cooldown.toString().replaceAll('.0', '')} giây',
+        message: l10n.advSkillCooldown(
+            label, cooldown.toString().replaceAll('.0', '')),
         child: Container(
           padding: const EdgeInsets.symmetric(
               horizontal: DS.spaceXs, vertical: DS.spaceXs),
@@ -375,7 +377,10 @@ class _AdventureCatPickerState extends State<AdventureCatPicker> {
                         height: 1.15,
                         fontWeight: FontWeight.w800)),
                 Text(
-                    '${main ? 'Chiêu chính · ' : ''}${cooldown.toString().replaceAll('.0', '')}s',
+                    [
+                      if (main) l10n.advMainSkillPrefix,
+                      '${cooldown.toString().replaceAll('.0', '')}s'
+                    ].join(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

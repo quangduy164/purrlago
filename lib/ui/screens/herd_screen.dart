@@ -10,6 +10,7 @@ import '../widgets/round_button.dart';
 import '../widgets/game_glyphs.dart';
 import '../../camp/camp_state.dart';
 import '../../game/cat_herd/herd_map.dart';
+import '../../l10n/app_language.dart';
 
 class HerdScreen extends StatefulWidget {
   const HerdScreen({super.key});
@@ -27,8 +28,10 @@ class _HerdScreenState extends State<HerdScreen> with WidgetsBindingObserver {
         onTutorialCompleted: CampState.instance.completeHerdTutorial,
         introSeen: CampState.instance.herdIntroSeen,
         onIntroSeen: CampState.instance.markHerdIntroSeen,
-        onMapWon: (map) =>
-            CampState.instance.markHerdMapCleared(map.kind.name));
+        onMapWon: (map) async {
+          await CampState.instance.markHerdMapCleared(map.kind.name);
+          return await CampState.instance.addCoins(100) ? 100 : 0;
+        });
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -72,7 +75,7 @@ class _HerdScreenState extends State<HerdScreen> with WidgetsBindingObserver {
                             alignment: Alignment.topLeft,
                             child: RoundButton(
                                 glyph: GameGlyph.home,
-                                tooltip: 'Về Trang chủ',
+                                tooltip: l10n.commonBackToHome,
                                 onPressed: () => Navigator.pop(context)))),
                   ),
               'maps': (context, game) => HerdMapSelect(
@@ -84,6 +87,7 @@ class _HerdScreenState extends State<HerdScreen> with WidgetsBindingObserver {
                   HerdTraitIntro(map: game.round.map, onStart: game.closeIntro),
               'result': (context, game) => HerdResultOverlay(
                     round: game.round,
+                    coinReward: game.roundCoinReward,
                     onReplay: game.restart,
                     onMap: game.showMaps,
                     onHome: () => Navigator.pop(context),

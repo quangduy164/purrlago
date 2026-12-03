@@ -7,6 +7,7 @@ import 'package:flutter/painting.dart';
 import '../fishing/fishing_boat.dart';
 import '../fishing/fishing_player.dart';
 import 'fishing_peer.dart';
+import '../l10n/app_language.dart';
 
 /// The driver's presence owns movement; this record reserves its one rear seat.
 class FishingBoatRide {
@@ -40,6 +41,7 @@ class FishingBoatRides extends ChangeNotifier {
     }
     return _activeCache!;
   }
+
   FishingBoatRide? get ownPassenger => active
       .where((r) => r.driver == uid && r.driverConnection == connection)
       .firstOrNull;
@@ -143,7 +145,7 @@ class FishingBoatRides extends ChangeNotifier {
     }, onError: (Object e) {
       if (_disposed || epoch != _epoch) return;
       ready = false;
-      error = 'Chưa kết nối ghế thuyền. Cần áp dụng Rules mới của game.';
+      error = l10n.fishBoatSeatsAreNotConnected;
       debugPrint('Fishing boat seats: $e');
       _notify();
     });
@@ -153,7 +155,7 @@ class FishingBoatRides extends ChangeNotifier {
     if (busy || passengerRide != null || driver == uid) return false;
     final root = _root, player = uid, session = connection;
     if (!ready || root == null || player == null || session == null) {
-      error = 'Chưa kết nối ghế thuyền. Cần áp dụng Rules mới của game.';
+      error = l10n.fishBoatSeatsAreNotConnected;
       _notify();
       return false;
     }
@@ -192,7 +194,7 @@ class FishingBoatRides extends ChangeNotifier {
       } on TimeoutException {
         // A timeout cannot cancel a transaction. Retain the single-flight lock
         // and clean a late commit instead of leaving an invisible occupied seat.
-        error = 'Kết nối chậm, chưa lên thuyền được.';
+        error = l10n.fishSlowConnectionCouldNotBoard;
         _notify();
         final late = await write;
         if (late.committed) await _remove(ref);
@@ -200,7 +202,7 @@ class FishingBoatRides extends ChangeNotifier {
       }
       if (!result.committed) {
         aborted = true;
-        error = 'Ghế sau đã có người ngồi.';
+        error = l10n.fishBackSeatIsTaken;
         return false;
       }
       if (_disposed || epoch != _epoch) {
@@ -214,8 +216,7 @@ class FishingBoatRides extends ChangeNotifier {
       return true;
     } catch (e) {
       if (!_disposed && epoch == _epoch) {
-        error =
-            'Chưa lên được thuyền. Ghế có thể đã đầy hoặc Rules chưa cập nhật.';
+        error = l10n.fishCouldNotBoardSeatMay;
         debugPrint('Fishing boat boarding: $e');
       }
       return false;

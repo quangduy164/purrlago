@@ -1,5 +1,6 @@
 import '../collection/fish_species.dart';
 import 'fishing_river.dart';
+import '../l10n/app_language.dart';
 
 /// Land style used by scenery and the minimap.
 enum FishingLand { village, bamboo, mangrove, beach, rocky }
@@ -10,7 +11,7 @@ enum FishingLand { village, bamboo, mangrove, beach, rocky }
 /// The cave is an optional inlet inside the rocky bay: it has no x range of
 /// its own and is detected by [FishingRiver.caveBlend].
 enum FishingRegion {
-  village('Làng', 0, FishingRiver.sectionLength, FishingLand.village, {
+  village(0, FishingRiver.sectionLength, FishingLand.village, {
     FishSpecies.perch: 30.0,
     FishSpecies.tilapia: 30.0,
     FishSpecies.carp: 26.0,
@@ -19,7 +20,7 @@ enum FishingRegion {
     FishSpecies.flipFlop: 3.0,
     FishSpecies.tinCan: 2.0,
   }),
-  bamboo('Sông tre', FishingRiver.sectionLength, FishingRiver.mangroveStart,
+  bamboo(FishingRiver.sectionLength, FishingRiver.mangroveStart,
       FishingLand.bamboo, {
     FishSpecies.carp: 24.0,
     FishSpecies.perch: 16.0,
@@ -30,8 +31,8 @@ enum FishingRegion {
     FishSpecies.oldBoot: 4.0,
     FishSpecies.tinCan: 3.0,
   }),
-  mangrove('Rừng ngập mặn', FishingRiver.mangroveStart, FishingRiver.seaStart,
-      FishingLand.mangrove, {
+  mangrove(
+      FishingRiver.mangroveStart, FishingRiver.seaStart, FishingLand.mangrove, {
     FishSpecies.goby: 45.0,
     FishSpecies.mudskipper: 22.0,
     FishSpecies.tilapia: 15.0,
@@ -39,9 +40,9 @@ enum FishingRegion {
     FishSpecies.pufferfish: 3.0,
     FishSpecies.tinCan: 3.0,
   }),
-  coast('Cửa biển', FishingRiver.seaStart, FishingRiver.rockyBayStart,
-      FishingLand.beach, _seaFish),
-  rockyBay('Vịnh đá', FishingRiver.rockyBayStart, FishingRiver.openSeaStart,
+  coast(FishingRiver.seaStart, FishingRiver.rockyBayStart, FishingLand.beach,
+      _seaFish),
+  rockyBay(FishingRiver.rockyBayStart, FishingRiver.openSeaStart,
       FishingLand.rocky, {
     FishSpecies.grouper: 40.0,
     FishSpecies.butterflyfish: 15.0,
@@ -50,9 +51,9 @@ enum FishingRegion {
     FishSpecies.pufferfish: 3.0,
     FishSpecies.tinCan: 2.0,
   }),
-  openSea('Biển rộng', FishingRiver.openSeaStart, FishingRiver.length,
-      FishingLand.beach, {..._seaFish, FishSpecies.seaDragon: 1.5}),
-  cave('Hang biển', FishingRiver.rockyBayStart, FishingRiver.openSeaStart,
+  openSea(FishingRiver.openSeaStart, FishingRiver.length, FishingLand.beach,
+      {..._seaFish, FishSpecies.seaDragon: 1.5}),
+  cave(FishingRiver.rockyBayStart, FishingRiver.openSeaStart,
       FishingLand.rocky, {
     FishSpecies.moonfish: 2.0,
     FishSpecies.cavefish: 52.0,
@@ -63,8 +64,16 @@ enum FishingRegion {
     FishSpecies.tinCan: 3.0,
   });
 
-  const FishingRegion(this.label, this.start, this.end, this.land, this.fish);
-  final String label;
+  const FishingRegion(this.start, this.end, this.land, this.fish);
+  String get label => switch (this) {
+        village => l10n.fishRegionVillage,
+        bamboo => l10n.fishRegionBamboo,
+        mangrove => l10n.fishRegionMangrove,
+        coast => l10n.fishRegionCoast,
+        rockyBay => l10n.fishRegionRockyBay,
+        openSea => l10n.fishRegionOpenSea,
+        cave => l10n.fishRegionCave,
+      };
   final double start, end;
   final FishingLand land;
 

@@ -5,6 +5,7 @@ import '../../game/adventure/adventure_game.dart';
 import '../../game/cats/cat_breed.dart';
 import '../design.dart';
 import 'adventure_buttons.dart';
+import '../../l10n/app_language.dart';
 
 class AdventureSkillControls extends StatefulWidget {
   const AdventureSkillControls({super.key, required this.game});
@@ -37,7 +38,7 @@ class _AdventureSkillControlsState extends State<AdventureSkillControls> {
     final game = widget.game;
     final attack = game.attacks[slot];
     final recall = game.canRecallDecoy(slot);
-    final label = recall ? 'Đến phân thân' : attack.label;
+    final label = recall ? l10n.advGoToClone : attack.label;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       AdventureAimButton(
         key: ValueKey(attack),

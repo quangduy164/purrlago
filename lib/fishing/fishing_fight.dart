@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import '../collection/fish_species.dart';
+import '../l10n/app_language.dart';
 
 enum FishFightMove { steady, warning, dive, inflate, dash, rest, orbit }
 
@@ -30,138 +31,135 @@ class FishingFight {
       case FishSpecies.catfish:
         final t = elapsed % 4.8;
         if (t < 1.5) {
-          return const FishingFight(
-              FishFightMove.steady, .2, 'Cá trê đang bơi · Kéo đều');
+          return FishingFight(
+              FishFightMove.steady, .2, l10n.fishCatfishSwimmingReelSteadily);
         }
         if (t < 2.3) {
-          return const FishingFight(
-              FishFightMove.warning, .3, 'Sắp lặn! Chuẩn bị nới dây');
+          return FishingFight(
+              FishFightMove.warning, .3, l10n.fishAboutToDiveGetReady);
         }
         if (t < 3.1) {
-          return const FishingFight(
-              FishFightMove.dive, 1, 'Cá lặn! Thả nút kéo');
+          return FishingFight(
+              FishFightMove.dive, 1, l10n.fishDivingLetGoOfReel);
         }
-        return const FishingFight(
-            FishFightMove.rest, .1, 'Cá nổi lại · Tranh thủ kéo!');
+        return FishingFight(
+            FishFightMove.rest, .1, l10n.fishBackUpReelWhileYou);
       case FishSpecies.pufferfish:
         final t = elapsed % 5.2;
         if (t < 1.8) {
-          return const FishingFight(
-              FishFightMove.rest, .15, 'Cá đang xẹp · Kéo vào!');
+          return FishingFight(
+              FishFightMove.rest, .15, l10n.fishFishIsDeflatedReelIn);
         }
         if (t < 2.6) {
-          return const FishingFight(
-              FishFightMove.warning, .3, 'Sắp phồng! Chuẩn bị thả');
+          return FishingFight(
+              FishFightMove.warning, .3, l10n.fishAboutToPuffGetReady);
         }
         if (t < 4.1) {
-          return const FishingFight(
-              FishFightMove.inflate, 1, 'Cá phồng! Nới dây, đợi xẹp');
+          return FishingFight(
+              FishFightMove.inflate, 1, l10n.fishPuffedUpGiveSlackWait);
         }
-        return const FishingFight(FishFightMove.rest, .1, 'Xẹp rồi! Kéo vào!');
+        return FishingFight(FishFightMove.rest, .1, l10n.fishDeflatedReelIn);
       case FishSpecies.mackerel:
         final t = elapsed % 4.2;
         if (t < 1.4) {
-          return const FishingFight(
-              FishFightMove.rest, .12, 'Cá đang nghỉ · Kéo vào!');
+          return FishingFight(
+              FishFightMove.rest, .12, l10n.fishFishIsRestingReelIn);
         }
         if (t < 2.1) {
-          return const FishingFight(
-              FishFightMove.warning, .3, 'Sắp lao! Chuẩn bị nới dây');
+          return FishingFight(
+              FishFightMove.warning, .3, l10n.fishAboutToDashGetReady);
         }
         if (t < 3) {
-          return const FishingFight(
-              FishFightMove.dash, 1, 'Cá lao nhanh! Thả nút kéo');
+          return FishingFight(FishFightMove.dash, 1, l10n.fishFastDashLetGoOf);
         }
-        return const FishingFight(
-            FishFightMove.rest, .12, 'Cá mệt rồi · Kéo vào!');
+        return FishingFight(
+            FishFightMove.rest, .12, l10n.fishFishIsTiredReelIn);
       case FishSpecies.koi:
         final lateral = math.sin(elapsed * 1.2) * .9;
         return FishingFight(
             FishFightMove.orbit,
             .35,
             lateral > .18
-                ? 'Cá vòng xuống · Vuốt lên để ghìm'
+                ? l10n.fishCirclingDownSwipeUpTo
                 : lateral < -.18
-                    ? 'Cá vòng lên · Vuốt xuống để ghìm'
-                    : 'Đổi vòng · Giữ thuyền giữa sông',
+                    ? l10n.fishCirclingUpSwipeDownTo
+                    : l10n.fishChangingCircleKeepBoatMid,
             lateral: lateral);
       case FishSpecies.carp:
-        return const FishingFight(
-            FishFightMove.steady, .52, 'Cá chép lì · Giữ lực kéo ổn định');
+        return FishingFight(
+            FishFightMove.steady, .52, l10n.fishStubbornCarpKeepSteadyPull);
       case FishSpecies.perch:
         return FishingFight(
             FishFightMove.steady,
             math.sin(elapsed * 7).abs() > .8 ? .7 : .2,
-            'Cá rô giật ngắn · Kéo vừa tay');
+            l10n.fishPerchTuggingReelGently);
       case FishSpecies.goldfish:
       case FishSpecies.clownfish:
-        return const FishingFight(
-            FishFightMove.steady, .35, 'Cá lượn nhanh · Vuốt lái và kéo đều');
+        return FishingFight(
+            FishFightMove.steady, .35, l10n.fishFastSwimmerSteerAndReel);
       case FishSpecies.catMew:
         // Two reverse pulls alternate direction, separated by a breather.
         final t = elapsed % 6.8;
         if (t < 2.6) {
-          return const FishingFight(
-              FishFightMove.rest, .1, 'Nước lặng · Tranh thủ kéo');
+          return FishingFight(
+              FishFightMove.rest, .1, l10n.fishCalmWaterReelWhileYou);
         }
         if (t < 3.3 || (t >= 4.6 && t < 5.3)) {
-          return const FishingFight(
-              FishFightMove.warning, .3, 'Đuôi quẫy ngược · Chuẩn bị nới dây');
+          return FishingFight(
+              FishFightMove.warning, .3, l10n.fishTailKickingBackGetReady);
         }
         if (t < 4.1 || (t >= 5.3 && t < 6.1)) {
           return FishingFight(
-              FishFightMove.dash, .9, 'Kéo ngược! Nới dây và ghìm thuyền',
+              FishFightMove.dash, .9, l10n.fishPullingBackGiveSlackAnd,
               lateral: t < 4.1 ? -.7 : .7);
         }
-        return const FishingFight(
-            FishFightMove.rest, .12, 'Ngừng quẫy · Kéo vào!');
+        return FishingFight(
+            FishFightMove.rest, .12, l10n.fishStoppedKickingReelIn);
       case FishSpecies.seaDragon:
         // Three warned surges get faster, followed by a long recovery.
         final t = elapsed % 9;
         if ((t >= 2 && t < 2.7) ||
             (t >= 3.3 && t < 4) ||
             (t >= 4.8 && t < 5.5)) {
-          return const FishingFight(
-              FishFightMove.warning, .35, 'Sóng dồn lại · Chuẩn bị nới dây');
+          return FishingFight(
+              FishFightMove.warning, .35, l10n.fishWavesBuildingGetReadyTo);
         }
         if (t >= 2.7 && t < 3.3) {
-          return const FishingFight(
-              FishFightMove.dash, .7, 'Lao đợt đầu · Thả nút kéo',
+          return FishingFight(FishFightMove.dash, .7, l10n.fishFirstDashLetGoOf,
               pullMultiplier: 1);
         }
         if (t >= 4 && t < 4.8) {
-          return const FishingFight(
-              FishFightMove.dash, .85, 'Lao nhanh hơn · Thả nút và ghìm thuyền',
+          return FishingFight(
+              FishFightMove.dash, .85, l10n.fishFasterDashLetGoAnd,
               pullMultiplier: 1.2);
         }
         if (t >= 5.5 && t < 6.5) {
-          return const FishingFight(
-              FishFightMove.dash, 1, 'Sóng cuộn mạnh · Nới dây!',
+          return FishingFight(FishFightMove.dash, 1, l10n.fishBigWavesGiveSlack,
               pullMultiplier: 1.4);
         }
-        return const FishingFight(
-            FishFightMove.rest, .1, 'Sóng dịu xuống · Tranh thủ kéo!');
+        return FishingFight(
+            FishFightMove.rest, .1, l10n.fishWavesCalmingReelWhileYou);
       case FishSpecies.moonfish:
         final t = elapsed % 8;
         if (t < 2.3 || t >= 6.2) {
-          return const FishingFight(
-              FishFightMove.rest, .12, 'Ánh bạc hiện lên · Tranh thủ kéo');
+          return FishingFight(
+              FishFightMove.rest, .12, l10n.fishSilverGlowReelWhileYou);
         }
         if (t < 3.1) {
-          return const FishingFight(
-              FishFightMove.warning, .3, 'Bóng cá chìm dần · Chuẩn bị nới dây');
+          return FishingFight(
+              FishFightMove.warning, .3, l10n.fishShadowSinkingGetReadyTo);
         }
         if (t < 4.6) {
-          return const FishingFight(
-              FishFightMove.dive, .9, 'Cá lặn mất bóng · Nới dây, chờ nổi',
+          return FishingFight(
+              FishFightMove.dive, .9, l10n.fishGoneDeepGiveSlackWait,
               pullMultiplier: .65);
         }
-        return FishingFight(FishFightMove.orbit, .3,
-            'Cá lượn vòng · Ghìm thuyền rồi kéo đều',
+        return FishingFight(
+            FishFightMove.orbit, .3, l10n.fishCirclingHoldBoatThenReel,
             lateral: math.sin((t - 4.6) * math.pi / 1.6) * .7);
       default:
-        return const FishingFight(
-            FishFightMove.steady, .3, 'Kéo đều · Canh kim trong khung vàng');
+        return FishingFight(
+            FishFightMove.steady, .3, l10n.fishReelSteadilyKeepNeedleIn);
     }
   }
 }

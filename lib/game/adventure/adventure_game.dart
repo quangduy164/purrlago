@@ -1,3 +1,4 @@
+import '../../l10n/app_language.dart';
 import 'dart:async';
 import '../../audio/game_audio.dart';
 import '../../camp/camp_state.dart';

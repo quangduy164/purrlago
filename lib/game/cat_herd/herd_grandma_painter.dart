@@ -3,6 +3,7 @@ import 'package:flutter/painting.dart';
 import 'herd_map.dart';
 import 'herd_text_cache.dart';
 import 'herd_round.dart';
+import '../../l10n/app_language.dart';
 
 /// Grandma's house art. Base and motion use the 800x375 design space; the
 /// robot is drawn in pixels so it stays round on every screen.
@@ -83,7 +84,7 @@ void paintGrandmaMotion(Canvas c, HerdRound r) {
           ..lineTo(head.dx + 6, head.dy + 2)
           ..close(),
         _p(const Color(0xFFF2A93B)));
-    final text = herdLabel('Cúc cu!', 13, _ink);
+    final text = herdLabel(l10n.herdCuckoo, 13, _ink);
     final at = head + const Offset(14, -22);
     _box(c, (at & text.size).inflate(4), const Color(0xF2FFF6E3), 8);
     text.paint(c, at);

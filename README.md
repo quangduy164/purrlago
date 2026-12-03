@@ -137,7 +137,7 @@ Dùng joystick dẫn mèo đầu đàn đến các nhóm mèo rồi đưa đàn 
 - Mỗi bản đồ có luật riêng: bóng nảy, xe tuần tra và đèn giao thông, cát mềm và dốc, băng trơn và cầu tuyết.
 - Mỗi lượt có 12 mèo để đón; ở bản đồ chính cần ít nhất 8 mèo để mở nhà. Sân tập yêu cầu đủ 12.
 - Va chạm có thể làm đàn tản ra; bóng ở sân đồ chơi chỉ đẩy lệch đàn, không trừ mạng.
-- Hiện chế độ này không ghi điểm hoặc thưởng vào tiến trình Trại mèo; trạng thái hoàn thành hướng dẫn được lưu trong dữ liệu chung.
+- Mỗi lần hoàn thành một vùng nhận 100 xu vào Trại mèo; trạng thái hoàn thành hướng dẫn và từng vùng được lưu trong dữ liệu chung.
 
 ### Trại mèo
 

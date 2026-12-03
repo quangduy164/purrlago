@@ -1,14 +1,23 @@
 import 'package:flutter/painting.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/app_language.dart';
 
 /// Boats the cat can row; picked at the village boathouse.
 enum FishingBoat {
-  basket('Thúng chai', 'Cá kéo trôi ít hơn 30%'),
-  paper('Thuyền giấy', 'Chèo nhanh hơn 25%'),
-  swan('Thiên nga', 'Thấy cá động xa hơn 50%');
+  basket,
+  paper,
+  swan;
 
-  const FishingBoat(this.label, this.effect);
-  final String label, effect;
+  String get label => switch (this) {
+        basket => l10n.fishBoatBasket,
+        paper => l10n.fishBoatPaper,
+        swan => l10n.fishBoatSwan,
+      };
+  String get effect => switch (this) {
+        basket => l10n.fishBoatBasketEffect,
+        paper => l10n.fishBoatPaperEffect,
+        swan => l10n.fishBoatSwanEffect,
+      };
 
   /// How hard a hooked fish can drag this boat around.
   double get dragByFish => this == basket ? .7 : 1;

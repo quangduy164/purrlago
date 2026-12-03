@@ -117,17 +117,20 @@ class StormSystem {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..strokeJoin = StrokeJoin.round;
-    canvas.drawOval(Rect.fromLTRB(r.left - 4, r.bottom - 6, r.right + 6, r.bottom + 10),
+    canvas.drawOval(
+        Rect.fromLTRB(r.left - 4, r.bottom - 6, r.right + 6, r.bottom + 10),
         fill(0x55101828));
 
     // Cargo bed: low walls with a warm blanket where rescued cats ride.
     final bed = Rect.fromPoints(at(0, .34), at(.64, .84));
     canvas.drawRRect(RRect.fromRectAndRadius(bed, const Radius.circular(6)),
         fill(0xFFF2EBDD));
-    final inside = Rect.fromLTRB(bed.left + 6, bed.top + 5, bed.right - 6, bed.top + h * .2);
+    final inside = Rect.fromLTRB(
+        bed.left + 6, bed.top + 5, bed.right - 6, bed.top + h * .2);
     canvas.drawRRect(RRect.fromRectAndRadius(inside, const Radius.circular(4)),
         fill(truckParked ? 0xFFFFD98A : 0xFFB9B2A5));
-    canvas.drawRRect(RRect.fromRectAndRadius(bed, const Radius.circular(6)), line);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(bed, const Radius.circular(6)), line);
     // Rails over the bed.
     final rail = Paint()
       ..color = const Color(0xFF8A93A3)
@@ -144,13 +147,16 @@ class StormSystem {
     final cab = Path()
       ..moveTo(r.left + w * .64, r.top + h * .86)
       ..lineTo(r.left + w * .64, r.top + h * .12)
-      ..quadraticBezierTo(r.left + w * .64, r.top + h * .02, r.left + w * .69, r.top + h * .02)
+      ..quadraticBezierTo(
+          r.left + w * .64, r.top + h * .02, r.left + w * .69, r.top + h * .02)
       ..lineTo(r.left + w * .80, r.top + h * .02)
       ..lineTo(r.left + w * .90, r.top + h * .40)
       ..lineTo(r.left + w * .97, r.top + h * .44)
-      ..quadraticBezierTo(r.left + w * 1.0, r.top + h * .46, r.left + w * 1.0, r.top + h * .56)
+      ..quadraticBezierTo(
+          r.left + w * 1.0, r.top + h * .46, r.left + w * 1.0, r.top + h * .56)
       ..lineTo(r.left + w * 1.0, r.top + h * .80)
-      ..quadraticBezierTo(r.left + w * 1.0, r.top + h * .86, r.left + w * .96, r.top + h * .86)
+      ..quadraticBezierTo(
+          r.left + w * 1.0, r.top + h * .86, r.left + w * .96, r.top + h * .86)
       ..close();
     canvas.drawPath(cab, fill(0xFFF7F3EA));
     // Red stripe along the whole side.
@@ -173,16 +179,21 @@ class StormSystem {
         RRect.fromRectAndRadius(Rect.fromPoints(at(.67, .09), at(.765, .40)),
             const Radius.circular(3)),
         fill(0xFF8FC3D9));
-    canvas.drawLine(at(.70, .12), at(.73, .30), Paint()
-      ..color = const Color(0x99FFFFFF)
-      ..strokeWidth = 2);
+    canvas.drawLine(
+        at(.70, .12),
+        at(.73, .30),
+        Paint()
+          ..color = const Color(0x99FFFFFF)
+          ..strokeWidth = 2);
     // Door seam and handle, cross on the door.
     canvas.drawLine(at(.775, .44), at(.775, .82), line..strokeWidth = 1.2);
     canvas.drawLine(at(.68, .48), at(.72, .48), line..strokeWidth = 2);
     final cross = at(.71, .7), red = fill(0xFFE0533E);
     canvas.drawCircle(cross, h * .1, fill(0xFFF7F3EA));
-    canvas.drawRect(Rect.fromCenter(center: cross, width: h * .14, height: h * .045), red);
-    canvas.drawRect(Rect.fromCenter(center: cross, width: h * .045, height: h * .14), red);
+    canvas.drawRect(
+        Rect.fromCenter(center: cross, width: h * .14, height: h * .045), red);
+    canvas.drawRect(
+        Rect.fromCenter(center: cross, width: h * .045, height: h * .14), red);
     // Headlight, grille and bumper at the front.
     canvas.drawRRect(
         RRect.fromRectAndRadius(Rect.fromPoints(at(.955, .48), at(.995, .56)),
@@ -204,12 +215,14 @@ class StormSystem {
         fill(0xFF2E3542));
     canvas.drawRRect(
         RRect.fromRectAndRadius(
-            Rect.fromLTRB(bar.left + 1.5, bar.top + 1.5, bar.center.dx, bar.bottom),
+            Rect.fromLTRB(
+                bar.left + 1.5, bar.top + 1.5, bar.center.dx, bar.bottom),
             const Radius.circular(2)),
         fill(flash ? 0xFFFF5A44 : 0xFF6E2A24));
     canvas.drawRRect(
         RRect.fromRectAndRadius(
-            Rect.fromLTRB(bar.center.dx, bar.top + 1.5, bar.right - 1.5, bar.bottom),
+            Rect.fromLTRB(
+                bar.center.dx, bar.top + 1.5, bar.right - 1.5, bar.bottom),
             const Radius.circular(2)),
         fill(flash ? 0xFF24407A : 0xFF5A9BE0));
     // Wheels with arches.

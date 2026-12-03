@@ -11,6 +11,7 @@ import '../night_scene.dart';
 import '../moonlight_art.dart';
 import 'night_market.dart';
 import 'night_market_painter.dart';
+import '../../../l10n/app_language.dart';
 
 class NightMarketScene extends NightScene {
   NightMarketScene(this.game, {required this.onFirstLight});
@@ -28,10 +29,10 @@ class NightMarketScene extends NightScene {
   @override
   bool get cloudy => market.moon.cloudy;
   @override
-  List<String> get rules => const [
-        'Ra hiệu xe: chạm xe đẩy để nó đi nhẹ; chạm khi biển báo còn sáng thì xe đi êm hẳn',
-        'Yên tĩnh sau xe: mèo ngoan, độ ồn giảm nhanh',
-        'Xe chở cá: cá chưa ai nhận ven đường được chở đi',
+  List<String> get rules => [
+        l10n.nightSignalCartTapCartTo,
+        l10n.nightQuietAfterCartCatsBehave,
+        l10n.nightFishCartUnclaimedFishBy,
       ];
   @override
   bool blocks(Rect bounds) => false;
@@ -89,9 +90,11 @@ class NightMarketScene extends NightScene {
             ? (market.cartFromRight ? screen.x - 40 : 40)
             : market.cartX(screen.x),
         screen.y * .85);
-    game.hud.showBanner(
-        [market.cartProgress == null ? 'Xe sẽ đi êm hẳn' : 'Xe đi nhẹ lại'],
-        1.1);
+    game.hud.showBanner([
+      market.cartProgress == null
+          ? l10n.nightCartWillGoFullySilent
+          : l10n.nightCartGoesBitQuieter
+    ], 1.1);
     if (!_signalled) {
       _signalled = true;
       onFirstLight(at, screen.x * .2);

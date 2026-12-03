@@ -1,39 +1,76 @@
+// l10n: logic (rarity and habitat names are logic keys; display goes through l10n).
 import 'dart:math' as math;
+import '../l10n/app_language.dart';
 
 /// Store whole grams; round only when showing the catch to the player.
 String formatFishWeight(int grams) =>
     '${(grams / 1000).toStringAsFixed(2).replaceAll('.', ',')} kg';
 
 enum FishSpecies {
-  perch('Cá rô', 24, 'Phổ biến'),
-  tilapia('Cá rô phi', 21, 'Phổ biến'),
-  carp('Cá chép', 18, 'Phổ biến'),
-  catfish('Cá trê', 12, 'Hiếm'),
-  koi('Cá koi', 7, 'Quý'),
-  goldfish('Cá vàng', 2, 'Cực hiếm'),
-  catMew('Mèo Nessie', 0, 'Huyền thoại'),
-  sardine('Cá mòi', 0, 'Phổ biến'),
-  mackerel('Cá thu', 0, 'Hiếm'),
-  clownfish('Cá hề', 0, 'Quý'),
-  pufferfish('Cá nóc', 0, 'Cực hiếm'),
-  flipFlop('Dép tông', 8, 'Đồ thất lạc', isJunk: true),
-  oldBoot('Ủng cũ', 5, 'Đồ thất lạc', isJunk: true),
-  tinCan('Lon rỗng', 3, 'Đồ thất lạc', isJunk: true),
+  perch(24, 'Phổ biến'),
+  tilapia(21, 'Phổ biến'),
+  carp(18, 'Phổ biến'),
+  catfish(12, 'Hiếm'),
+  koi(7, 'Quý'),
+  goldfish(2, 'Cực hiếm'),
+  catMew(0, 'Huyền thoại'),
+  sardine(0, 'Phổ biến'),
+  mackerel(0, 'Hiếm'),
+  clownfish(0, 'Quý'),
+  pufferfish(0, 'Cực hiếm'),
+  flipFlop(8, 'Đồ thất lạc', isJunk: true),
+  oldBoot(5, 'Đồ thất lạc', isJunk: true),
+  tinCan(3, 'Đồ thất lạc', isJunk: true),
   // Append species to preserve existing save names and enum indices.
-  goby('Cá bống', 0, 'Phổ biến'),
-  mudskipper('Cá thòi lòi', 0, 'Hiếm'),
-  grouper('Cá mú', 0, 'Hiếm'),
-  butterflyfish('Cá bướm', 0, 'Quý'),
-  cavefish('Cá hang mù', 0, 'Hiếm'),
-  lanternfish('Cá đèn lồng', 0, 'Cực hiếm'),
-  seaDragon('Cá rồng biển', 0, 'Huyền thoại'),
-  moonfish('Cá nguyệt quang', 0, 'Huyền thoại'),
+  goby(0, 'Phổ biến'),
+  mudskipper(0, 'Hiếm'),
+  grouper(0, 'Hiếm'),
+  butterflyfish(0, 'Quý'),
+  cavefish(0, 'Hiếm'),
+  lanternfish(0, 'Cực hiếm'),
+  seaDragon(0, 'Huyền thoại'),
+  moonfish(0, 'Huyền thoại'),
   // Picked up on the island beach, never hooked.
-  seashell('Vỏ sò', 0, 'Đồ thất lạc', isJunk: true);
+  seashell(0, 'Đồ thất lạc', isJunk: true);
 
-  const FishSpecies(this.label, this.weight, this.rarity,
-      {this.isJunk = false});
-  final String label, rarity;
+  const FishSpecies(this.weight, this.rarity, {this.isJunk = false});
+
+  /// Rarity in Vietnamese; also a logic key (sorting, prices). Show [rarityLabel].
+  final String rarity;
+  String get label => switch (this) {
+        perch => l10n.fishSpeciesPerch,
+        tilapia => l10n.fishSpeciesTilapia,
+        carp => l10n.fishSpeciesCarp,
+        catfish => l10n.fishSpeciesCatfish,
+        koi => l10n.fishSpeciesKoi,
+        goldfish => l10n.fishSpeciesGoldfish,
+        catMew => l10n.fishSpeciesCatMew,
+        sardine => l10n.fishSpeciesSardine,
+        mackerel => l10n.fishSpeciesMackerel,
+        clownfish => l10n.fishSpeciesClownfish,
+        pufferfish => l10n.fishSpeciesPufferfish,
+        flipFlop => l10n.fishSpeciesFlipFlop,
+        oldBoot => l10n.fishSpeciesOldBoot,
+        tinCan => l10n.fishSpeciesTinCan,
+        goby => l10n.fishSpeciesGoby,
+        mudskipper => l10n.fishSpeciesMudskipper,
+        grouper => l10n.fishSpeciesGrouper,
+        butterflyfish => l10n.fishSpeciesButterflyfish,
+        cavefish => l10n.fishSpeciesCavefish,
+        lanternfish => l10n.fishSpeciesLanternfish,
+        seaDragon => l10n.fishSpeciesSeaDragon,
+        moonfish => l10n.fishSpeciesMoonfish,
+        seashell => l10n.fishSpeciesSeashell,
+      };
+  String get rarityLabel => switch (rarity) {
+        'Phổ biến' => l10n.fishRarityCommon,
+        'Hiếm' => l10n.fishRarityRare,
+        'Quý' => l10n.fishRarityPrecious,
+        'Cực hiếm' => l10n.fishRarityVeryRare,
+        'Huyền thoại' => l10n.fishRarityLegendary,
+        'Đồ thất lạc' => l10n.fishRarityJunk,
+        _ => rarity,
+      };
   final int weight;
   final bool isJunk;
 
@@ -169,7 +206,25 @@ enum FishSpecies {
     'Biển rộng'
   ];
 
-  String get habitat => switch (this) {
+  String get habitat => habitatLabel(habitatVi);
+
+  /// Display name of a [habitats] entry or other habitat key.
+  static String habitatLabel(String habitat) => switch (habitat) {
+        'Làng' => l10n.fishRegionVillage,
+        'Sông tre' => l10n.fishRegionBamboo,
+        'Rừng ngập mặn' => l10n.fishRegionMangrove,
+        'Cửa biển' => l10n.fishRegionCoast,
+        'Vịnh đá' => l10n.fishRegionRockyBay,
+        'Hang biển' => l10n.fishRegionCave,
+        'Biển rộng' => l10n.fishRegionOpenSea,
+        'Làng / Biển' => l10n.fishHabitatVillageSea,
+        'Mọi vùng nước' => l10n.fishHabitatAnyWater,
+        'Bãi cát trên đảo' => l10n.fishHabitatIslandBeach,
+        _ => habitat,
+      };
+
+  /// Untranslated habitat, matches [habitats] (for grouping/sorting).
+  String get habitatVi => switch (this) {
         perch || tilapia || carp || goldfish => habitats[0],
         catfish || koi || catMew || oldBoot => habitats[1],
         sardine || mackerel || clownfish || pufferfish => habitats[3],

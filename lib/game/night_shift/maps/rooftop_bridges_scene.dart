@@ -12,6 +12,7 @@ import '../night_run.dart';
 import '../night_scene.dart';
 import 'rooftop_bridges.dart';
 import 'rooftop_bridges_painter.dart';
+import '../../../l10n/app_language.dart';
 
 class RooftopBridgesScene extends NightScene {
   RooftopBridgesScene(this.game, {required this.onFirstLight});
@@ -31,9 +32,9 @@ class RooftopBridgesScene extends NightScene {
   @override
   double get notificationTop => 46;
   @override
-  List<String> get rules => const [
-        'Ba mái: mèo xuất hiện ở cả ba mái',
-        'Mái giữa: chỉ đặt cá ở mái giữa, hạ cầu cho mèo sang',
+  List<String> get rules => [
+        l10n.nightThreeRoofsCatsAppearOn,
+        l10n.nightMiddleRoofOnlyPutFish,
       ];
   @override
   void onMistake() {}
@@ -97,8 +98,8 @@ class RooftopBridgesScene extends NightScene {
       if (!bridge.active) {
         game.hud.showBanner([
           bridge.repair > 0
-              ? 'Cầu đang sửa · ${bridge.repair.ceil()}s'
-              : 'Cầu ván đang được kéo lại'
+              ? l10n.nightBridgeRepairing(bridge.repair.ceil())
+              : l10n.nightPlankBridgeIsBeingPulled
         ], 1.2);
       }
       return;

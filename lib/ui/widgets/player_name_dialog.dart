@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../online/player_name.dart';
 import '../design.dart';
 import 'game_surfaces.dart';
+import '../../l10n/app_language.dart';
 
 /// Edit the name other players see. [firstTime] adds a "Bỏ qua" button
 /// that keeps the default name.
@@ -22,7 +23,7 @@ Future<void> showPlayerNameDialog(BuildContext context,
           scrollable: true,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             GameDialogHeader(
-                title: 'TÊN CỦA BẠN',
+                title: l10n.commonYourName,
                 icon: Icons.badge_rounded,
                 onClose: () {
                   if (firstTime) PlayerName.markAsked();
@@ -42,7 +43,7 @@ Future<void> showPlayerNameDialog(BuildContext context,
                 decoration: InputDecoration(
                     filled: true,
                     fillColor: DS.white,
-                    hintText: 'Nhập tên',
+                    hintText: l10n.commonEnterName,
                     counterStyle: const TextStyle(color: DS.soft),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(DS.radiusMd),
@@ -63,13 +64,13 @@ Future<void> showPlayerNameDialog(BuildContext context,
                       PlayerName.markAsked();
                       Navigator.of(dialogContext).pop();
                     },
-                    child: const Text('Bỏ qua')),
+                    child: Text(l10n.commonSkip)),
                 const SizedBox(width: DS.spaceSm),
               ],
               ElevatedButton(
                   style: DS.primary,
                   onPressed: () => save(dialogContext),
-                  child: const Text('Lưu')),
+                  child: Text(l10n.commonSave)),
             ]),
           ])));
 }

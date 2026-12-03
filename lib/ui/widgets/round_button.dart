@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../design.dart';
 import 'game_glyphs.dart';
 import 'game_pressable.dart';
+import '../../l10n/app_language.dart';
 
 /// Gold 3D round button used for back / home / help / close in every mode.
 /// Pass a hand-drawn [glyph] (preferred) or a Material [icon].
@@ -24,9 +25,9 @@ class RoundButton extends StatelessWidget {
   String get _label =>
       tooltip ??
       switch (glyph) {
-        GameGlyph.back => 'Quay lại',
-        GameGlyph.close => 'Đóng',
-        GameGlyph.home => 'Về Trang chủ',
+        GameGlyph.back => l10n.commonBack,
+        GameGlyph.close => l10n.commonClose,
+        GameGlyph.home => l10n.commonBackToHome,
         null => '',
       };
 

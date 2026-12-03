@@ -1,6 +1,7 @@
 // design: art (scene drawing, keeps its own colours; see DESIGN.md)
 import 'package:material_ui/material_ui.dart';
 import '../../game/silver_token_art.dart';
+import '../../l10n/app_language.dart';
 
 class SilverTokenIcon extends StatelessWidget {
   const SilverTokenIcon({super.key, this.size = 24});
@@ -8,7 +9,7 @@ class SilverTokenIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Nguyệt quang',
+        label: l10n.commonMoonlight,
         image: true,
         child: SizedBox.square(
             dimension: size,

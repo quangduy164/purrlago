@@ -13,6 +13,7 @@ import '../night_run.dart';
 import '../night_scene.dart';
 import 'night_station.dart';
 import 'night_station_painter.dart';
+import '../../../l10n/app_language.dart';
 
 class _Walk {
   _Walk(this.target, {this.board = false});
@@ -51,11 +52,11 @@ class NightStationScene extends NightScene {
   bool get hasBaitInTransit => _sizes.isNotEmpty;
   @override
   List<String> get rules => [
-        'Biển toa: mèo chỉ lên toa có biển cùng màu vòng chân',
-        'Xếp vạch: chạm mèo rồi chạm vạch toa',
-        if (!line.preview) 'Biển muộn: biển chỉ hiện khi tàu vào ga',
-        if (line.stage >= 2) 'Dừng ngắn: tàu đứng ga ít hơn',
-        if (line.stage >= 3) 'Tàu dày: chuyến sau tới sớm hơn',
+        l10n.nightCarSignsCatsOnlyBoard,
+        l10n.nightLineUpTapCatThen,
+        if (!line.preview) l10n.nightLateSignsSignsOnlyAppear,
+        if (line.stage >= 2) l10n.nightShortStopsTrainStaysAt,
+        if (line.stage >= 3) l10n.nightBusyLineNextTrainComes,
       ];
   @override
   void onMistake() {}
@@ -248,7 +249,7 @@ class NightStationScene extends NightScene {
     final car = _markAt(point);
     final waiting = benches.whereType<CatComponent>().toList();
     if (car == null || waiting.isEmpty || marks[car] != null) {
-      game.hud.showBanner(['Thả cá vào vạch trống để gọi mèo đang chờ'], 1.4);
+      game.hud.showBanner([l10n.nightDropFishOnEmptyLine], 1.4);
       return false;
     }
     if (!free && !game.bait.spend()) return false;
@@ -274,8 +275,7 @@ class NightStationScene extends NightScene {
       } else {
         if (!night.assist.calm) game.stats.startles++;
         game.hud.showBanner(
-            ['Sai toa! ${CatBreed.of(cat.catType).name} quay lại ghế chờ'],
-            1.4);
+            [l10n.nightWrongCarGoesBackTo(CatBreed.of(cat.catType).name)], 1.4);
         GameAudio.instance.playRescue(GameSound.catWrong);
         _sendToBench(cat);
       }

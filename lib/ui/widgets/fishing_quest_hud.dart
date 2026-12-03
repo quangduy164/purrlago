@@ -11,6 +11,7 @@ import '../design.dart';
 import 'game_surfaces.dart';
 import 'fishing_dialog_kit.dart';
 import 'coin_icon.dart';
+import '../../l10n/app_language.dart';
 
 /// Flat, compact quest shortcut aligned with the Home button.
 class FishingQuestChip extends StatelessWidget {
@@ -24,11 +25,11 @@ class FishingQuestChip extends StatelessWidget {
         listenable: quests,
         builder: (context, _) {
           final q = quests.current;
-          final text = q?.title ?? 'Đền Hang biển đã thức tỉnh';
+          final text = q?.title ?? l10n.fishSeaCaveShrineHasAwakened;
           final progress = q == null ? null : '${quests.progress}/${q.goal}';
           return Tooltip(
               message:
-                  'Nhiệm vụ: $text${progress == null ? "" : " · $progress"}',
+                  l10n.fishQuest(text, progress == null ? "" : " · $progress"),
               child: Material(
                   type: MaterialType.transparency,
                   child: InkWell(
@@ -94,28 +95,28 @@ const _gold = DS.goldDeep,
 
 extension on FishingQuest {
   String get short => switch (this) {
-        FishingQuest.villageFish => 'Cá Làng',
-        FishingQuest.sell => 'Chợ nổi',
-        FishingQuest.bambooRare => 'Cá hiếm',
-        FishingQuest.activeWater => 'Nước động',
+        FishingQuest.villageFish => l10n.fishVillageFish,
+        FishingQuest.sell => l10n.fishMarket,
+        FishingQuest.bambooRare => l10n.fishRareFish,
+        FishingQuest.activeWater => l10n.fishActiveWater,
         FishingQuest.nessie => 'Nessie',
-        FishingQuest.findShrine => 'Tìm đền',
-        FishingQuest.exploreWorld => 'Khám phá',
-        FishingQuest.moonfish => 'Nguyệt quang',
-        FishingQuest.seaDragon => 'Rồng biển',
-        FishingQuest.shrine => 'Hiến tế',
+        FishingQuest.findShrine => l10n.fishFindShrine,
+        FishingQuest.exploreWorld => l10n.fishExplore,
+        FishingQuest.moonfish => l10n.commonMoonfish,
+        FishingQuest.seaDragon => l10n.fishSeaDragon,
+        FishingQuest.shrine => l10n.fishOffering,
       };
 
   String get place => switch (this) {
-        FishingQuest.villageFish => 'Làng',
-        FishingQuest.sell => 'Cửa biển',
-        FishingQuest.bambooRare || FishingQuest.nessie => 'Sông tre',
-        FishingQuest.activeWater => 'Mọi vùng nước',
-        FishingQuest.findShrine => 'Vịnh đá → Hang biển',
-        FishingQuest.exploreWorld => 'Tất cả 7 vùng',
-        FishingQuest.moonfish => 'Hang biển · ban đêm',
-        FishingQuest.seaDragon => 'Biển rộng',
-        FishingQuest.shrine => 'Đền Hang biển',
+        FishingQuest.villageFish => l10n.fishVillage,
+        FishingQuest.sell => l10n.fishRiverMouth,
+        FishingQuest.bambooRare || FishingQuest.nessie => l10n.fishBambooRiver,
+        FishingQuest.activeWater => l10n.fishAnyWater,
+        FishingQuest.findShrine => l10n.fishRockyBaySeaCave,
+        FishingQuest.exploreWorld => l10n.fishAll7Areas,
+        FishingQuest.moonfish => l10n.fishSeaCaveNight,
+        FishingQuest.seaDragon => l10n.fishOpenSea,
+        FishingQuest.shrine => l10n.fishSeaCaveShrine,
       };
 
   FishSpecies? get fish => switch (this) {
@@ -158,8 +159,8 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
           FishingDialogHeader(
               icon: Icons.map_rounded,
-              title: 'Hành trình câu cá',
-              subtitle: 'Thắp sáng đền trong Hang biển',
+              title: l10n.fishFishingJourney,
+              subtitle: l10n.fishLightUpShrineInSea,
               trailing: Container(
                   padding: const EdgeInsets.symmetric(
                       horizontal: DS.spaceSm, vertical: DS.spaceXs),
@@ -288,9 +289,7 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
             const Icon(Icons.lock_rounded, color: DS.mutedBorder, size: 30),
             const SizedBox(width: DS.spaceMd),
             Expanded(
-                child: Text(
-                    'Chặng ${q.index + 1} còn bí mật. '
-                    'Hoàn thành chặng trước để mở.',
+                child: Text(l10n.fishStageIsStillSecretFinish(q.index + 1),
                     style: const TextStyle(
                         color: _brown, fontWeight: FontWeight.w700))),
           ]));
@@ -328,7 +327,7 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                 Row(children: [
-                  Text('CHẶNG ${q.index + 1}',
+                  Text(l10n.fishStage(q.index + 1),
                       style: TextStyle(
                           color: state == _Stone.done ? _green : _brown,
                           fontSize: DS.fontSmall,
@@ -336,8 +335,8 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
                           fontWeight: FontWeight.w900)),
                   const SizedBox(width: DS.spaceSm),
                   if (state == _Stone.done)
-                    const Text('ĐÃ XONG',
-                        style: TextStyle(
+                    Text(l10n.fishDone,
+                        style: const TextStyle(
                             color: _green,
                             fontSize: DS.fontSmall,
                             fontWeight: FontWeight.w900)),
@@ -355,11 +354,11 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
                   const SizedBox(width: DS.spaceSm),
                   Wrap(spacing: 6, runSpacing: 4, children: [
                     if (q.coins > 0)
-                      _reward(null, DS.goldDeep, '+${q.coins} xu',
+                      _reward(null, DS.goldDeep, l10n.commonPlusCoins(q.coins),
                           claimed: state == _Stone.done),
                     if (q.bait > 0)
                       _reward(Icons.phishing_rounded, DS.label,
-                          '+${q.bait} mồi huyền thoại',
+                          l10n.fishLegendaryBaitReward(q.bait),
                           claimed: state == _Stone.done),
                   ]),
                 ]),
@@ -424,7 +423,7 @@ class _FishingQuestDialogState extends State<FishingQuestDialog> {
                     size: 16, color: color)
                 : const CoinIcon(size: 17),
             const SizedBox(width: DS.spaceXs),
-            Text(claimed ? 'Đã nhận $text' : text,
+            Text(claimed ? l10n.fishClaimed(text) : text,
                 style: const TextStyle(
                     color: DS.ink,
                     fontSize: DS.fontBody,
@@ -492,7 +491,7 @@ class FishingQuestToast extends StatelessWidget {
                       fontWeight: FontWeight.w900,
                       fontSize: DS.fontButton)),
             ]),
-            Text('Nhận ${quest.reward}',
+            Text(l10n.fishClaimReward(quest.reward),
                 style: const TextStyle(
                     color: DS.wood, fontWeight: FontWeight.w800)),
           ])));

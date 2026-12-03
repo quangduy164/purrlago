@@ -55,7 +55,7 @@ extension AdventureCombat on AdventureGame {
                 HomeAttack.decoy.radius)) {
       decoy.empowered = true;
       decoy.timeLeft = 0;
-      _showCombo('ẢNH NỔ!', decoy.lureCenter, const Color(0xFFB799F2));
+      _showCombo(l10n.advCloneBlast, decoy.lureCenter, const Color(0xFFB799F2));
     }
     _contacts.clear();
     return true;
@@ -169,7 +169,7 @@ extension AdventureCombat on AdventureGame {
     if (catEyeTime <= 0 || _catEyeExtended) return;
     _catEyeExtended = true;
     catEyeTime += 2;
-    _showCombo('PHÚC LÀNH!', _catCenter, const Color(0xFFFFCD76));
+    _showCombo(l10n.advBlessing, _catCenter, const Color(0xFFFFCD76));
   }
 
   /// Shockwave around the cat: pushes hazards in [roarRadius] away and gives
@@ -183,7 +183,7 @@ extension AdventureCombat on AdventureGame {
         if (reflectTime > 0 && o.kind == AdventureObstacleKind.rock) {
           _comboRocks[o] = 2.5;
           o.comboProjectile = true;
-          _showCombo('GẦM PHẢN CHẤN!', o.position, const Color(0xFF8EE6CC));
+          _showCombo(l10n.advReflectRoar, o.position, const Color(0xFF8EE6CC));
         }
         _contacts.remove(o);
       }
@@ -193,7 +193,7 @@ extension AdventureCombat on AdventureGame {
       boss.interrupt();
       _damageBoss(reflectTime > 0 ? 2 : 1, boss.core);
       if (reflectTime > 0) {
-        _showCombo('GẦM PHẢN CHẤN!', boss.core, const Color(0xFF8EE6CC));
+        _showCombo(l10n.advReflectRoar, boss.core, const Color(0xFF8EE6CC));
       }
     }
     _cat.invulnerable = max(_cat.invulnerable, .35);
@@ -320,7 +320,7 @@ extension AdventureCombat on AdventureGame {
         if (patch != null && patch.ignite()) {
           _projectiles.remove(shot);
           shot.removeFromParent();
-          _showCombo('BÙNG CHÁY!', patch.target, const Color(0xFFFFCA67));
+          _showCombo(l10n.advInferno, patch.target, const Color(0xFFFFCA67));
           continue;
         }
       }
@@ -336,7 +336,8 @@ extension AdventureCombat on AdventureGame {
             _world.add(AdventureBurst(
                 position: shot.position.clone(),
                 color: const Color(0xFFBDE8FA)));
-            _showCombo('PHÁ BĂNG!', shot.position, const Color(0xFFBDE8FA));
+            _showCombo(
+                l10n.advIceBreak, shot.position, const Color(0xFFBDE8FA));
           }
         } else {
           _damageBoss(2, shot.position);
@@ -360,7 +361,7 @@ extension AdventureCombat on AdventureGame {
         for (final o in hits) {
           shot.hit.add(o);
           if (o.frozen > 0) {
-            _showCombo('PHÁ BĂNG!', o.position, const Color(0xFFBDE8FA));
+            _showCombo(l10n.advIceBreak, o.position, const Color(0xFFBDE8FA));
             _destroy(o, icy: true);
           } else {
             o.frozen = shot.attack.duration;
@@ -394,7 +395,7 @@ extension AdventureCombat on AdventureGame {
       if (breath.blowing && _cat.sprinting) {
         for (final bomb in _bombs) {
           if (breath.covers(bomb.target) && bomb.ignite()) {
-            _showCombo('BÙNG CHÁY!', bomb.target, const Color(0xFFFFCA67));
+            _showCombo(l10n.advInferno, bomb.target, const Color(0xFFFFCA67));
           }
         }
       }
@@ -455,7 +456,7 @@ extension AdventureCombat on AdventureGame {
       if (markedHit) {
         final slot = attacks.indexOf(HomeAttack.bolt);
         if (slot >= 0) attackCooldown[slot] = max(0, attackCooldown[slot] - 2);
-        _showCombo('SÉT TINH ANH!', p, const Color(0xFFFFE497));
+        _showCombo(l10n.advEliteLightning, p, const Color(0xFFFFE497));
       }
     }
 

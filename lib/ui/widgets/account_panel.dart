@@ -8,6 +8,7 @@ import '../../online/player_name.dart';
 import '../design.dart';
 import 'avatar_picker.dart';
 import 'player_name_dialog.dart';
+import '../../l10n/app_language.dart';
 
 /// Settings → Tài khoản: Google sign-in and the cloud progress backup.
 class AccountPanel extends StatefulWidget {
@@ -21,7 +22,7 @@ class _AccountPanelState extends State<AccountPanel> {
   String? _note;
 
   static String _time(int? ms) {
-    if (ms == null) return 'chưa lưu';
+    if (ms == null) return l10n.commonNotYet;
     final t = DateTime.fromMillisecondsSinceEpoch(ms);
     String two(int n) => n.toString().padLeft(2, '0');
     return '${two(t.hour)}:${two(t.minute)} · ${two(t.day)}/${two(t.month)}';
@@ -33,9 +34,9 @@ class _AccountPanelState extends State<AccountPanel> {
     final result = await CloudSave.instance.sync();
     if (!mounted) return;
     setState(() => _note = switch (result) {
-          CloudSyncResult.downloaded => 'Đã tải tiến độ từ tài khoản.',
-          CloudSyncResult.uploaded => 'Đã lưu tiến độ lên tài khoản.',
-          CloudSyncResult.upToDate => 'Tiến độ đã được đồng bộ.',
+          CloudSyncResult.downloaded => l10n.commonProgressLoadedFromYourAccount,
+          CloudSyncResult.uploaded => l10n.commonProgressSavedToYourAccount,
+          CloudSyncResult.upToDate => l10n.commonProgressIsInSync,
           _ => null,
         });
   }
@@ -51,10 +52,10 @@ class _AccountPanelState extends State<AccountPanel> {
           final message = account.error ?? save.error ?? _note;
           final Widget body;
           if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-            body = const AccountCard(
+            body = AccountCard(
                 icon: Icons.cloud_off_rounded,
-                title: 'Sắp có trên iPhone',
-                lines: ['Tài khoản sẽ có trong bản cập nhật sau.']);
+                title: l10n.commonComingSoonOnIphone,
+                lines: [l10n.commonAccountComingLater]);
           } else if (!account.signedIn) {
             // Guests can already pick a name and avatar; Google only adds
             // the cloud backup.
@@ -66,7 +67,9 @@ class _AccountPanelState extends State<AccountPanel> {
                 message: message,
                 actions: [
                   GoogleButton(
-                      label: busy ? 'Đang đăng nhập…' : 'Đăng nhập bằng Google',
+                      label: busy
+                          ? l10n.commonSigningIn
+                          : l10n.commonSignInWithGoogle,
                       onPressed: busy ? null : _signIn),
                 ]);
           } else {
@@ -80,10 +83,10 @@ class _AccountPanelState extends State<AccountPanel> {
                   if (account.email != null) account.email!,
                   if (!save.hasConflict)
                     busy
-                        ? 'Đang đồng bộ…'
-                        : 'Tự động lưu · lần cuối ${_time(save.savedAt)}',
+                        ? l10n.commonSyncing
+                        : l10n.commonAutoSaved(_time(save.savedAt)),
                   if (save.hasConflict)
-                    'Máy này và tài khoản có tiến độ khác nhau. Giữ bản nào?',
+                    l10n.commonSaveConflict,
                 ],
                 message: message,
                 actions: save.hasConflict
@@ -93,21 +96,20 @@ class _AccountPanelState extends State<AccountPanel> {
                             onPressed: busy
                                 ? null
                                 : () => save.resolve(useCloud: false),
-                            child: const Text('Máy này')),
+                            child: Text(l10n.commonThisDevice)),
                         ElevatedButton(
                             style: DS.primary,
                             onPressed: busy
                                 ? null
                                 : () => save.resolve(useCloud: true),
-                            child:
-                                Text('Tài khoản (${_time(save.conflictAt)})')),
+                            child: Text(l10n.commonAccountWithTime(_time(save.conflictAt)))),
                       ]
                     : [
                         OutlinedButton.icon(
                             style: DS.outlined,
                             onPressed: busy ? null : account.signOut,
                             icon: const Icon(Icons.logout_rounded, size: 18),
-                            label: const Text('Đăng xuất')),
+                            label: Text(l10n.commonSignOut)),
                       ]);
           }
           // Never overflow: short screens scroll instead.
@@ -247,7 +249,7 @@ class _EditableAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
       button: true,
-      label: 'Đổi avatar',
+      label: l10n.commonChangeAvatar,
       child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,

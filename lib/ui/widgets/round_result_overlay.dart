@@ -11,18 +11,16 @@ import '../../levels/levels.dart';
 import '../../camp/camp_state.dart';
 import 'silver_token_icon.dart';
 import 'coin_icon.dart';
+import '../../l10n/app_language.dart';
 
 /// End-of-round card: cat portrait, headline, one star per mission with
 /// its label underneath, and the next actions.
 class RoundResultOverlay extends StatefulWidget {
   const RoundResultOverlay(
-      {super.key,
-      required this.game,
-      required this.onHome,
-      this.nextLabel = 'MÀN TIẾP'});
+      {super.key, required this.game, required this.onHome, this.nextLabel});
   final PurrlagoGame game;
   final VoidCallback onHome;
-  final String nextLabel;
+  final String? nextLabel;
 
   @override
   State<RoundResultOverlay> createState() => _RoundResultOverlayState();
@@ -68,15 +66,16 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
 
   String get _header {
     final level = _game.level;
-    if (level.isInfinite) return 'CA TRỰC ĐÊM';
-    if (level.isTutorial) return 'MÀN TẬP';
-    return 'MÀN ${levelNumber(level) ?? ''} · ${level.name.toUpperCase()}';
+    if (level.isInfinite) return l10n.commonNightShift;
+    if (level.isTutorial) return l10n.campPracticeLevel;
+    return l10n.campLevelTitle(
+        levelNumber(level) ?? '', level.name.toUpperCase());
   }
 
   String get _title {
     if (_game.level.isInfinite) return _game.lostReason;
     if (!_won) return _game.lostReason;
-    return _game.level.isTutorial ? 'GIỎI LẮM!' : 'VỀ NHÀ RỒI!';
+    return _game.level.isTutorial ? l10n.campWellDone : l10n.campHomeSafe;
   }
 
   String get _subtitle {
@@ -86,15 +85,20 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
     if (run != null) {
       final camp = CampState.instance;
       final record = _game.night!.newRecord
-          ? 'KỶ LỤC MỚI!'
-          : 'Kỷ lục: đêm ${camp.bestNight} · ${camp.bestNightCats} mèo';
-      return 'Trụ tới đêm ${run.night} · cứu ${run.totalRescued} mèo\n'
-          'Kiếm ${run.earnedMoonlight} Nguyệt quang · ${run.relics.length} cổ vật\n'
-          'Ví còn ${run.silver} (kết thúc lượt) · Thưởng phụ: ${run.coins} xu\n$record';
+          ? l10n.commonNewRecord
+          : l10n.commonBestNightCats(camp.bestNight, camp.bestNightCats);
+      return l10n.campNightRunSummary(
+          run.night,
+          run.totalRescued,
+          run.earnedMoonlight,
+          run.relics.length,
+          run.silver,
+          run.coins,
+          record);
     }
-    if (level.isTutorial) return 'Bạn đã biết cách bắt mèo này rồi';
-    if (_won) return 'Cứu đủ $rescued mèo · +${rescued * 5} xu';
-    return 'Đã cứu $rescued/${level.catTypes.length} mèo · thử lại nhé!';
+    if (level.isTutorial) return l10n.campYouAlreadyKnowHowTo;
+    if (_won) return l10n.campRescueCatsCoins(rescued, rescued * 5);
+    return l10n.campRescuedCatsTryAgain(rescued, level.catTypes.length);
   }
 
   @override
@@ -163,25 +167,29 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
                           const SizedBox(height: DS.spaceMd),
                           Row(children: [
                             _ActionButton(
-                                tooltip: 'Về chọn màn',
+                                tooltip: l10n.campBackToLevels,
                                 icon: Icons.home_rounded,
                                 glyph: GameGlyph.home,
                                 onPressed: widget.onHome),
                             const SizedBox(width: DS.spaceSm),
                             if (next) ...[
                               _ActionButton(
-                                  tooltip: 'Chơi lại',
+                                  tooltip: l10n.commonPlayAgain,
                                   icon: Icons.replay_rounded,
                                   onPressed: _game.restartRound),
                               const SizedBox(width: DS.spaceSm),
                             ],
                             Expanded(
                               child: _ActionButton(
-                                  tooltip: next ? widget.nextLabel : 'Chơi lại',
+                                  tooltip: next
+                                      ? widget.nextLabel ?? l10n.campNextLevel
+                                      : l10n.commonPlayAgain,
                                   icon: next
                                       ? Icons.arrow_forward_rounded
                                       : Icons.replay_rounded,
-                                  label: next ? widget.nextLabel : 'CHƠI LẠI',
+                                  label: next
+                                      ? widget.nextLabel ?? l10n.campNextLevel
+                                      : l10n.commonPlayAgainCaps,
                                   primary: true,
                                   onPressed: next
                                       ? _game.onNextLevel!
@@ -232,11 +240,11 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
 
   String get _lossHeading {
     final reason = _game.lostReason;
-    if (reason.contains('TRỜI SÁNG')) return 'Bình minh đã tới';
-    if (reason.contains('HẾT GIỜ')) return 'Hết thời gian';
-    if (reason.contains('HẾT CÁ')) return 'Đã hết cá mồi';
-    if (reason.contains('CHẠY') || reason.contains('TRỐN')) {
-      return 'Mèo đã chạy mất';
+    if (reason.contains(l10n.campDaybreak)) return l10n.campDawnHasCome;
+    if (reason.contains(l10n.campTimeUp)) return l10n.campOutOfTime;
+    if (reason.contains(l10n.campOutOfFish)) return l10n.campOutOfBaitFish;
+    if (reason.contains(l10n.campEscaped) || reason.contains(l10n.campHid)) {
+      return l10n.campCatRanAway;
     }
     return reason;
   }
@@ -278,7 +286,7 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
                       Row(children: [
                         if (night) ...[
                           _resultStat(Icons.nights_stay_rounded, '${run.night}',
-                              'ĐÊM ĐẠT TỚI'),
+                              l10n.campNightsReached),
                           const SizedBox(width: DS.spaceSm),
                         ],
                         _resultStat(
@@ -286,31 +294,31 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
                             night
                                 ? '${run.totalRescued}'
                                 : '${_game.rescued}/${_game.hud.totalCats}',
-                            'MÈO ĐÃ CỨU'),
+                            l10n.campCatsRescued),
                         const SizedBox(width: DS.spaceSm),
                         _resultStat(
                             night ? null : Icons.toll_rounded, // coin
                             night
                                 ? '${run.earnedMoonlight}'
                                 : '${_game.level.isTutorial ? 0 : _game.rescued * 5}',
-                            night ? 'NGUYỆT QUANG' : 'XU NHẬN'),
+                            night ? l10n.campMoonlight : l10n.campCoinsEarned),
                       ]),
                       if (night) ...[
                         const SizedBox(height: DS.spaceSm),
-                        Text('Thưởng phụ: +${run.coins} xu',
+                        Text(l10n.campBonusCoins(run.coins),
                             style: DS.captionText
                                 .copyWith(fontWeight: FontWeight.w800)),
                       ],
                       if (night && _game.night!.newRecord) ...[
                         const SizedBox(height: DS.spaceSm),
-                        const Row(
+                        Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.star_rounded,
+                              const Icon(Icons.star_rounded,
                                   color: DS.goldEdge, size: 15),
-                              SizedBox(width: DS.spaceXs),
-                              Text('KỶ LỤC MỚI',
-                                  style: TextStyle(
+                              const SizedBox(width: DS.spaceXs),
+                              Text(l10n.campNewRecord,
+                                  style: const TextStyle(
                                       color: DS.goldEdge,
                                       fontSize: DS.fontCaption,
                                       fontWeight: FontWeight.w900)),
@@ -320,16 +328,16 @@ class _RoundResultOverlayState extends State<RoundResultOverlay>
                       Row(children: [
                         Expanded(
                             child: _ActionButton(
-                                tooltip: 'Về trang chủ',
+                                tooltip: l10n.campBackToHome,
                                 icon: Icons.home_rounded,
-                                label: 'TRANG CHỦ',
+                                label: l10n.campHome,
                                 onPressed: widget.onHome)),
                         const SizedBox(width: DS.spaceSm),
                         Expanded(
                             child: _ActionButton(
-                                tooltip: 'Chơi lại',
+                                tooltip: l10n.commonPlayAgain,
                                 icon: Icons.replay_rounded,
-                                label: 'CHƠI LẠI',
+                                label: l10n.commonPlayAgainCaps,
                                 primary: true,
                                 onPressed: _game.restartRound)),
                       ]),
@@ -423,7 +431,7 @@ class _StarRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entries = [
-      ('Hoàn thành màn', true),
+      (l10n.campLevelComplete, true),
       for (final goal in game.level.goals) (goal.label, goal.met(game.stats)),
     ];
     return Container(

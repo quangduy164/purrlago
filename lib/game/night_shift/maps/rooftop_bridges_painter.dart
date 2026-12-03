@@ -9,6 +9,7 @@ import '../../../fishing/fishing_lighting.dart';
 import '../../components/cat_component.dart';
 import '../moonlight_art.dart';
 import 'rooftop_bridges.dart';
+import '../../../l10n/app_language.dart';
 
 class RooftopBackground extends PositionComponent {
   RooftopBackground() : super(priority: -100);
@@ -131,7 +132,7 @@ void paintRooftops(Canvas canvas, Size size) {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5);
   final label = TextCache.layout(
-      'ĐẶT CÁ Ở MÁI GIỮA',
+      l10n.nightPutFishOnMiddleRoof,
       const TextStyle(
           color: Color(0xFFFFE9B6), fontSize: 10, fontWeight: FontWeight.w800),
       maxWidth: feedingRect.width - 8,
@@ -214,7 +215,7 @@ class RoofBridgeComponent extends PositionComponent
               ..strokeWidth = 3);
       }
       final text = TextCache.layout(
-          'SỬA ${bridge.repair.ceil()}s',
+          l10n.nightBridgeFixing(bridge.repair.ceil()),
           const TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w900,

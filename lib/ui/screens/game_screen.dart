@@ -15,6 +15,7 @@ import '../widgets/night_cards_overlay.dart';
 import '../widgets/night_skill_bar.dart';
 import '../widgets/night_info_overlay.dart';
 import '../widgets/night_relic_shop.dart';
+import '../../l10n/app_language.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key, required this.level});
@@ -84,7 +85,9 @@ class _GameScreenState extends State<GameScreen> {
                 ),
             'roundResult': (context, game) => RoundResultOverlay(
                 game: game,
-                nextLabel: _tutorial != null ? 'TIẾP TỤC' : 'MÀN TIẾP',
+                nextLabel: _tutorial != null
+                    ? l10n.commonContinue
+                    : l10n.campNextLevel,
                 onHome: () => Navigator.of(context).pop()),
             'home': (context, game) => SafeArea(
                   child: Padding(
@@ -94,14 +97,14 @@ class _GameScreenState extends State<GameScreen> {
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         RoundButton(
                           glyph: GameGlyph.home,
-                          tooltip: 'Về chọn màn',
+                          tooltip: l10n.campBackToLevels,
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                         if (_level.isInfinite) ...[
                           const SizedBox(width: DS.spaceSm),
                           RoundButton(
                             icon: Icons.info_outline_rounded,
-                            tooltip: 'Nhiệm vụ và hướng dẫn đêm này',
+                            tooltip: l10n.campNightGoalsTips,
                             onPressed: game.night!.openNightInfo,
                           ),
                         ],

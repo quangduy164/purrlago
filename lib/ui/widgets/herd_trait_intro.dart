@@ -4,6 +4,7 @@ import '../../camp/camp_resident.dart' show campSleepFrames;
 import '../../game/cat_herd/herd_map.dart';
 import '../design.dart';
 import 'cat_sprite.dart';
+import '../../l10n/app_language.dart';
 
 /// First visit to a map with special cats: who they are and how to handle them.
 class HerdTraitIntro extends StatelessWidget {
@@ -11,74 +12,34 @@ class HerdTraitIntro extends StatelessWidget {
   final HerdMap map;
   final VoidCallback onStart;
 
-  static const _station = [
-    (
-      'train',
-      '',
-      'Đi nhờ tàu',
-      'Tàu dừng mở cửa 4 giây. Đi xuyên qua toa sang sân bên kia, hoặc ở lại toa để sang ga Đông.'
-    ),
-    (
-      'shy',
-      'black',
-      'Bé Nhát Gan',
-      'Nghe còi tàu là chạy trốn dưới ghế. Đứng cạnh một lúc để dỗ bé ra.'
-    ),
-  ];
+  static List<(String, String, String, String)> get _station => [
+        ('train', '', l10n.herdRideTrain, l10n.herdTrainsStopWithDoorsOpen),
+        ('shy', 'black', l10n.herdShy, l10n.herdRunsToHideUnderBench),
+      ];
 
-  static const _farm = [
-    (
-      'plate',
-      '',
-      'Bàn đạp giữ cổng',
-      'Bé đầu tiên bước lên bàn đạp sẽ ngồi giữ cổng chuồng. Ra rồi nhớ quay lại đón bé.'
-    ),
-    (
-      'chubby',
-      'orange',
-      'Bé Mập có ích!',
-      'Bàn đạp nặng ở chuồng gà chỉ Bé Mập đè xuống nổi.'
-    ),
-    (
-      'sulky',
-      'calico',
-      'Bé Hay Dỗi',
-      'Bị bỏ lại là giận, quay lưng bỏ đi. Đuổi theo đứng cạnh để dỗ. Bé không chịu giữ cổng.'
-    ),
-    (
-      'goose',
-      '',
-      'Đàn ngỗng',
-      'Đi tuần ngoài đồng. Đụng phải là cả đàn chạy tán loạn.'
-    ),
-  ];
+  static List<(String, String, String, String)> get _farm => [
+        ('plate', '', l10n.herdGatePlate, l10n.herdFirstCatToStepOn),
+        (
+          'chubby',
+          'orange',
+          l10n.herdChubbyHelps,
+          l10n.herdOnlyChubbyCanPressDown
+        ),
+        ('sulky', 'calico', l10n.herdSulky, l10n.herdSulksAndWalksOffIf),
+        ('goose', '', l10n.herdGeese, l10n.herdPatrolFieldsBumpIntoThem),
+      ];
 
-  static const _cats = [
-    (
-      'chubby',
-      'orange',
-      'Bé Mập',
-      'Đi chậm, kéo cả đàn chậm theo. Không chui lọt cửa mèo nhỏ.'
-    ),
-    (
-      'sleepy',
-      'scottish',
-      'Bé Ngủ Say',
-      'Đứng cạnh một lúc để gọi dậy, hoặc chờ đồng hồ cúc cu reo.'
-    ),
-    (
-      'curious',
-      'calico',
-      'Bé Tò Mò',
-      'Thấy cuộn len, đĩa cá hay bướm là bỏ đàn chạy đi chơi.'
-    ),
-    (
-      'golden',
-      'himalaya',
-      'Bé Vàng',
-      'Hiếm có! Đưa bé về nhà được thêm 30 điểm.'
-    ),
-  ];
+  static List<(String, String, String, String)> get _cats => [
+        (
+          'chubby',
+          'orange',
+          l10n.herdChubby,
+          l10n.herdWalksSlowlyAndSlowsWhole
+        ),
+        ('sleepy', 'scottish', l10n.herdSleepy, l10n.herdStandNextToItFor),
+        ('curious', 'calico', l10n.herdCurious, l10n.herdRunsOffToPlayWhen),
+        ('golden', 'himalaya', l10n.herdGolden, l10n.herdRareBringItHomeFor),
+      ];
 
   @override
   Widget build(BuildContext context) => BlockSemantics(
@@ -97,9 +58,9 @@ class HerdTraitIntro extends StatelessWidget {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       Text(
                           switch (map.kind) {
-                            HerdMapKind.station => 'CHÀO MỪNG ĐẾN NHÀ GA',
-                            HerdMapKind.farm => 'CHÀO MỪNG ĐẾN NÔNG TRẠI',
-                            _ => 'GẶP CÁC BÉ CÓ TÍNH CÁCH',
+                            HerdMapKind.station => l10n.herdWelcomeToStation,
+                            HerdMapKind.farm => l10n.herdWelcomeToFarm,
+                            _ => l10n.herdMeetQuirkyCats,
                           },
                           style: const TextStyle(
                               color: DS.ink,
@@ -110,11 +71,9 @@ class HerdTraitIntro extends StatelessWidget {
                       Text(
                           switch (map.kind) {
                             HerdMapKind.station =>
-                              'Lên tàu thiếu bé nào là bé đó bị bỏ lại sân ga!',
-                            HerdMapKind.farm =>
-                              'Mèo trong chuồng chỉ ra được khi có bé giữ cổng mở.',
-                            _ =>
-                              'Nhà bà ngoại có vài bé hơi "khó chiều". Nhìn dấu trên đầu để nhận ra nhé!',
+                              l10n.herdAnyCatThatMissesTrain,
+                            HerdMapKind.farm => l10n.herdPennedCatsCanOnlyGet,
+                            _ => l10n.herdGrandmaIntro,
                           },
                           textAlign: TextAlign.center,
                           style: const TextStyle(
@@ -140,9 +99,9 @@ class HerdTraitIntro extends StatelessWidget {
                           style: DS.primary,
                           icon: const Icon(Icons.pets_rounded, size: 20),
                           label: Text(switch (map.kind) {
-                            HerdMapKind.station => 'VÀO GA',
-                            HerdMapKind.farm => 'VÀO TRẠI',
-                            _ => 'VÀO NHÀ',
+                            HerdMapKind.station => l10n.herdEnterStation,
+                            HerdMapKind.farm => l10n.herdEnterFarm,
+                            _ => l10n.herdEnterHouse,
                           }),
                         ),
                       ),
@@ -170,15 +129,18 @@ class HerdTraitIntro extends StatelessWidget {
   Widget _entry((String, String, String, String) cat) {
     final (trait, type, name, text) = cat;
     final mark = switch (trait) {
-      'chubby' when map.kind == HerdMapKind.farm => ('NẶNG', DS.traitCalm),
-      'chubby' => ('KẸT!', DS.traitChubby),
+      'chubby' when map.kind == HerdMapKind.farm => (
+          l10n.herdHeavy,
+          DS.traitCalm
+        ),
+      'chubby' => (l10n.herdStuckCaps, DS.traitChubby),
       'sleepy' => ('Zz', DS.traitSleepy),
       'curious' => ('?', DS.traitCurious),
       'shy' => ('!?', DS.traitShy),
       'train' => ('', DS.traitTrain),
       'plate' => ('', DS.traitCalm),
       'goose' => ('', DS.traitGoose),
-      'sulky' => ('Hứ!', DS.traitSulky),
+      'sulky' => (l10n.herdHmph, DS.traitSulky),
       _ => ('', DS.traitGoose),
     };
     return Container(

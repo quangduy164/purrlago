@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design.dart';
+import '../../l10n/app_language.dart';
 
 Future<T?> showGameDialog<T>({
   required BuildContext context,
@@ -94,10 +95,11 @@ class GameDialogHeader extends StatelessWidget {
     required this.title,
     required this.onClose,
     this.icon,
-    this.closeTooltip = 'Đóng',
+    this.closeTooltip,
   });
 
-  final String title, closeTooltip;
+  final String title;
+  final String? closeTooltip;
   final VoidCallback onClose;
   final IconData? icon;
 
@@ -109,7 +111,7 @@ class GameDialogHeader extends StatelessWidget {
         ],
         Expanded(child: Text(title, style: DS.title)),
         IconButton(
-          tooltip: closeTooltip,
+          tooltip: closeTooltip ?? l10n.commonClose,
           onPressed: onClose,
           icon: const Icon(Icons.close_rounded, size: DS.iconMd),
         ),

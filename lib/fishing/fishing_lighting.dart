@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/painting.dart';
+import '../l10n/app_language.dart';
 
 class FishingLighting {
   FishingLighting(DateTime time)
@@ -36,16 +37,16 @@ class FishingLighting {
     return '${two(minutes ~/ 60)}:${two(minutes % 60)}';
   }
 
-  /// Vietnamese name for the part of the day.
+  /// Localized name for the part of the day.
   static String partOfDay(double hour) => switch (hour) {
-        < 5 => 'Đêm khuya',
-        < 7 => 'Bình minh',
-        < 11 => 'Buổi sáng',
-        < 14 => 'Buổi trưa',
-        < 17 => 'Buổi chiều',
-        < 19 => 'Hoàng hôn',
-        < 22 => 'Buổi tối',
-        _ => 'Đêm khuya',
+        < 5 => l10n.fishDayPartNight,
+        < 7 => l10n.fishDayPartDawn,
+        < 11 => l10n.fishDayPartMorning,
+        < 14 => l10n.fishDayPartNoon,
+        < 17 => l10n.fishDayPartAfternoon,
+        < 19 => l10n.fishDayPartSunset,
+        < 22 => l10n.fishDayPartEvening,
+        _ => l10n.fishDayPartNight,
       };
 
   final double hour;

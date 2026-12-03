@@ -47,7 +47,8 @@ the original patrol hits.
 ## Progress
 
 - Maps unlock in order: `CampState.markHerdMapCleared` stores
-  `mode:herd:cleared:<kind>` in `seenGuides`; the picker shows a lock and
+  `mode:herd:cleared:<kind>` in `seenGuides`. Every win on a real map saves
+  100 coins before showing the result; the picker shows a lock and
   "QUA VÙNG N" until the previous map is won.
 - `HerdMap.tutorial` is not in the picker. Only a finished tutorial writes
   `herdTutorialDone`; the picker offers Tập chơi for replays.

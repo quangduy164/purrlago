@@ -47,8 +47,7 @@ extension CatCatchBehaviour on CatComponent {
 
   /// A Scottish turning its nose up at the wrong dish.
   void refuseDish(Dish dish) {
-    _dialogue
-        .say('Không ăn ${dish.label} đâu! Muốn ${craving?.label ?? ''} cơ');
+    _dialogue.say(l10n.campRefuseDish(dish.label, craving?.label ?? ''));
   }
 
   /// Thought bubble with the wanted dish; the boss also shows what is next.
@@ -134,7 +133,7 @@ extension CatCatchBehaviour on CatComponent {
     if (catType != 'himalaya' || !canLure) return;
     if ((_center - point).length >= _shyDistance) return;
     _startle();
-    _dialogue.say('Á! Giật cả mình!');
+    _dialogue.say(l10n.campEekYouStartledMe);
   }
 
   /// Small counter above the cat for multi-step catches. Icons are drawn
@@ -230,7 +229,7 @@ extension CatCatchBehaviour on CatComponent {
       _lureDish = Dish.fish;
       _velocityY = 0;
       _setState(CatState.walk);
-      _dialogue.say('No căng bụng! Về ổ rơm ngủ thôi…');
+      _dialogue.say(l10n.campSoFullTimeToNap);
       return;
     }
     if (_meals < _mealsNeeded) {
@@ -245,12 +244,12 @@ extension CatCatchBehaviour on CatComponent {
           next = Dish.foods[_random.nextInt(Dish.foods.length)];
         }
         wants[1] = next;
-        _dialogue.say('Đổi ý rồi! Giờ muốn ${next.label} cơ');
+        _dialogue.say(l10n.campChangedMyMindNowI(next.label));
       } else if (wants != null) {
-        _dialogue.say('Ngon! Món tiếp: ${craving!.label}');
+        _dialogue.say(l10n.campYumNextDish(craving!.label));
       } else {
-        _dialogue
-            .say(isBoss ? 'Bụng to lắm, thêm cá!' : 'Chưa no! Thêm cá nữa đi!');
+        _dialogue.say(
+            isBoss ? l10n.campBigBellyMoreFish : l10n.campNotFullYetMoreFish);
       }
       _pickNextAction();
       return;
@@ -261,7 +260,7 @@ extension CatCatchBehaviour on CatComponent {
     _setState(catType == 'orange' ? CatState.sleep : CatState.idle);
     if (catType == 'orange') {
       catchWindow.open(CatCatchRule.orangeNap);
-      _dialogue.say('No quá… khò khò');
+      _dialogue.say(l10n.campSoFullZzz);
     } else {
       catchWindow.open();
     }
@@ -312,7 +311,7 @@ extension CatCatchBehaviour on CatComponent {
     _velocityY = 0;
     _setState(catType == 'orange' ? CatState.sleep : CatState.idle);
     catchWindow.open(catType == 'orange' ? CatCatchRule.orangeNap : 1);
-    _dialogue.say('Được ban phước, ngoan rồi!');
+    _dialogue.say(l10n.campBlessedAndWellBehaved);
   }
 
   /// Calico ignores fish; three quick taps tire it out instead.
@@ -323,7 +322,7 @@ extension CatCatchBehaviour on CatComponent {
     GameAudio.instance.playRescue(GameSound.catNap, important: true);
     _setState(CatState.sleep);
     catchWindow.open(CatCatchRule.orangeNap);
-    _dialogue.say('Khò khò… bế em đi');
+    _dialogue.say(l10n.campZzzPickMeUp);
   }
 
   /// Seconds per beat the Calico boss taps along to; taps count only on it.
@@ -341,7 +340,7 @@ extension CatCatchBehaviour on CatComponent {
   void _reachYarn() {
     _velocityY = 0;
     if (catType != 'calico') {
-      _dialogue.say('Lăn nè!');
+      _dialogue.say(l10n.campRolling);
       onKickToy?.call(this);
       _pickNextAction();
       return;
@@ -349,7 +348,7 @@ extension CatCatchBehaviour on CatComponent {
     _setState(CatState.celebrate);
     if (_keepsRhythm) {
       _yarnPlay = 3.5;
-      _dialogue.say('Len! Chạm theo nhịp với em nào!');
+      _dialogue.say(l10n.campYarnTapToBeatWith);
       return;
     }
     _yarnPlay = 1.2;
@@ -357,7 +356,7 @@ extension CatCatchBehaviour on CatComponent {
     hasEaten = true;
     GameAudio.instance.playRescue(GameSound.catReady, important: true);
     catchWindow.open();
-    _dialogue.say('Chơi len vui quá… mệt rồi');
+    _dialogue.say(l10n.campPlayingWithYarnIsFun);
   }
 
   /// Pulsing beat ring around the Calico boss: tap when it flashes gold.
@@ -396,7 +395,7 @@ extension CatCatchBehaviour on CatComponent {
       _playTaps = max(0, _playTaps - 1);
       final wasPlaying = _yarnPlay > 0;
       _yarnPlay = 0;
-      _dialogue.say(wasPlaying ? 'Sai nhịp rồi! Hứ!' : 'Sai nhịp rồi!');
+      _dialogue.say(wasPlaying ? l10n.campOffBeatHmph : l10n.campOffBeat);
       GameAudio.instance.playRescue(GameSound.catWrong);
       onTantrum?.call(this, wasPlaying);
       if (wasPlaying) _pickNextAction();
@@ -410,13 +409,13 @@ extension CatCatchBehaviour on CatComponent {
     _currentActionDuration = .8;
     if (_playTaps < _tapsNeeded) {
       GameAudio.instance.playRescue(GameSound.catGrab);
-      _dialogue.say('Chơi nữa đi!');
+      _dialogue.say(l10n.campPlayMore);
       return;
     }
     _playTaps = 0;
     hasEaten = true;
     GameAudio.instance.playRescue(GameSound.catReady, important: true);
     catchWindow.open();
-    _dialogue.say('Mệt rồi, bế em đi…');
+    _dialogue.say(l10n.campTiredPickMe);
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/painting.dart';
 
 import '../skill_glyph.dart';
+import '../../l10n/app_language.dart';
 
 /// How a skill is aimed while its button is held, and so which range preview
 /// the world shows (MOBA style).
@@ -36,55 +37,45 @@ enum AimShape {
 /// player sees while aiming is exactly what the skill does.
 enum HomeAttack {
   // ---- Mèo cam: lửa ----
-  fireball(
-      'Cầu lửa', SkillGlyph.fireball, Color(0xFFF0663A), 2.5, AimShape.line,
+  fireball(SkillGlyph.fireball, Color(0xFFF0663A), 2.5, AimShape.line,
       range: 380, radius: 12),
-  flameBreath(
-      'Phun lửa', SkillGlyph.flameBreath, Color(0xFFE8452C), 7, AimShape.cone,
+  flameBreath(SkillGlyph.flameBreath, Color(0xFFE8452C), 7, AimShape.cone,
       range: 160, radius: .55, duration: 1.1),
-  fireBomb('Bom lửa', SkillGlyph.fireBomb, Color(0xFFC2402A), 9, AimShape.area,
+  fireBomb(SkillGlyph.fireBomb, Color(0xFFC2402A), 9, AimShape.area,
       range: 260, radius: 58, duration: 2.5),
 
   // ---- Mèo đen: bóng tối, thời gian ----
-  shadowStep('Dịch chuyển bóng', SkillGlyph.shadowStep, Color(0xFF5B4A9E), 6,
-      AimShape.blink,
+  shadowStep(SkillGlyph.shadowStep, Color(0xFF5B4A9E), 6, AimShape.blink,
       range: 210, radius: 22),
-  decoy('Phân thân', SkillGlyph.decoy, Color(0xFF7B5FC4), 11, AimShape.area,
+  decoy(SkillGlyph.decoy, Color(0xFF7B5FC4), 11, AimShape.area,
       range: 200, radius: 110, duration: 4),
-  timeStop('Ngưng thời gian', SkillGlyph.timeStop, Color(0xFF3D6FA8), 20,
-      AimShape.global,
+  timeStop(SkillGlyph.timeStop, Color(0xFF3D6FA8), 20, AimShape.global,
       duration: 3),
 
   // ---- Himalaya: băng ----
-  iceShard('Mũi băng', SkillGlyph.iceShard, Color(0xFF3FA6D6), 4, AimShape.line,
+  iceShard(SkillGlyph.iceShard, Color(0xFF3FA6D6), 4, AimShape.line,
       range: 420, radius: 14, duration: 3),
-  frostNova('Vùng băng giá', SkillGlyph.frostNova, Color(0xFF5AB8E0), 10,
-      AimShape.self,
+  frostNova(SkillGlyph.frostNova, Color(0xFF5AB8E0), 10, AimShape.self,
       radius: 140, duration: 3),
-  iceBridge(
-      'Cầu băng', SkillGlyph.iceBridge, Color(0xFF2E8FB8), 14, AimShape.line,
+  iceBridge(SkillGlyph.iceBridge, Color(0xFF2E8FB8), 14, AimShape.line,
       range: 240, radius: 28, duration: 6),
 
   // ---- Scottish: đỡ đòn ----
-  roar('Tiếng gầm', SkillGlyph.roar, Color(0xFFE0A030), 7, AimShape.self,
-      radius: 150),
-  stoneWall(
-      'Tường đá', SkillGlyph.stoneWall, Color(0xFF8A7560), 9, AimShape.wall,
+  roar(SkillGlyph.roar, Color(0xFFE0A030), 7, AimShape.self, radius: 150),
+  stoneWall(SkillGlyph.stoneWall, Color(0xFF8A7560), 9, AimShape.wall,
       range: 220, radius: 110, duration: 5),
-  reflect('Phản đòn', SkillGlyph.reflect, Color(0xFF4FA89A), 12, AimShape.self,
+  reflect(SkillGlyph.reflect, Color(0xFF4FA89A), 12, AimShape.self,
       radius: 44, duration: 4),
 
   // ---- Tam thể: hỗ trợ, may mắn ----
-  magnet(
-      'Móng nam châm', SkillGlyph.magnet, Color(0xFFD9475A), 14, AimShape.self,
+  magnet(SkillGlyph.magnet, Color(0xFFD9475A), 14, AimShape.self,
       radius: 170, duration: 6),
-  catEye('Mắt mèo', SkillGlyph.catEye, Color(0xFFD9A420), 13, AimShape.self,
+  catEye(SkillGlyph.catEye, Color(0xFFD9A420), 13, AimShape.self,
       radius: 200, duration: 6),
-  bolt('Sấm sét', SkillGlyph.bolt, Color(0xFF4F7BD9), 10, AimShape.area,
+  bolt(SkillGlyph.bolt, Color(0xFF4F7BD9), 10, AimShape.area,
       range: 300, radius: 62);
 
   const HomeAttack(
-    this.label,
     this.glyph,
     this.color,
     this.cooldown,
@@ -94,7 +85,23 @@ enum HomeAttack {
     this.duration = 0,
   });
 
-  final String label;
+  String get label => switch (this) {
+        fireball => l10n.advSkillFireball,
+        flameBreath => l10n.advSkillFlameBreath,
+        fireBomb => l10n.advSkillFireBomb,
+        shadowStep => l10n.advSkillShadowStep,
+        decoy => l10n.advSkillDecoy,
+        timeStop => l10n.advSkillTimeStop,
+        iceShard => l10n.advSkillIceShard,
+        frostNova => l10n.advSkillFrostNova,
+        iceBridge => l10n.advSkillIceBridge,
+        roar => l10n.advSkillRoar,
+        stoneWall => l10n.advSkillStoneWall,
+        reflect => l10n.advSkillReflect,
+        magnet => l10n.advSkillMagnet,
+        catEye => l10n.advSkillCatEye,
+        bolt => l10n.advSkillBolt,
+      };
   final SkillGlyph glyph;
   final Color color;
   final double cooldown;

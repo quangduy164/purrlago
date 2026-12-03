@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 import '../components/cat_component.dart';
 import 'night_game.dart';
 import 'night_relics.dart';
+import '../../l10n/app_language.dart';
 
 /// All relic triggers and limits live here. None auto-deliver a cat.
 class NightRelicEffects {
@@ -27,7 +28,7 @@ class NightRelicEffects {
     final run = night.run!;
     if (has(NightRelic.bell)) {
       _advanceNearby(
-          point, reach * run.bellReach, 'Chuông đèn', run.bellTargets);
+          point, reach * run.bellReach, l10n.nightLanternBell, run.bellTargets);
     }
     if (has(NightRelic.moonPouch)) _recharge(run.lightRecharge);
   }
@@ -43,7 +44,7 @@ class NightRelicEffects {
       _chain = _chainLeft > 0 ? _chain + 1 : 1;
       _chainLeft = run.chainWindow;
       _advanceNearby(cat.center.toOffset(), run.chainReach,
-          'Liên hoàn x$_chain', run.chainTargets(_chain));
+          l10n.nightChainX(_chain), run.chainTargets(_chain));
     }
     if (has(NightRelic.prism)) {
       final overlap = night.scene
@@ -52,7 +53,7 @@ class NightRelicEffects {
           (has(NightRelic.feastCharm) && _chain >= 3 ? 2 : 0);
       if (reward > 0) {
         run.earnMoonlight(reward);
-        night.game.hud.showBanner(['Lăng kính · +$reward Nguyệt quang'], 1.5);
+        night.game.hud.showBanner([l10n.nightPrismMoonlight(reward)], 1.5);
       }
     }
   }
@@ -71,8 +72,8 @@ class NightRelicEffects {
       night.helperCooldown[type] =
           max(0, night.helperCooldown[type]! - seconds);
     }
-    night.game.hud
-        .showBanner(['Túi trăng · trợ thủ hồi nhanh ${seconds.round()}s'], 1.5);
+    night.game.hud.showBanner(
+        [l10n.nightMoonPouchBanner(seconds.round())], 1.5);
   }
 
   void _advanceNearby(
@@ -80,7 +81,8 @@ class NightRelicEffects {
     final helped = night.scene.helpNear(point, reach, targets);
     if (helped >= 0) {
       if (helped > 0) {
-        night.game.hud.showBanner(['$relicName · giúp $helped mèo'], 1.5);
+        night.game.hud
+            .showBanner([l10n.nightHelpedCats(relicName, helped)], 1.5);
       }
       return;
     }
@@ -97,6 +99,6 @@ class NightRelicEffects {
       cat.advanceRescueStep();
     }
     night.game.hud.showBanner(
-        ['$relicName · ${min(cats.length, targets)} mèo tiến 1 bước'], 1.5);
+        [l10n.nightRelicCatsStep(relicName, min(cats.length, targets))], 1.5);
   }
 }

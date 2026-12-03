@@ -4,6 +4,7 @@ import '../../audio/game_audio.dart';
 import '../design.dart';
 import 'account_panel.dart';
 import 'game_surfaces.dart';
+import '../../l10n/app_language.dart';
 
 class AudioSettingsButton extends StatelessWidget {
   const AudioSettingsButton({super.key});
@@ -12,7 +13,7 @@ class AudioSettingsButton extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
         dimension: DS.touchTarget,
         child: IconButton(
-          tooltip: 'Cài đặt',
+          tooltip: l10n.commonSettings,
           icon: Container(
             width: 34,
             height: 34,
@@ -47,10 +48,11 @@ class _AudioSettingsDialogState extends State<_AudioSettingsDialog> {
   int _tab = 0;
 
   /// Left-hand tabs; add new settings sections here.
-  static const _tabs = [
-    ('Âm thanh', Icons.volume_up_rounded),
-    ('Tài khoản', Icons.account_circle_rounded),
-  ];
+  static List<(String, IconData)> get _tabs => [
+        (l10n.commonSound, Icons.volume_up_rounded),
+        (l10n.commonAccount, Icons.account_circle_rounded),
+        (l10n.commonLanguage, Icons.translate_rounded),
+      ];
 
   Widget _tabButton(int index, String label, IconData icon) {
     final selected = _tab == index;
@@ -101,9 +103,9 @@ class _AudioSettingsDialogState extends State<_AudioSettingsDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             GameDialogHeader(
-              title: 'CÀI ĐẶT',
+              title: l10n.commonSettingsTitle,
               icon: Icons.settings_rounded,
-              closeTooltip: 'Đóng cài đặt',
+              closeTooltip: l10n.commonCloseSettings,
               onClose: () => Navigator.of(context).pop(),
             ),
             const SizedBox(height: DS.spaceSm),
@@ -125,9 +127,11 @@ class _AudioSettingsDialogState extends State<_AudioSettingsDialog> {
                               ]))),
                           const SizedBox(width: DS.spaceMd),
                           Expanded(
-                              child: _tab == 1
-                                  ? _panel(const AccountPanel())
-                                  : _audioTab(context, audio)),
+                              child: switch (_tab) {
+                            1 => _panel(const AccountPanel()),
+                            2 => _panel(const _LanguagePanel()),
+                            _ => _audioTab(context, audio),
+                          }),
                         ]))),
           ],
         ),
@@ -148,7 +152,7 @@ class _AudioSettingsDialogState extends State<_AudioSettingsDialog> {
                         children: [
                           _volumeControl(
                             context,
-                            'Nhạc nền',
+                            l10n.commonMusic,
                             Icons.music_note_rounded,
                             audio.musicVolume.value,
                             audio.setMusicVolume,
@@ -156,7 +160,7 @@ class _AudioSettingsDialogState extends State<_AudioSettingsDialog> {
                           const SizedBox(height: DS.spaceSm),
                           _volumeControl(
                             context,
-                            'Hiệu ứng',
+                            l10n.commonEffects,
                             Icons.volume_up_rounded,
                             audio.effectsVolume.value,
                             audio.setEffectsVolume,
@@ -172,14 +176,14 @@ class _AudioSettingsDialogState extends State<_AudioSettingsDialog> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           _toggle(
-                            'Phát nhạc',
+                            l10n.commonPlayMusic,
                             Icons.music_note_rounded,
                             audio.musicEnabled.value,
                             audio.setMusicEnabled,
                           ),
                           const Divider(height: DS.spaceLg),
                           _toggle(
-                            'Rung',
+                            l10n.commonVibration,
                             Icons.vibration_rounded,
                             audio.vibrationEnabled.value,
                             audio.setVibrationEnabled,
@@ -192,12 +196,11 @@ class _AudioSettingsDialogState extends State<_AudioSettingsDialog> {
             // Music credits only when there is room for them.
             if (box.maxHeight >= 200) ...[
               const SizedBox(height: DS.spaceSm),
-              const SelectableText(
-                'Nhạc: Purr Box — Purrple Cat · CC BY 4.0\n'
-                'https://purrplecat.itch.io/cat-nap\n'
-                'https://creativecommons.org/licenses/by/4.0/',
+              SelectableText(
+                l10n.commonMusicCredits,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: DS.soft, fontSize: DS.fontCaption),
+                style:
+                    const TextStyle(color: DS.soft, fontSize: DS.fontCaption),
               ),
             ],
           ]));
@@ -267,7 +270,7 @@ class _AudioSettingsDialogState extends State<_AudioSettingsDialog> {
               divisions: 20,
               label: '${(value * 100).round()}%',
               semanticFormatterCallback: (v) =>
-                  '$title ${(v * 100).round()} phần trăm',
+                  l10n.commonPercentLabel(title, (v * 100).round()),
               activeColor: DS.goldEdge,
               inactiveColor: DS.mutedFill,
               onChanged: onChanged,
@@ -276,4 +279,63 @@ class _AudioSettingsDialogState extends State<_AudioSettingsDialog> {
           ),
         ),
       ]);
+}
+
+/// Settings › Ngôn ngữ: one row per language, Vietnamese first (default).
+class _LanguagePanel extends StatelessWidget {
+  const _LanguagePanel();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<AppLanguage>(
+      valueListenable: AppLanguage.current,
+      builder: (context, current, _) =>
+          Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(l10n.commonChooseGameLanguage,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    color: DS.soft,
+                    fontSize: DS.fontBody,
+                    fontWeight: FontWeight.w700)),
+            const SizedBox(height: DS.spaceSm),
+            for (final language in AppLanguage.values)
+              Padding(
+                  padding: const EdgeInsets.only(bottom: DS.spaceSm),
+                  child: _option(language, language == current)),
+          ]));
+
+  Widget _option(AppLanguage language, bool selected) => SizedBox(
+      width: 260,
+      child: Material(
+          color: selected ? DS.selectedFill : DS.surfaceRaised,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(DS.radiusMd),
+              side: BorderSide(
+                  color: selected ? DS.goldEdge : DS.wood,
+                  width: selected ? DS.borderStrong : DS.borderMd)),
+          child: InkWell(
+              borderRadius: BorderRadius.circular(DS.radiusMd),
+              onTap: () => AppLanguage.choose(language),
+              child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: DS.spaceMd, vertical: DS.spaceSm),
+                  child: Row(children: [
+                    Text(language == AppLanguage.vi ? 'VI' : 'EN',
+                        style: const TextStyle(
+                            color: DS.goldEdge,
+                            fontSize: DS.fontBody,
+                            fontWeight: FontWeight.w900)),
+                    const SizedBox(width: DS.spaceMd),
+                    Expanded(
+                        child: Text(language.label,
+                            style: const TextStyle(
+                                color: DS.ink,
+                                fontSize: DS.fontHeading,
+                                fontWeight: FontWeight.w800))),
+                    Icon(
+                        selected
+                            ? Icons.check_circle_rounded
+                            : Icons.circle_outlined,
+                        size: 20,
+                        color: selected ? DS.goldEdge : DS.mutedBorder),
+                  ])))));
 }

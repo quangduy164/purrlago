@@ -11,6 +11,7 @@ import '../night_scene.dart';
 import '../moonlight_art.dart';
 import 'moonlit_yard.dart';
 import 'moonlit_yard_painter.dart';
+import '../../../l10n/app_language.dart';
 
 class MoonlitYardScene extends NightScene {
   MoonlitYardScene(this.game, {required this.onFirstLight});
@@ -25,11 +26,11 @@ class MoonlitYardScene extends NightScene {
   NightMap get map => NightMap.backyard;
   @override
   List<String> get rules => [
-        'Vùng sáng: mèo ngoan, không giở chiêu',
+        l10n.nightLitZoneCatsBehaveAnd,
         if (game.night!.run!.has(NightCard.moonEcho))
-          'Đốm trăng: đốm xanh còn sáng sau khi vệt trăng qua',
+          l10n.nightMoonSpotsBlueSpotStays,
         if (game.night!.run!.has(NightCard.lanternRelay))
-          'Đèn nối tiếp: bật đèn nối giờ cho đèn gần nhất',
+          l10n.nightLanternRelayLightingLanternAdds,
       ];
   @override
   bool blocks(Rect bounds) => false;
@@ -133,7 +134,7 @@ class MoonlitYardScene extends NightScene {
             yard.lanternRadius(game.size.toSize()) * .85);
       }
     } else if (!lantern.lit) {
-      game.hud.showBanner(['Đèn đang nguội, chờ một chút'], 1.2);
+      game.hud.showBanner([l10n.nightLanternIsCoolingDownWait], 1.2);
     }
   }
 }

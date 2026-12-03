@@ -1,3 +1,5 @@
+import '../../l10n/app_language.dart';
+
 /// Special cats with a personality. Each map gives one per cluster.
 enum HerdTrait { normal, chubby, curious, sleepy, golden, shy, sulky }
 
@@ -18,12 +20,12 @@ abstract final class HerdTraits {
   static const goldenBonus = 30;
 
   static String name(HerdTrait trait) => switch (trait) {
-        HerdTrait.chubby => 'Bé Mập',
-        HerdTrait.curious => 'Bé Tò Mò',
-        HerdTrait.sleepy => 'Bé Ngủ Say',
-        HerdTrait.golden => 'Bé Vàng',
-        HerdTrait.shy => 'Bé Nhát Gan',
-        HerdTrait.sulky => 'Bé Hay Dỗi',
+        HerdTrait.chubby => l10n.herdChubby,
+        HerdTrait.curious => l10n.herdCurious,
+        HerdTrait.sleepy => l10n.herdSleepy,
+        HerdTrait.golden => l10n.herdGolden,
+        HerdTrait.shy => l10n.herdShy,
+        HerdTrait.sulky => l10n.herdSulky,
         HerdTrait.normal => '',
       };
 }

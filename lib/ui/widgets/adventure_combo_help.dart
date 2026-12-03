@@ -6,6 +6,7 @@ import 'cat_sprite.dart';
 import 'skill_glyphs.dart';
 import 'game_surfaces.dart';
 import 'adventure_buttons.dart';
+import '../../l10n/app_language.dart';
 
 class AdventureComboHelpButton extends StatelessWidget {
   const AdventureComboHelpButton({super.key, required this.onPressed});
@@ -13,7 +14,7 @@ class AdventureComboHelpButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RoundGameButton(
-        tooltip: 'Hướng dẫn combo',
+        tooltip: l10n.advComboGuide,
         size: 44,
         onPressed: onPressed,
         child: const Text('?',
@@ -61,8 +62,8 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
               final wide = constraints.maxWidth >= 480;
               return Column(children: [
                 GameDialogHeader(
-                  title: 'THẺ COMBO',
-                  closeTooltip: 'Đóng hướng dẫn',
+                  title: l10n.advComboCards,
+                  closeTooltip: l10n.advCloseGuide,
                   onClose: () => Navigator.of(context).pop(),
                 ),
                 SizedBox(
@@ -81,9 +82,10 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
                 const SizedBox(height: DS.spaceXs),
                 Expanded(child: _comboCard(CatBreed.all[_selected], wide)),
                 const SizedBox(height: DS.spaceXs),
-                const Text('Chọn mèo để xem combo · Trò chơi đang tạm dừng',
+                Text(l10n.advComboHelpSubtitle,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: DS.soft, fontSize: DS.fontCaption)),
+                    style: const TextStyle(
+                        color: DS.soft, fontSize: DS.fontCaption)),
               ]);
             }),
           ),
@@ -158,8 +160,8 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
                       fontSize: DS.fontHeading,
                       fontWeight: FontWeight.w900))),
           if (breed.id == widget.selectedCat)
-            const Text('ĐANG CHƠI',
-                style: TextStyle(
+            Text(l10n.advPlaying,
+                style: const TextStyle(
                     color: DS.label,
                     fontSize: DS.fontCaption,
                     fontWeight: FontWeight.w800)),
@@ -233,7 +235,7 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text('BƯỚC ${index + 1}',
+                Text(l10n.advStep(index + 1),
                     style: const TextStyle(
                         color: DS.selectedFill,
                         fontSize: DS.fontCaption,
@@ -264,12 +266,13 @@ class _AdventureComboHelpDialogState extends State<AdventureComboHelpDialog> {
             border: Border.all(color: DS.goldEdge, width: DS.borderThin),
             borderRadius: BorderRadius.circular(DS.radiusMd)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Row(children: [
-            Icon(Icons.auto_awesome_rounded, color: DS.goldEdge, size: 16),
-            SizedBox(width: DS.spaceXs),
+          Row(children: [
+            const Icon(Icons.auto_awesome_rounded,
+                color: DS.goldEdge, size: 16),
+            const SizedBox(width: DS.spaceXs),
             Expanded(
-                child: Text('HIỆU ỨNG COMBO',
-                    style: TextStyle(
+                child: Text(l10n.advComboEffect,
+                    style: const TextStyle(
                         color: DS.ink,
                         fontSize: DS.fontCaption,
                         fontWeight: FontWeight.w900))),

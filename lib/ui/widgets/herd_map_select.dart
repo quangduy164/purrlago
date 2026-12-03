@@ -7,6 +7,7 @@ import '../../game/cat_herd/herd_scene.dart';
 import '../design.dart';
 import 'game_glyphs.dart';
 import 'round_button.dart';
+import '../../l10n/app_language.dart';
 
 /// Region cards with previews drawn by the same renderer as the playable map.
 class HerdMapSelect extends StatelessWidget {
@@ -41,9 +42,9 @@ class HerdMapSelect extends StatelessWidget {
                 child: Row(children: [
                   RoundButton(glyph: GameGlyph.home, onPressed: onHome),
                   const SizedBox(width: DS.spaceMd),
-                  const Expanded(
-                    child: Text('CHỌN VÙNG KHÁM PHÁ',
-                        style: TextStyle(
+                  Expanded(
+                    child: Text(l10n.herdChooseRegion,
+                        style: const TextStyle(
                             color: DS.cream,
                             fontSize: DS.fontTitle,
                             fontWeight: FontWeight.w900,
@@ -53,7 +54,7 @@ class HerdMapSelect extends StatelessWidget {
                     TextButton.icon(
                         onPressed: onTutorial,
                         icon: const Icon(Icons.school_rounded, size: 18),
-                        label: const Text('TẬP CHƠI'),
+                        label: Text(l10n.herdPractice),
                         style: TextButton.styleFrom(foregroundColor: DS.cream)),
                 ]),
               ),
@@ -121,8 +122,8 @@ class _RegionCard extends StatelessWidget {
               child: Semantics(
                 button: !locked,
                 label: locked
-                    ? '${map.name}, đang khóa. Hãy qua vùng ${number - 1} trước'
-                    : 'Chơi ${map.name}',
+                    ? l10n.herdRegionLocked(map.name, number - 1)
+                    : l10n.herdPlayRegion(map.name),
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -149,7 +150,7 @@ class _RegionCard extends StatelessWidget {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: DS.spaceSm,
                                         vertical: DS.spaceXs),
-                                    child: Text('VÙNG $number',
+                                    child: Text(l10n.herdRegion(number),
                                         style: const TextStyle(
                                             color: DS.cream,
                                             fontSize: DS.fontCardBadge,
@@ -194,8 +195,8 @@ class _RegionCard extends StatelessWidget {
                                       const SizedBox(width: DS.spaceXs),
                                       Text(
                                           locked
-                                              ? 'QUA VÙNG ${number - 1}'
-                                              : 'CHƠI',
+                                              ? l10n.herdClearRegion(number - 1)
+                                              : l10n.commonPlay,
                                           style: const TextStyle(
                                               color: DS.ink,
                                               fontSize: DS.fontCardButton,

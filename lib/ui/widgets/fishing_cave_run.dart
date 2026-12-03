@@ -14,6 +14,7 @@ import 'fishing_art_kit.dart';
 import 'fishing_rock_art.dart';
 import 'game_glyphs.dart';
 import 'round_button.dart';
+import '../../l10n/app_language.dart';
 
 /// The mountain cave parkour run. Level art is recorded once; the camera
 /// follows the cat and the far wall scrolls slower for depth.
@@ -64,43 +65,43 @@ class _FishingCaveRunState extends State<FishingCaveRun> {
     final best = cave.best;
     return FishingRewardPanel(
         hero: FishingStarsHero(stars: cave.stars),
-        title: 'VƯỢT QUA HANG!',
-        badge: cave.newBest ? 'Kỷ lục mới!' : null,
+        title: l10n.fishCaveCleared,
+        badge: cave.newBest ? l10n.fishNewRecord : null,
         stats: [
           (
             Icons.set_meal_rounded,
             '${cave.collected.length}/${FishingCave.tokens.length}'
           ),
           (Icons.timer_rounded, '${cave.runTime.toStringAsFixed(1)} s'),
-          (Icons.personal_injury_rounded, 'Ngã ${cave.falls}'),
+          (Icons.personal_injury_rounded, l10n.fishFalls(cave.falls)),
         ],
         fish: fish,
         note: [
           if (fish != null)
             cave.stars >= 3
-                ? 'Rương tặng ${fish.length} cá, có cá đèn lồng!'
-                : 'Rương tặng ${fish.length} cá · 3 sao có cá đèn lồng',
+                ? l10n.fishChestGivesFishIncludingLanternfish(fish.length)
+                : l10n.fishChestGivesFish3Stars(fish.length),
           if (fish == null && !_claiming)
-            'Đã nhận quà hôm nay · Có quà lại sau ${fishingUntilReset()}',
-          if (cave.stars < 3) '3 sao: gom 22 cá vàng, ngã tối đa 1 lần',
+            l10n.fishGiftClaimedTodayNextGift(fishingUntilReset()),
+          if (cave.stars < 3) l10n.fish3StarsCollect22Gold,
           if (!cave.newBest && best != null)
-            'Kỷ lục: ${best.stars} sao · ${best.time.toStringAsFixed(1)} giây',
+            l10n.fishCaveBest(best.stars, best.time.toStringAsFixed(1)),
         ].join('\n'),
         actions: [
           OutlinedButton(
               onPressed: () => setState(cave.restart),
-              child: const Text('CHƠI LẠI')),
+              child: Text(l10n.commonPlayAgainCaps)),
           ElevatedButton(
               onPressed: widget.onExit,
               style: DS.primary,
-              child: const Text('RA NGOÀI')),
+              child: Text(l10n.fishExit)),
         ]);
   }
 
   List<Widget> _ghost(
       FishingPeer peer, double camera, double scale, double size) {
-    final p = Offset(
-        (peer.position.dx - camera) * scale, peer.position.dy * scale);
+    final p =
+        Offset((peer.position.dx - camera) * scale, peer.position.dy * scale);
     final (action, frames, frame) = peer.pose;
     return [
       Positioned(
@@ -202,7 +203,7 @@ class _FishingCaveRunState extends State<FishingCaveRun> {
                     top: pad.top + 8,
                     child: FlatRoundButton(
                         glyph: GameGlyph.back,
-                        tooltip: 'Ra khỏi hang',
+                        tooltip: l10n.fishLeaveCave,
                         onPressed: widget.onExit)),
                 Positioned(
                     top: pad.top + 12,
@@ -215,21 +216,22 @@ class _FishingCaveRunState extends State<FishingCaveRun> {
                                 color: const Color(0xB31E2A30),
                                 borderRadius: BorderRadius.circular(16)),
                             child: Text(
-                                '${FishingCave.sectionNames[cave.section]} '
-                                '${cave.section + 1}/${FishingCave.sectionNames.length}'
-                                '  ·  Cá vàng ${cave.collected.length}/${FishingCave.tokens.length}',
+                                l10n.fishCaveProgress(
+                                    FishingCave.sectionNames[cave.section],
+                                    cave.section + 1,
+                                    FishingCave.sectionNames.length,
+                                    cave.collected.length,
+                                    FishingCave.tokens.length),
                                 style: const TextStyle(
                                     color: Color(0xFFFFE08A),
                                     fontWeight: FontWeight.w900))))),
                 if (cave.state == CaveRunState.ready)
-                  const Positioned.fill(
+                  Positioned.fill(
                       child: IgnorePointer(
                           child: Center(
-                              child: Text(
-                                  'CHẠM ĐỂ CHẠY\nChạm để nhảy · chạm lần nữa trên không để nhảy đôi\n'
-                                  'Né thạch nhũ, dơi, gờ đá sập · gom cá vàng để được 3 sao',
+                              child: Text(l10n.fishCaveStartHint,
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: DS.fontButton,
                                       fontWeight: FontWeight.w900,

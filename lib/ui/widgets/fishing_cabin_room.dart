@@ -139,16 +139,16 @@ class _FishingCabinRoomState extends State<FishingCabinRoom> {
     final fish = _reward;
     return FishingRewardPanel(
         hero: FishingChestHero(empty: fish == null),
-        title: 'RƯƠNG KHO BÁU',
+        title: l10n.fishTreasureChest,
         fish: fish,
         note: fish == null
-            ? 'Rương đầy lại sau ${fishingUntilReset()}'
-            : 'Đã cho cá vào giỏ!',
+            ? l10n.fishChestRefillsIn(fishingUntilReset())
+            : l10n.fishFishAddedToBasket,
         actions: [
           ElevatedButton(
               onPressed: () => setState(() => _showChest = false),
               style: DS.primary,
-              child: Text(fish == null ? 'ĐÓNG' : 'NHẬN')),
+              child: Text(fish == null ? l10n.fishClose : l10n.fishClaim)),
         ]);
   }
 
@@ -252,7 +252,7 @@ class _FishingCabinRoomState extends State<FishingCabinRoom> {
                   top: MediaQuery.paddingOf(context).top + 8,
                   child: FlatRoundButton(
                       glyph: GameGlyph.back,
-                      tooltip: 'Ra ngoài thuyền',
+                      tooltip: l10n.fishGoOutside,
                       onPressed: widget.onExit)),
               Positioned(
                   top: MediaQuery.paddingOf(context).top + 10,
@@ -261,8 +261,8 @@ class _FishingCabinRoomState extends State<FishingCabinRoom> {
                   child: IgnorePointer(
                       child: Text(
                           widget.round.room == 0
-                              ? 'KHOANG THUYỀN'
-                              : 'PHÒNG NGỦ',
+                              ? l10n.fishShipCabin
+                              : l10n.fishBedroom,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                               color: DS.cream,
@@ -273,7 +273,7 @@ class _FishingCabinRoomState extends State<FishingCabinRoom> {
                   right: MediaQuery.paddingOf(context).right + 16,
                   child: FishingActionButton(
                       tool: FishingTool.boat,
-                      tooltip: 'Ra ngoài thuyền',
+                      tooltip: l10n.fishGoOutside,
                       onPressed: widget.onExit)),
               if (_showChest) _chestPopup(),
             ]));

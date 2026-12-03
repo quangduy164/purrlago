@@ -21,8 +21,8 @@ extension AdventureBossFight on AdventureGame {
     _dragon = dragon;
     _world.add(dragon);
     _bossCamera = cameraX;
-    zoneName = 'RỒNG LỬA XUẤT HIỆN!';
-    zoneSubtitle = 'Đánh bại rồng để về nhà';
+    zoneName = l10n.advFireDragonAppears;
+    zoneSubtitle = l10n.advDefeatDragonToGetHome;
     checkpointMessage = 2.4;
   }
 
@@ -61,7 +61,7 @@ extension AdventureBossFight on AdventureGame {
         bossDefeated = true;
         GameAudio.instance.playGameplay(GameSound.bossWin, priority: 3);
         fish += 10;
-        zoneName = 'Đã lưu checkpoint';
+        zoneName = l10n.advCheckpointSaved;
         zoneSubtitle = '';
         checkpointMessage = 2.8;
       }

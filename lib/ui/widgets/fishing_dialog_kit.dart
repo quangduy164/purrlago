@@ -6,6 +6,7 @@ import '../../collection/fish_species.dart';
 import '../design.dart';
 import 'fishing_fish_art.dart';
 import 'coin_icon.dart';
+import '../../l10n/app_language.dart';
 
 /// Shared look for every fishing-mode panel: one header, one fish tile and
 /// one reward card, so shops, chests and the cave run feel like one game.
@@ -21,8 +22,8 @@ String fishingUntilReset([DateTime? now]) {
       DateTime(now.year, now.month, now.day + 1).difference(now).inSeconds;
   final left = (seconds + 59) ~/ 60;
   final h = left ~/ 60, m = left % 60;
-  if (h == 0) return '$m phút';
-  return m == 0 ? '$h giờ' : '$h giờ $m phút';
+  if (h == 0) return l10n.fishMinutes(m);
+  return m == 0 ? l10n.fishHours(h) : l10n.fishHoursMinutes(h, m);
 }
 
 /// Icon badge, title, optional trailing widget (coins, progress) and close.
@@ -72,7 +73,7 @@ class FishingDialogHeader extends StatelessWidget {
             ])),
         if (trailing != null) ...[trailing!, const SizedBox(width: DS.spaceXs)],
         IconButton(
-            tooltip: 'Đóng',
+            tooltip: l10n.commonClose,
             onPressed: onClose,
             icon: const Icon(Icons.close_rounded, color: DS.ink)),
       ]);

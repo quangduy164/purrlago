@@ -9,6 +9,7 @@ import '../../../fishing/fishing_lighting.dart';
 import '../../components/cat_component.dart';
 import '../moonlight_art.dart';
 import 'night_market.dart';
+import '../../../l10n/app_language.dart';
 
 class NightMarketBackground extends PositionComponent {
   NightMarketBackground() : super(priority: -100);
@@ -216,7 +217,7 @@ class NightMarketAtmosphere extends PositionComponent with HasGameReference {
           ..color = color
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5);
-    _text(canvas, 'ĐỘ ỒN ${market.noise.round()}/100',
+    _text(canvas, l10n.nightNoise(market.noise.round()),
         Offset(box.left + 9, box.top + 4), color);
     final bar = RRect.fromRectAndRadius(
         Rect.fromLTWH(box.left + 9, box.bottom - 8, 170, 4),
@@ -228,7 +229,7 @@ class NightMarketAtmosphere extends PositionComponent with HasGameReference {
             const Radius.circular(2)),
         Paint()..color = color);
     if (market.quietLeft > 0 && market.alarm <= 0) {
-      _text(canvas, 'YÊN TĨNH ${market.quietLeft.ceil()}s · CỨU MÈO LÚC NÀY',
+      _text(canvas, l10n.nightQuietRescueNow(market.quietLeft.ceil()),
           Offset(screen.width / 2, 81), const Color(0xFF9FE1C1),
           centered: true);
     }
@@ -236,10 +237,10 @@ class NightMarketAtmosphere extends PositionComponent with HasGameReference {
       _text(
           canvas,
           market.alarm > 0
-              ? 'SUỴT! MÈO ĐANG HOẢNG'
+              ? l10n.nightShhCatsAreSpooked
               : market.hushed
-                  ? 'ĐÃ RA HIỆU · XE SẼ ĐI ÊM'
-                  : 'XE ĐẨY SẮP QUA · CHẠM BIỂN ĐỂ RA HIỆU',
+                  ? l10n.nightSignalledCartWillGoQuietly
+                  : l10n.nightCartComingTapSignTo,
           Offset(screen.width / 2, 81),
           const Color(0xFFFFC792),
           centered: true);

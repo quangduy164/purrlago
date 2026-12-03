@@ -4,6 +4,7 @@ import 'package:flame/components.dart';
 import 'herd_map.dart';
 import 'herd_ball.dart';
 import 'herd_navigation.dart';
+import '../../l10n/app_language.dart';
 
 /// Simulation only: no rendering, input events or persistence.
 class HerdCat {
@@ -154,9 +155,9 @@ class HerdRound {
   int get tutorialStep =>
       !tutorialMoved ? 1 : (chain.length < minimumToHome ? 2 : 3);
   String get tutorialInstruction => switch (tutorialStep) {
-        1 => 'Kéo joystick để di chuyển mèo có dấu vàng.',
-        2 => 'Đến gần mèo để rủ vào đàn. Đi vòng qua đá nhé!',
-        _ => 'Dẫn cả đàn vào vòng sáng trước nhà.',
+        1 => l10n.herdDragJoystickToMoveCat,
+        2 => l10n.herdGetCloseToCatsTo,
+        _ => l10n.herdLeadWholeHerdIntoGlowing,
       };
   bool get homeUnlocked =>
       chain.length >= minimumToHome && (!isTutorial || tutorialMoved);
@@ -400,8 +401,8 @@ class HerdRound {
           message(_introduce(cat.trait), 3.5);
         } else if (!isTutorial) {
           message(homeUnlocked
-              ? 'Đủ bạn rồi! Về nhà hoặc ghé cụm thưởng'
-              : 'Đàn có ${chain.length}/$minimumToHome bạn để mở nhà');
+              ? l10n.herdEnoughFriendsHeadHomeOr
+              : l10n.herdHouseProgress(chain.length, minimumToHome));
         }
       }
     }
@@ -462,7 +463,7 @@ class HerdRound {
     if (!ended && nearHome && !homeUnlocked && !_homeHintShown) {
       _homeHintShown = true;
       onSound?.call(HerdSound.locked);
-      message('Nhà chưa mở! Đón thêm ${minimumToHome - chain.length} bạn nữa');
+      message(l10n.herdHouseLocked(minimumToHome - chain.length));
     }
     if (!ended && nearHome && homeUnlocked) {
       final count = chain.length;
@@ -479,8 +480,8 @@ class HerdRound {
       trail.clear();
       trail.add(leader.clone());
       message(golden > 0
-          ? 'Đã dẫn $count bạn về nhà! Bé Vàng +${HerdTraits.goldenBonus * golden} điểm'
-          : 'Đã dẫn $count bạn về nhà!');
+          ? l10n.herdBroughtHomeGolden(count, HerdTraits.goldenBonus * golden)
+          : l10n.herdBroughtFriendsHome(count));
     }
     for (final cat in wasFollowing) {
       if (cat.trait == HerdTrait.sulky &&
@@ -489,7 +490,7 @@ class HerdRound {
           !cat.sulking) {
         cat.sulking = true;
         cat.coax = 0;
-        message('Bé Hay Dỗi giận rồi! Đuổi theo đứng cạnh để dỗ');
+        message(l10n.herdSulkyIsUpsetChaseIt);
       }
     }
     assert(delivered + cats.where((c) => !c.home).length == catCount);
@@ -498,18 +499,16 @@ class HerdRound {
 
   String _introduce(HerdTrait trait) => switch (trait) {
         HerdTrait.chubby => map.thinIce.isNotEmpty
-            ? 'Bé Mập vào đàn! Đi chậm, lên băng mỏng nặng bằng hai bé'
+            ? l10n.herdChubbyJoinedWalksSlowlyAnd
             : map.kind == HerdMapKind.dunes
-                ? 'Bé Mập vào đàn! Đi chậm và mau nóng hơn'
-                : 'Bé Mập vào đàn! Cả đàn đi chậm lại một chút',
-        HerdTrait.curious =>
-          'Bé Tò Mò vào đàn! Thấy dấu ! là bé sắp chạy theo bướm',
-        HerdTrait.sleepy => 'Bé Ngủ Say dậy rồi! Đi thôi',
+                ? l10n.herdChubbyJoinedWalksSlowlyAnd2
+                : l10n.herdChubbyJoinedWholeHerdSlows,
+        HerdTrait.curious => l10n.herdCuriousJoinedWhenYouSee,
+        HerdTrait.sleepy => l10n.herdSleepyWokeUp,
         HerdTrait.golden =>
-          'Bé Vàng vào đàn! Đưa bé về nhà để được thêm ${HerdTraits.goldenBonus} điểm',
-        HerdTrait.shy => 'Bé Nhát Gan vào đàn! Coi chừng tiếng còi tàu',
-        HerdTrait.sulky =>
-          'Bé Hay Dỗi vào đàn! Đừng bỏ rơi bé, bé giận lâu lắm',
+          l10n.herdGoldenJoinedBringItHome(HerdTraits.goldenBonus),
+        HerdTrait.shy => l10n.herdShyJoinedWatchOutFor,
+        HerdTrait.sulky => l10n.herdSulkyJoined,
         HerdTrait.normal => '',
       };
 
@@ -601,7 +600,7 @@ class HerdRound {
         cat.calm = HerdShy.calmSeconds;
         cat.hop = .65;
         _cue(HerdSound.recovered);
-        message('Bé Nhát Gan hết sợ rồi, đi tiếp thôi!');
+        message(l10n.herdShyCalmed);
       }
     }
   }
@@ -637,9 +636,9 @@ class HerdRound {
     }
     if (left.isNotEmpty) {
       onSound?.call(HerdSound.scattered);
-      message('Tàu chạy rồi! ${left.length} bé bị bỏ lại sân ga');
+      message(l10n.herdTrainLeftCatsWereLeft(left.length));
     } else if (stop == 1) {
-      message('Ga cuối! Mời cả đàn xuống tàu');
+      message(l10n.herdLastStopEveryoneOffTrain);
     }
   }
 
@@ -679,7 +678,7 @@ class HerdRound {
       cat.wanderTo.setFrom(best ?? cat.position);
       ran++;
     }
-    if (ran > 0) message('Tuuu! Bé Nhát Gan sợ quá chạy đi trốn');
+    if (ran > 0) message(l10n.herdTootShyGotScaredAnd);
   }
 
   /// Bé Mập cannot squeeze through: it pops back out and leaves the herd.
@@ -699,7 +698,7 @@ class HerdRound {
     final back = cat.position + Vector2(side * 30, 0);
     cat.wanderTo.setFrom(map.blocked(back, field) ? cat.position : back);
     onSound?.call(HerdSound.stuck);
-    message('Bé Mập kẹt ở cửa mèo! Đi cửa lớn với bé nhé');
+    message(l10n.herdChubbyIsStuckInCat);
   }
 
   Vector2 _px(Offset fraction) =>
@@ -754,7 +753,7 @@ class HerdRound {
         cat.velocity.setZero();
       }
       if (shut.isNotEmpty) {
-        message('Cổng đóng mất rồi! ${shut.length} bé bị nhốt lại');
+        message(l10n.herdGateClosedCatsGotLocked(shut.length));
       }
     }
     for (final cat in cats) {
@@ -786,8 +785,8 @@ class HerdRound {
       sitter.plateReady = false;
       sitter.hop = .5;
       message(map.pens[i].heavy
-          ? 'Bé Mập ngồi đè bàn đạp, cổng chuồng gà mở rồi!'
-          : 'Một bé ngồi giữ bàn đạp, cổng mở rồi! Nhớ quay lại đón bé');
+          ? l10n.herdChubbyIsSittingOnPlate
+          : l10n.herdCatIsHoldingPlateGate);
     }
   }
 
@@ -811,7 +810,7 @@ class HerdRound {
         cat.coax = 0;
         cat.hop = .65;
         _cue(HerdSound.recovered);
-        message('Bé Hay Dỗi hết giận rồi!');
+        message(l10n.herdSulkyCalmed);
       }
     }
   }
@@ -831,8 +830,8 @@ class HerdRound {
       immune = 1.5;
       onSound?.call(geese.contains(p) ? HerdSound.goose : HerdSound.scattered);
       message(geese.contains(p)
-          ? 'Quác quác! Ngỗng đuổi cả đàn chạy tán loạn'
-          : 'Robot hút bụi húc trúng! Đàn chạy tán loạn');
+          ? l10n.herdHonkHonkGeeseScatteredWhole
+          : l10n.herdRobotVacuumBumpedYouHerd);
       return;
     }
   }
@@ -854,7 +853,7 @@ class HerdRound {
       woke++;
     }
     onSound?.call(HerdSound.cuckoo);
-    if (woke > 0) message('Cúc cu! Bé Ngủ Say giật mình tỉnh dậy');
+    if (woke > 0) message(l10n.herdCuckooSleepyWokeUpWith);
   }
 
   /// The leader must stay beside a sleepy cat until it wakes up.
@@ -864,7 +863,7 @@ class HerdRound {
       final near = cat.position.distanceTo(leader) < 29 &&
           _clearLine(cat.position, leader);
       if (near && cat.wake == 0 && !isTutorial) {
-        message('Bé Ngủ Say đang ngáy... đứng cạnh để gọi bé dậy');
+        message(l10n.herdSleepyIsSnoringStandNext);
       }
       cat.wake = near
           ? min(1, cat.wake + dt / HerdTraits.wakeSeconds)
@@ -915,7 +914,7 @@ class HerdRound {
             (toward.length < .01 ? Vector2(0, 1) : toward.normalized()) * 14;
         _leaveFor(cat, map.blocked(spot, field) ? cat.position.clone() : spot,
             lured: true);
-        message('Bé Tò Mò bị cuộn len, đĩa cá dụ mất rồi!');
+        message(l10n.herdCuriousGotLuredAwayBy);
         continue;
       }
       if (onThinIce(cat.position) ||
@@ -935,7 +934,7 @@ class HerdRound {
         continue;
       }
       _leaveFor(cat, spot);
-      message('Bé Tò Mò chạy theo bướm rồi! Quay lại đón bé nhé');
+      message(l10n.herdCuriousRanAfterButterflyGo);
     }
   }
 
@@ -1001,8 +1000,8 @@ class HerdRound {
       _stormAnnounced = storm;
       onSound?.call(HerdSound.storm);
       message(HerdSandstorm.direction(time) > 0
-          ? 'Bão cát từ bên trái! Nấp sau đá hoặc lều'
-          : 'Bão cát từ bên phải! Nấp sau đá hoặc lều');
+          ? l10n.herdSandstormFromLeftHideBehind
+          : l10n.herdSandstormFromRightHideBehind);
     }
     for (var i = 0; i < chain.length; i++) {
       final cat = chain[i];
@@ -1028,7 +1027,7 @@ class HerdRound {
     }
     if (fainted.isNotEmpty) {
       onSound?.call(HerdSound.overheated);
-      message('Có bé nóng quá phải ngồi nghỉ! Quay lại đón khi bé hết mệt');
+      message(l10n.herdCatGotTooHotAnd);
     }
     for (final cat in cats) {
       if (cat.following) continue;
@@ -1092,7 +1091,7 @@ class HerdRound {
         splashes.add(HerdSplash(cat.position.clone()));
         cat.position.setFrom(_safeSpot(cat.position, avoidThinIce: true));
       }
-      message('Băng vỡ! ${riders.length} bé rơi xuống nước, đang run cầm cập');
+      message(l10n.herdIceBrokeCatsFellIn(riders.length));
     }
   }
 
@@ -1129,7 +1128,7 @@ class HerdRound {
       shoutingVendor = v;
       shoutTime = 1.2;
       onSound?.call(HerdSound.vendor);
-      message('Bị bác bán hàng xua! Chờ bác quay đi hoặc đèn tắt nhé');
+      message(l10n.herdVendorShooedYouWaitUntil);
       return;
     }
   }
@@ -1141,9 +1140,8 @@ class HerdRound {
       onSound?.call(HerdSound.hit);
       _scatter(0);
       immune = 2;
-      message(lives == 0
-          ? 'Mèo đầu đàn mệt rồi!'
-          : 'Va chạm! Quay lại tìm các bạn');
+      message(
+          lives == 0 ? l10n.herdLeaderIsTired : l10n.herdCrashGoBackAndFind);
       return true;
     }
     final hit = chain.indexWhere((cat) => cat.position.distanceTo(p) < 24);
@@ -1151,7 +1149,7 @@ class HerdRound {
     _scatter(hit);
     onSound?.call(HerdSound.scattered);
     immune = 2;
-    message('Đuôi đàn bị tản ra! Quay lại đón các bạn');
+    message(l10n.herdTailOfHerdScatteredGo);
     return true;
   }
 

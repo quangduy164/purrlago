@@ -5,6 +5,7 @@ import '../design.dart';
 import 'game_surfaces.dart';
 import 'fishing_dialog_kit.dart';
 import 'fishing_boats.dart';
+import '../../l10n/app_language.dart';
 
 /// Boat-choice presentation; the screen owns saving and dialog lifetime.
 class FishingBoatPicker extends StatelessWidget {
@@ -18,7 +19,7 @@ class FishingBoatPicker extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         FishingDialogHeader(
             icon: Icons.sailing_rounded,
-            title: 'Nhà thuyền',
+            title: l10n.fishBoathouse,
             onClose: () => Navigator.pop(context)),
         const SizedBox(height: DS.spaceSm),
         Row(children: [
@@ -73,7 +74,7 @@ class _BoatChoice extends StatelessWidget {
                       fontSize: DS.fontBody,
                       fontWeight: FontWeight.w700)),
               const SizedBox(height: DS.space2),
-              Text(selected ? 'Đang dùng' : 'Chọn',
+              Text(selected ? l10n.fishInUse : l10n.fishChoose,
                   style: const TextStyle(
                       color: DS.wood,
                       fontSize: DS.fontCaption,

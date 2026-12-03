@@ -17,6 +17,7 @@ import 'firebase_session.dart';
 import 'fishing_peer.dart';
 import 'fishing_boat_rides.dart';
 import '../fishing/fishing_boat.dart';
+import '../l10n/app_language.dart';
 
 /// One live visit. Firebase UIDs authorize writes; installation IDs never do.
 class FishingWorld extends ChangeNotifier {
@@ -31,8 +32,7 @@ class FishingWorld extends ChangeNotifier {
   final SharedPreferences preferences;
   final Map<String, FishingPeer> peers = {};
   final sleep = FishingSleep();
-  late final chat =
-      FishingChat(now: () => serverNow, preferences: preferences);
+  late final chat = FishingChat(now: () => serverNow, preferences: preferences);
   final _arrivals = FishingArrivals();
   final _arrivalNames = <String>[];
   String? takeArrival() =>
@@ -175,9 +175,7 @@ class FishingWorld extends ChangeNotifier {
   /// so a slow round trip does not halve the 8 packets per second.
   int _inFlight = 0;
   static const maxInFlight = 3;
-  bool _disposed = false,
-      _switching = false,
-      _suspended = false;
+  bool _disposed = false, _switching = false, _suspended = false;
   Future<void>? _pausing;
   bool _hostMissing = false;
   Future<void>? _purging;
@@ -204,7 +202,7 @@ class FishingWorld extends ChangeNotifier {
     try {
       if (!await FirebaseSession.instance.connect()) {
         if (!_disposed) {
-          error = 'Bạn vẫn có thể chơi offline. Kết nối mạng để lấy mã phòng.';
+          error = l10n.fishYouCanStillPlayOffline;
         }
         return;
       }
@@ -288,7 +286,7 @@ class FishingWorld extends ChangeNotifier {
     if (!await FirebaseSession.instance.connect()) {
       if (_disposed) return;
       busy = false;
-      error = 'Đang chơi offline. Có mạng thì bấm Kết nối lại.';
+      error = l10n.fishPlayingOfflineTapReconnectWhen;
       _notify();
       return;
     }
@@ -500,12 +498,12 @@ class FishingWorld extends ChangeNotifier {
   Future<bool> visit(String input) async {
     final code = normalizeCode(input);
     if (!validCode(code)) {
-      error = 'Nhập mã gồm 7 chữ số.';
+      error = l10n.fishEnter7DigitCode;
       _notify();
       return false;
     }
     if (!connected || _db == null || busy || _switching) {
-      error = 'Cần kết nối mạng để vào phòng khác.';
+      error = l10n.fishConnectToInternetToJoin;
       _notify();
       return false;
     }
@@ -520,8 +518,7 @@ class FishingWorld extends ChangeNotifier {
       final id = destination.id, world = destination.metadata;
       final sharedEnvironment = _readEnvironment(world.value);
       if (sharedEnvironment == null) {
-        throw const FormatException(
-            'Chủ phòng cần cập nhật game rồi vào lại câu cá.');
+        throw FormatException(l10n.fishHostNeedsToUpdateGame);
       }
       final players = await _db!
           .ref('sessions/$id/players')
@@ -534,10 +531,10 @@ class FishingWorld extends ChangeNotifier {
             peer.stamp <= serverNow + 5000;
       });
       if (!hostAlive) {
-        throw const FormatException('Chủ phòng chưa vào chơi câu cá.');
+        throw FormatException(l10n.fishHostHasNotStartedFishing);
       }
       if (players.children.where((p) => p.key != _uid).length >= maxPlayers) {
-        throw const FormatException('Thế giới đã đủ 8 người.');
+        throw FormatException(l10n.fishThisWorldAlreadyHas8);
       }
       if (_disposed || !connected) return false;
       final epoch = ++_epoch;
@@ -846,8 +843,8 @@ class FishingWorld extends ChangeNotifier {
     _notify();
   }
 
-  static const hostLeftMessage = 'Chủ phòng đã rời đi.';
-  static const networkMessage = 'Lỗi kết nối mạng.';
+  static String get hostLeftMessage => l10n.fishHostHasLeft;
+  static String get networkMessage => l10n.fishNetworkError;
 
   /// Players only ever see "host left" or "network error" (plus lobby code
   /// checks). A visitor loses read access once the host's world closes, so

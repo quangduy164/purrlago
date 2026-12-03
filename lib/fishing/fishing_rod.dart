@@ -2,14 +2,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fishing_quests.dart';
 import '../camp/camp_state.dart';
 import '../collection/fish_collection.dart';
+import '../l10n/app_language.dart';
 
 enum FishingRod {
-  classic('Cần máy', 'Kéo cá nhanh hơn 10%'),
-  bamboo('Cần tre', 'Cá cắn câu sớm hơn 25%'),
-  lantern('Cần đèn lồng', 'Cá đêm ×1,5 khi trời tối', price: 200);
+  classic,
+  bamboo,
+  lantern(price: 200);
 
-  const FishingRod(this.label, this.effect, {this.price = 0});
-  final String label, effect;
+  const FishingRod({this.price = 0});
+  String get label => switch (this) {
+        classic => l10n.fishRodClassic,
+        bamboo => l10n.fishRodBamboo,
+        lantern => l10n.fishRodLantern,
+      };
+  String get effect => switch (this) {
+        classic => l10n.fishRodClassicEffect,
+        bamboo => l10n.fishRodBambooEffect,
+        lantern => l10n.fishRodLanternEffect,
+      };
 
   /// Reeling speed multiplier while the fish is coming in.
   double get reel => this == classic ? 1.1 : 1;

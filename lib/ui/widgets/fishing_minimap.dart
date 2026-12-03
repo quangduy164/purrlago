@@ -11,6 +11,7 @@ import '../../fishing/river_sea_land.dart';
 import '../../fishing/fishing_player.dart';
 import '../../online/fishing_world.dart';
 import '../design.dart';
+import '../../l10n/app_language.dart';
 
 /// Square minimap (a 3600-unit window following the player) or, with [full],
 /// the whole world at [size] wide. Fog hides cells not explored yet.
@@ -245,9 +246,9 @@ class _MinimapPlayers extends StatelessWidget {
                   if (full) {
                     final suffix =
                         state.location == FishingPlayerLocation.parkour
-                            ? ' · Trong hang'
+                            ? l10n.fishInCave
                             : indoors
-                                ? ' · Trong thuyền'
+                                ? l10n.fishInBoat
                                 : '';
                     children.add(Positioned(
                       left: (point.dx - 60)

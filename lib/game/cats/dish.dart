@@ -2,17 +2,22 @@ import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 
 import '../components/fish_item_component.dart' show drawFish;
+import '../../l10n/app_language.dart';
 
 /// What the tray hands out. Outside the kitchen and playroom chapters every
 /// bait is plain fish. [yarn] is a toy: Calico plays with it, nobody eats it.
 enum Dish {
-  fish('Cá'),
-  shrimp('Tôm'),
-  salmon('Cá hồi'),
-  yarn('Cuộn len');
+  fish,
+  shrimp,
+  salmon,
+  yarn;
 
-  const Dish(this.label);
-  final String label;
+  String get label => switch (this) {
+        fish => l10n.campDishFish,
+        shrimp => l10n.campDishShrimp,
+        salmon => l10n.campDishSalmon,
+        yarn => l10n.campDishYarn,
+      };
 
   /// The three kitchen dishes a Scottish can order.
   static const foods = [fish, shrimp, salmon];

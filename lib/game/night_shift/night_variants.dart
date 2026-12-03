@@ -1,59 +1,87 @@
 import 'dart:math';
 import 'night_cards.dart';
+import '../../l10n/app_language.dart';
 
 enum NightVariant {
-  yardNormal(
-      NightMap.backyard, 'Sân quen', 'Đèn và ánh trăng theo nhịp quen thuộc.'),
-  yardSpread(NightMap.backyard, 'Đèn tản',
-      'Đèn tách ra hai bên và cuối sân; ánh trăng bắt đầu từ bên trái.'),
-  yardSweep(NightMap.backyard, 'Trăng quét',
-      'Đèn xếp chéo; vệt trăng hẹp hơn và quét nhanh gấp rưỡi.'),
-  marketNormal(NightMap.marketAlley, 'Chợ thường',
-      'Xe qua đều, có khoảng yên tĩnh sau mỗi chuyến.'),
-  marketRush(NightMap.marketAlley, 'Giờ cao điểm',
-      'Xe qua theo nhịp ngắn dài xen kẽ, có báo trước mỗi chuyến.'),
-  marketConvoy(NightMap.marketAlley, 'Xe từng cụm',
-      'Hai chuyến gần nhau rồi nghỉ dài; xe đổi hướng sau mỗi chuyến.'),
-  roofNormal(
-      NightMap.rooftops, 'Cầu thẳng', 'Hai hàng cầu nối thẳng giữa ba mái.'),
-  roofStaggered(NightMap.rooftops, 'Cầu so le',
-      'Cầu hai phía lệch hàng; mèo phải đi chéo qua mái giữa.'),
-  roofRepair(NightMap.rooftops, 'Cầu đang sửa',
-      'Một cầu cần sửa 10 giây đầu đêm; cầu còn lại cùng phía vẫn dùng được.'),
-  warehouseNormal(NightMap.warehouse, 'Ba lồng',
-      'Ba lồng ngang sân, chốt cửa khi mèo vào trọn lồng.'),
-  warehouseStaggered(NightMap.warehouse, 'Lồng so le',
-      'Lồng đặt trước sau xen kẽ; chọn mồi để chia mèo ra từng lồng.'),
-  warehouseService(NightMap.warehouse, 'Lồng bảo trì',
-      'Một lồng cần chuẩn bị 8 giây đầu đêm; hai lồng khác dùng ngay.'),
-  reedNormal(NightMap.reedGarden, 'Lau tĩnh',
-      'Mười hai bụi lau, mèo đổi chỗ đều và để lại vết rung.'),
-  reedWindy(NightMap.reedGarden, 'Gió lau',
-      'Gió làm mèo đổi bụi nhanh hơn; hãy theo vết mới nhất.'),
-  reedMist(NightMap.reedGarden, 'Sương lau',
-      'Vết rung tan nhanh, nhưng cá dụ được mèo cách hai bụi.'),
-  harborNormal(NightMap.harbor, 'Bến giữa',
-      'Một bến ở luồng giữa; bẻ cửa nước để đưa bè về đó.'),
-  harborTwin(NightMap.harbor, 'Hai bến',
-      'Hai bến ở luồng trên và dưới, luồng giữa trôi ra mép.'),
-  harborRocks(NightMap.harbor, 'Đá ngầm',
-      'Đá chắn giữa sông; phải vòng qua luồng bên rồi quay lại.'),
-  stationNormal(NightMap.station, 'Ga nhỏ',
-      'Tàu ba toa, bảng điện báo trước biển toa chuyến sau.'),
-  stationLong(
-      NightMap.station, 'Tàu dài', 'Tàu bốn toa, có thêm vạch để xếp mèo.'),
-  stationLate(
-      NightMap.station, 'Đổi biển', 'Biển toa chỉ hiện khi tàu đang vào ga.'),
-  clawNormal(NightMap.clawMachine, 'Máy chuẩn',
-      'Một miệng thả bên trái, càng hạ thẳng.'),
-  clawTwin(NightMap.clawMachine, 'Hai miệng',
-      'Miệng thả ở cả hai bên; càng về miệng gần nhất.'),
-  clawSwing(NightMap.clawMachine, 'Càng lắc',
-      'Càng đung đưa khi hạ; canh lúc càng lắc về giữa.');
+  yardNormal(NightMap.backyard),
+  yardSpread(NightMap.backyard),
+  yardSweep(NightMap.backyard),
+  marketNormal(NightMap.marketAlley),
+  marketRush(NightMap.marketAlley),
+  marketConvoy(NightMap.marketAlley),
+  roofNormal(NightMap.rooftops),
+  roofStaggered(NightMap.rooftops),
+  roofRepair(NightMap.rooftops),
+  warehouseNormal(NightMap.warehouse),
+  warehouseStaggered(NightMap.warehouse),
+  warehouseService(NightMap.warehouse),
+  reedNormal(NightMap.reedGarden),
+  reedWindy(NightMap.reedGarden),
+  reedMist(NightMap.reedGarden),
+  harborNormal(NightMap.harbor),
+  harborTwin(NightMap.harbor),
+  harborRocks(NightMap.harbor),
+  stationNormal(NightMap.station),
+  stationLong(NightMap.station),
+  stationLate(NightMap.station),
+  clawNormal(NightMap.clawMachine),
+  clawTwin(NightMap.clawMachine),
+  clawSwing(NightMap.clawMachine);
 
-  const NightVariant(this.map, this.title, this.description);
+  const NightVariant(this.map);
   final NightMap map;
-  final String title, description;
+  String get title => switch (this) {
+        yardNormal => l10n.nightVariantYardNormal,
+        yardSpread => l10n.nightVariantYardSpread,
+        yardSweep => l10n.nightVariantYardSweep,
+        marketNormal => l10n.nightVariantMarketNormal,
+        marketRush => l10n.nightVariantMarketRush,
+        marketConvoy => l10n.nightVariantMarketConvoy,
+        roofNormal => l10n.nightVariantRoofNormal,
+        roofStaggered => l10n.nightVariantRoofStaggered,
+        roofRepair => l10n.nightVariantRoofRepair,
+        warehouseNormal => l10n.nightVariantWarehouseNormal,
+        warehouseStaggered => l10n.nightVariantWarehouseStaggered,
+        warehouseService => l10n.nightVariantWarehouseService,
+        reedNormal => l10n.nightVariantReedNormal,
+        reedWindy => l10n.nightVariantReedWindy,
+        reedMist => l10n.nightVariantReedMist,
+        harborNormal => l10n.nightVariantHarborNormal,
+        harborTwin => l10n.nightVariantHarborTwin,
+        harborRocks => l10n.nightVariantHarborRocks,
+        stationNormal => l10n.nightVariantStationNormal,
+        stationLong => l10n.nightVariantStationLong,
+        stationLate => l10n.nightVariantStationLate,
+        clawNormal => l10n.nightVariantClawNormal,
+        clawTwin => l10n.nightVariantClawTwin,
+        clawSwing => l10n.nightVariantClawSwing,
+      };
+  String get description => switch (this) {
+        yardNormal => l10n.nightVariantYardNormalInfo,
+        yardSpread => l10n.nightVariantYardSpreadInfo,
+        yardSweep => l10n.nightVariantYardSweepInfo,
+        marketNormal => l10n.nightVariantMarketNormalInfo,
+        marketRush => l10n.nightVariantMarketRushInfo,
+        marketConvoy => l10n.nightVariantMarketConvoyInfo,
+        roofNormal => l10n.nightVariantRoofNormalInfo,
+        roofStaggered => l10n.nightVariantRoofStaggeredInfo,
+        roofRepair => l10n.nightVariantRoofRepairInfo,
+        warehouseNormal => l10n.nightVariantWarehouseNormalInfo,
+        warehouseStaggered => l10n.nightVariantWarehouseStaggeredInfo,
+        warehouseService => l10n.nightVariantWarehouseServiceInfo,
+        reedNormal => l10n.nightVariantReedNormalInfo,
+        reedWindy => l10n.nightVariantReedWindyInfo,
+        reedMist => l10n.nightVariantReedMistInfo,
+        harborNormal => l10n.nightVariantHarborNormalInfo,
+        harborTwin => l10n.nightVariantHarborTwinInfo,
+        harborRocks => l10n.nightVariantHarborRocksInfo,
+        stationNormal => l10n.nightVariantStationNormalInfo,
+        stationLong => l10n.nightVariantStationLongInfo,
+        stationLate => l10n.nightVariantStationLateInfo,
+        clawNormal => l10n.nightVariantClawNormalInfo,
+        clawTwin => l10n.nightVariantClawTwinInfo,
+        clawSwing => l10n.nightVariantClawSwingInfo,
+      };
   static NightVariant choose(NightMap map, Random random,
       {NightVariant? previous}) {
     final choices = values.where((v) => v.map == map && v != previous).toList();
@@ -65,15 +93,20 @@ enum NightVariant {
 }
 
 enum NightArrival {
-  steady('Rải đều',
-      'Mèo tới từng con, cách 3 giây; cứu sạch sân sẽ gọi đợt tới sớm.'),
-  waves('Từng đợt',
-      'Mỗi đợt tới tối đa 3 mèo, cách 9 giây; sân có thể đông hơn 1 mèo.'),
-  surge('Dồn nhịp',
-      'Một mèo tới trước, rồi đợt đông; các đợt nhỏ và đông xen kẽ.');
+  steady,
+  waves,
+  surge;
 
-  const NightArrival(this.title, this.description);
-  final String title, description;
+  String get title => switch (this) {
+        steady => l10n.nightArrivalSteady,
+        waves => l10n.nightArrivalWaves,
+        surge => l10n.nightArrivalSurge,
+      };
+  String get description => switch (this) {
+        steady => l10n.nightArrivalSteadyInfo,
+        waves => l10n.nightArrivalWavesInfo,
+        surge => l10n.nightArrivalSurgeInfo,
+      };
 }
 
 /// Release budget is cumulative; field capacity is checked separately.

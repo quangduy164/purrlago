@@ -4,6 +4,7 @@ import '../../camp/camp_state.dart';
 import '../../game/cats/cat_breed.dart';
 import 'cat_sprite.dart';
 import '../design.dart';
+import '../../l10n/app_language.dart';
 
 /// Explains how to catch each breed. Shown before a round when it contains a
 /// breed the player has not met yet, and on demand from the help button.
@@ -35,7 +36,7 @@ class CatGuideOverlay extends StatelessWidget {
                   DS.spaceLg, DS.spaceMd, DS.spaceLg, DS.spaceMd),
               decoration: DS.card,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Text('CÁCH BẮT MÈO', style: DS.title),
+                Text(l10n.campHowToCatchCats, style: DS.title),
                 const SizedBox(height: DS.spaceSm),
                 Flexible(
                   child: ListView(shrinkWrap: true, children: [
@@ -49,8 +50,8 @@ class CatGuideOverlay extends StatelessWidget {
                     onDone();
                   },
                   style: DS.primary,
-                  child: const Text('ĐÃ HIỂU',
-                      style: TextStyle(fontWeight: FontWeight.w900)),
+                  child: Text(l10n.campGotIt,
+                      style: const TextStyle(fontWeight: FontWeight.w900)),
                 ),
               ]),
             ),
@@ -86,7 +87,7 @@ class CatGuideOverlay extends StatelessWidget {
               onPractice!(type);
             },
             icon: const Icon(Icons.school_rounded, size: 18),
-            label: const Text('TẬP'),
+            label: Text(l10n.campPractice),
             style: TextButton.styleFrom(foregroundColor: DS.goldEdge),
           ),
       ]),

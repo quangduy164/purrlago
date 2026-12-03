@@ -8,6 +8,7 @@ import '../../game/night_shift/night_relics.dart';
 import '../design.dart';
 import 'night_card_icons.dart';
 import 'night_relic_icon.dart';
+import '../../l10n/app_language.dart';
 
 /// The same briefing is opened before a night and by the information button.
 /// Every map fills one layout: mission + conditions, three steps, relic slots.
@@ -34,7 +35,7 @@ class NightInfoOverlay extends StatelessWidget {
 
   List<String> get _notes => rules
       .skip(1)
-      .where((r) => !r.startsWith('Mèo trong vùng sáng'))
+      .where((r) => r != l10n.nightCatsInLightBehaveBetter)
       .map((r) => r.split(':').first)
       .take(4)
       .toList();
@@ -101,7 +102,7 @@ class NightInfoOverlay extends StatelessWidget {
         child: Row(children: [
           const Icon(Icons.nights_stay_rounded, color: DS.gold, size: 24),
           const SizedBox(width: DS.spaceSm),
-          Text('ĐÊM ${run.night}',
+          Text(l10n.commonNight(run.night),
               style: const TextStyle(
                   color: DS.gold,
                   fontSize: DS.fontDisplay,
@@ -124,8 +125,8 @@ class NightInfoOverlay extends StatelessWidget {
               decoration: BoxDecoration(
                   color: DS.heart,
                   borderRadius: BorderRadius.circular(DS.radiusMd)),
-              child: const Text('CÓ TRÙM',
-                  style: TextStyle(
+              child: Text(l10n.nightBossNight,
+                  style: const TextStyle(
                       color: DS.white,
                       fontSize: DS.fontSmall,
                       fontWeight: FontWeight.w900)),
@@ -148,7 +149,7 @@ class NightInfoOverlay extends StatelessWidget {
   Widget _missionColumn() => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _label('NHIỆM VỤ', Icons.flag_rounded),
+          _label(l10n.nightMission, Icons.flag_rounded),
           const SizedBox(height: DS.spaceXs),
           Container(
             padding: const EdgeInsets.fromLTRB(
@@ -163,7 +164,7 @@ class NightInfoOverlay extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text('Cứu ${run.quota} mèo',
+                child: Text(l10n.nightRescueCats(run.quota),
                     style: const TextStyle(
                         color: _green,
                         fontSize: DS.fontLarge,
@@ -176,7 +177,7 @@ class NightInfoOverlay extends StatelessWidget {
                     const Icon(Icons.timer_rounded,
                         color: DS.goldEdge, size: 16),
                     const SizedBox(width: DS.spaceXs),
-                    Text('trong ${secondsLeft}s',
+                    Text(l10n.nightWithinSeconds(secondsLeft),
                         style: const TextStyle(
                             color: DS.ink,
                             fontSize: DS.fontHeading,
@@ -194,13 +195,13 @@ class NightInfoOverlay extends StatelessWidget {
             ]),
           ),
           const SizedBox(height: DS.space6),
-          _label('ĐIỀU KIỆN', Icons.auto_awesome_rounded),
+          _label(l10n.nightConditions, Icons.auto_awesome_rounded),
           const SizedBox(height: DS.spaceXs),
           Expanded(
             child: SingleChildScrollView(
               child: Wrap(spacing: 5, runSpacing: 5, children: [
                 for (final note
-                    in _notes.isEmpty ? const ['Đêm thường'] : _notes)
+                    in _notes.isEmpty ? [l10n.nightNormalNight] : _notes)
                   Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: DS.spaceSm, vertical: DS.space2),
@@ -224,7 +225,7 @@ class NightInfoOverlay extends StatelessWidget {
   Widget _stepsColumn() => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _label('CÁCH CHƠI', Icons.touch_app_rounded),
+          _label(l10n.nightHowToPlay, Icons.touch_app_rounded),
           const SizedBox(height: DS.spaceXs),
           for (var i = 0; i < _steps.length; i++) ...[
             if (i > 0) const SizedBox(height: DS.spaceXs),
@@ -234,56 +235,136 @@ class NightInfoOverlay extends StatelessWidget {
       );
   List<(NightGuideGlyph, String, String)> get _steps => switch (run.map) {
         NightMap.backyard => [
-            (NightGuideGlyph.lantern, 'Bật đèn', 'Chạm đèn để tạo vùng sáng'),
-            (NightGuideGlyph.fish, 'Dụ mèo', 'Cho ăn hoặc chơi với mèo'),
-            (NightGuideGlyph.carry, 'Bế vào ổ', 'Kéo mèo vào đúng ổ'),
+            (
+              NightGuideGlyph.lantern,
+              l10n.nightLightUp,
+              l10n.nightTapLanternToMakeLit
+            ),
+            (
+              NightGuideGlyph.fish,
+              l10n.nightLureCats,
+              l10n.nightFeedOrPlayWithCats
+            ),
+            (
+              NightGuideGlyph.carry,
+              l10n.nightCarryToBed,
+              l10n.nightDragCatsToRightBed
+            ),
           ],
         NightMap.marketAlley => [
             (
               NightGuideGlyph.marketSignal,
-              'Ra hiệu xe',
-              'Chạm biển báo khi xe sắp qua'
+              l10n.nightSignalCarts,
+              l10n.nightTapSignWhenCartIs
             ),
-            (NightGuideGlyph.quiet, 'Giữ yên', 'Tránh để độ ồn đầy'),
-            (NightGuideGlyph.carry, 'Bế vào ổ', 'Kéo mèo vào đúng ổ'),
+            (
+              NightGuideGlyph.quiet,
+              l10n.nightStayQuiet,
+              l10n.nightGuideQuietInfo
+            ),
+            (
+              NightGuideGlyph.carry,
+              l10n.nightCarryToBed,
+              l10n.nightDragCatsToRightBed
+            ),
           ],
         NightMap.rooftops => [
-            (NightGuideGlyph.fish, 'Đặt cá', 'Chỉ đặt ở mái giữa'),
-            (NightGuideGlyph.bridge, 'Hạ cầu', 'Mở đường cho mèo sang'),
-            (NightGuideGlyph.carry, 'Bế vào ổ', 'Kéo mèo vào đúng ổ'),
+            (
+              NightGuideGlyph.fish,
+              l10n.nightPlaceFish,
+              l10n.nightOnlyOnMiddleRoof
+            ),
+            (
+              NightGuideGlyph.bridge,
+              l10n.nightLowerBridges,
+              l10n.nightOpenWayForCatsTo
+            ),
+            (
+              NightGuideGlyph.carry,
+              l10n.nightCarryToBed,
+              l10n.nightDragCatsToRightBed
+            ),
           ],
         NightMap.warehouse => [
-            (NightGuideGlyph.cageBait, 'Thả mồi', 'Kéo cá vào lồng'),
-            (NightGuideGlyph.cageWatch, 'Chờ xanh', 'Mèo vào trọn lồng'),
-            (NightGuideGlyph.cageLock, 'Chốt lồng', 'Chạm khi lồng xanh'),
+            (
+              NightGuideGlyph.cageBait,
+              l10n.nightBait,
+              l10n.nightDragFishIntoCage
+            ),
+            (
+              NightGuideGlyph.cageWatch,
+              l10n.nightWaitForGreen,
+              l10n.nightCatIsFullyInside
+            ),
+            (
+              NightGuideGlyph.cageLock,
+              l10n.nightLock,
+              l10n.nightTapWhenCageIsGreen
+            ),
           ],
         NightMap.clawMachine => [
-            (NightGuideGlyph.clawAim, 'Ngắm', 'Giữ nút ◀ ▶ để dời càng'),
+            (NightGuideGlyph.clawAim, l10n.nightAim, l10n.nightHoldToMoveClaw),
             (
               NightGuideGlyph.clawDrop,
-              'Thả càng',
-              'Hạ giữa người mèo thì chắc'
+              l10n.nightDropClaw,
+              l10n.nightDropOnMiddleOfCat
             ),
-            (NightGuideGlyph.clawChute, 'Về miệng', 'Mèo rơi vào miệng là cứu'),
+            (
+              NightGuideGlyph.clawChute,
+              l10n.nightToChute,
+              l10n.nightCatDroppedInChuteIs
+            ),
           ],
         NightMap.station => [
             (
               NightGuideGlyph.stationSign,
-              'Xem biển',
-              'Màu biển là toa cho mèo'
+              l10n.nightReadSigns,
+              l10n.nightSignColourIsCatS
             ),
-            (NightGuideGlyph.stationMark, 'Ra vạch', 'Chạm mèo rồi chạm vạch'),
-            (NightGuideGlyph.stationTrain, 'Lên tàu', 'Tàu dừng là mèo lên'),
+            (
+              NightGuideGlyph.stationMark,
+              l10n.nightLineUp,
+              l10n.nightTapCatThenTapLine
+            ),
+            (
+              NightGuideGlyph.stationTrain,
+              l10n.nightBoard,
+              l10n.nightCatsBoardWhenTrainStops
+            ),
           ],
         NightMap.harbor => [
-            (NightGuideGlyph.harborGate, 'Bẻ cửa', 'Chạm để đổi hướng nước'),
-            (NightGuideGlyph.harborRaft, 'Nhìn màu', 'Cờ bè hợp màu bến'),
-            (NightGuideGlyph.harborDock, 'Đúng bến', 'Sai màu thì quay lại'),
+            (
+              NightGuideGlyph.harborGate,
+              l10n.nightSwitchGates,
+              l10n.nightTapToChangeWaterS
+            ),
+            (
+              NightGuideGlyph.harborRaft,
+              l10n.nightMatchColours,
+              l10n.nightRaftFlagMatchesDockColour
+            ),
+            (
+              NightGuideGlyph.harborDock,
+              l10n.nightRightDock,
+              l10n.nightWrongColourTurnsBack
+            ),
           ],
         NightMap.reedGarden => [
-            (NightGuideGlyph.reedTracks, 'Theo vết', 'Nhìn vết lau mới nhất'),
-            (NightGuideGlyph.reedTap, 'Chạm sau mèo', 'Tiếng động đẩy mèo đi'),
-            (NightGuideGlyph.reedExit, 'Về giỏ', 'Mèo tới lối ra là cứu'),
+            (
+              NightGuideGlyph.reedTracks,
+              l10n.nightFollowTracks,
+              l10n.nightLookAtNewestReedTracks
+            ),
+            (
+              NightGuideGlyph.reedTap,
+              l10n.nightTapBehindCats,
+              l10n.nightNoisePushesCatsAlong
+            ),
+            (
+              NightGuideGlyph.reedExit,
+              l10n.nightToBasket,
+              l10n.nightCatReachingExitIsRescued
+            ),
           ],
       };
 
@@ -385,7 +466,7 @@ class NightInfoOverlay extends StatelessWidget {
         border: Border(top: BorderSide(color: _line, width: DS.borderMd)),
       ),
       child: Row(children: [
-        _label('CỔ VẬT', Icons.diamond_rounded),
+        _label(l10n.nightRelics, Icons.diamond_rounded),
         const SizedBox(width: DS.spaceSm),
         for (final relic in slots) ...[
           _relicSlot(relic),
@@ -395,8 +476,8 @@ class NightInfoOverlay extends StatelessWidget {
         Expanded(
           child: Text(
               run.relics.isEmpty
-                  ? 'Mua ở tiệm sau đêm chẵn'
-                  : 'Chạm ô để xem tác dụng ở map này',
+                  ? l10n.nightBuyAtShopAfterEven
+                  : l10n.nightTapSlotToSeeIts,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -410,7 +491,7 @@ class NightInfoOverlay extends StatelessWidget {
               minimumSize: const WidgetStatePropertyAll(Size(140, 42))),
           onPressed: onClose,
           icon: const Icon(Icons.play_arrow_rounded),
-          label: const Text('BẮT ĐẦU'),
+          label: Text(l10n.commonStart),
         ),
       ]),
     );

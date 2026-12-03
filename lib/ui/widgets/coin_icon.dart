@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../game/coin_art.dart';
+import '../../l10n/app_language.dart';
 
 /// The game's coin ("xu"); use it wherever coins are shown or spent.
 class CoinIcon extends StatelessWidget {
@@ -12,7 +13,7 @@ class CoinIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Xu',
+        label: l10n.commonCoins,
         image: true,
         child: SizedBox.square(
             dimension: size, child: CustomPaint(painter: _CoinPainter(dim))),

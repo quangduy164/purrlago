@@ -5,6 +5,7 @@ import '../../audio/game_audio.dart';
 import 'dart:math' as math;
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import '../adventure/adventure_joystick.dart';
 import 'herd_round.dart';
@@ -35,8 +36,10 @@ class HerdGame extends FlameGame {
   final Future<void> Function()? onTutorialCompleted;
 
   /// Called once per won round on a real (non-tutorial) region.
-  final Future<void> Function(HerdMap map)? onMapWon;
+  final Future<int> Function(HerdMap map)? onMapWon;
   late final round = HerdRound(onSound: _playSound);
+  int roundCoinReward = 0;
+  bool _finishing = false;
 
   void _playSound(HerdSound event) {
     final (sound, priority) = switch (event) {
@@ -154,6 +157,8 @@ class HerdGame extends FlameGame {
   }
 
   void chooseMap(HerdMap map) {
+    _finishing = false;
+    roundCoinReward = 0;
     round.map = map;
     round.reset(size);
     overlays.remove('maps');
@@ -177,12 +182,16 @@ class HerdGame extends FlameGame {
   }
 
   void showMaps() {
+    _finishing = false;
+    roundCoinReward = 0;
     round.reset(size);
     overlays.remove('result');
     overlays.add('maps');
   }
 
   void restart() {
+    _finishing = false;
+    roundCoinReward = 0;
     round.reset(size);
     round.started = true;
     overlays.remove('result');
@@ -211,18 +220,25 @@ class HerdGame extends FlameGame {
       round.update(step, _joystick.relativeDelta);
       remaining -= step;
     }
-    if (round.ended && !overlays.isActive('result')) {
-      GameAudio.instance.playGameplay(
-          round.won ? GameSound.herdWin : GameSound.herdLose,
-          priority: 4);
-      if (round.isTutorial && round.won && onTutorialCompleted != null) {
-        unawaited(onTutorialCompleted!());
+    if (round.ended && !overlays.isActive('result')) unawaited(_finishRound());
+  }
+
+  Future<void> _finishRound() async {
+    if (_finishing) return;
+    _finishing = true;
+    GameAudio.instance.playGameplay(
+        round.won ? GameSound.herdWin : GameSound.herdLose,
+        priority: 4);
+    if (round.isTutorial && round.won && onTutorialCompleted != null) {
+      await onTutorialCompleted!();
+    } else if (round.won && onMapWon != null) {
+      try {
+        roundCoinReward = await onMapWon!(round.map);
+      } catch (error) {
+        debugPrint('HerdGame: could not save round reward ($error)');
       }
-      if (!round.isTutorial && round.won && onMapWon != null) {
-        unawaited(onMapWon!(round.map));
-      }
-      overlays.add('result');
     }
+    if (isMounted) overlays.add('result');
   }
 
   @override

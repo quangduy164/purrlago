@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 import 'herd_text_cache.dart';
 import 'herd_round.dart';
 import 'herd_traits.dart';
+import '../../l10n/app_language.dart';
 
 /// Personality marks drawn over a cat: snores, crowns, butterflies, alarms.
 void paintCatTrait(Canvas canvas, HerdCat cat, double time) {
@@ -60,7 +61,7 @@ void paintCatTrait(Canvas canvas, HerdCat cat, double time) {
         // Squashed against the flap: alarm bubble and sweat drops.
         _bubble(
             canvas, at + const Offset(0, -36), '!', const Color(0xFFE0533E));
-        _text(canvas, 'Kẹt!', at + const Offset(12, -32), 11,
+        _text(canvas, l10n.herdStuck, at + const Offset(12, -32), 11,
             const Color(0xFFB8463E));
         for (var i = 0; i < 2; i++) {
           final fall = (time * 2 + i * .5) % 1;
@@ -134,7 +135,7 @@ void paintCatTrait(Canvas canvas, HerdCat cat, double time) {
                 ..strokeWidth = 1.6
                 ..strokeCap = StrokeCap.round);
         }
-        _text(canvas, 'Hứ!', at + const Offset(12, -24), 11,
+        _text(canvas, l10n.herdHmph, at + const Offset(12, -24), 11,
             const Color(0xFFB8463E));
         if (cat.coax > 0) {
           canvas.drawArc(

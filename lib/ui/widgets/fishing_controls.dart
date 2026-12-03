@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../fishing/fishing_controller.dart';
 import 'fishing_action_button.dart';
 import '../design.dart';
+import '../../l10n/app_language.dart';
 
 class FishingControls extends StatelessWidget {
   const FishingControls({super.key, required this.controller});
@@ -24,8 +25,8 @@ class FishingControls extends StatelessWidget {
                         FishingActionButton(
                             tool: FishingTool.bait,
                             tooltip: controller.useLegendaryBait
-                                ? 'Mồi huyền thoại: BẬT · Chạm để tắt'
-                                : 'Mồi huyền thoại: TẮT · Chạm để bật',
+                                ? l10n.fishLegendaryBaitOnTapTo
+                                : l10n.fishLegendaryBaitOffTapTo,
                             active: controller.useLegendaryBait,
                             onPressed: controller.preparingCast
                                 ? null
@@ -49,26 +50,28 @@ class FishingControls extends StatelessWidget {
   Widget _action() => switch (controller.phase) {
         FishingPhase.reeling => FishingActionButton(
             tool: FishingTool.reel,
-            tooltip: 'Giữ để kéo cá, thả để nới dây',
+            tooltip: l10n.fishHoldToReelReleaseTo,
             primary: true,
             active: controller.pulling,
             rotation: controller.pulling ? controller.clock * 6 : 0,
             onHoldChanged: controller.setPulling),
         FishingPhase.waiting || FishingPhase.bite => FishingActionButton(
             tool: FishingTool.hook,
-            tooltip: 'Giật cần',
+            tooltip: l10n.fishStrike,
             primary: true,
             alert: controller.phase == FishingPhase.bite,
             onPressed: controller.hook),
         FishingPhase.saving => FishingActionButton(
             tool: FishingTool.save,
-            tooltip: controller.error == null ? 'Đang lưu cá' : 'Lưu lại',
+            tooltip: controller.error == null
+                ? l10n.fishSavingFishShort
+                : l10n.fishSaved,
             primary: true,
             busy: controller.error == null,
             onPressed: controller.error == null ? null : controller.retrySave),
         _ => FishingActionButton(
             tool: FishingTool.rod,
-            tooltip: 'Thả câu tại đây',
+            tooltip: l10n.fishFishHere,
             primary: true,
             busy: controller.preparingCast,
             onPressed: controller.preparingCast ||

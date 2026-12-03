@@ -45,7 +45,8 @@ void _paintLives(Canvas canvas, HerdRound round) {
     canvas.drawPath(
         heart,
         Paint()
-          ..color = i < round.lives ? const Color(0xFFD96570) : DS.mutedFill); // art
+          ..color =
+              i < round.lives ? const Color(0xFFD96570) : DS.mutedFill); // art
     canvas.restore();
   }
 }

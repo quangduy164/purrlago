@@ -160,7 +160,7 @@ extension AdventureRunRules on AdventureGame {
         checkpointX = x;
         GameAudio.instance.playGameplay(GameSound.homeCheckpoint, priority: 2);
         checkpointMessage = 1.8;
-        zoneName = 'Đã lưu checkpoint';
+        zoneName = l10n.advCheckpointSaved;
         zoneSubtitle = '';
       }
     }

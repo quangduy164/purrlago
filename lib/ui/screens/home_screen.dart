@@ -24,6 +24,7 @@ import '../widgets/game_logo.dart';
 import '../widgets/home_background_painter.dart';
 import '../widgets/mode_icon.dart';
 import '../widgets/game_pressable.dart';
+import '../../l10n/app_language.dart';
 
 const _ink = DS.ink;
 const _cream = DS.cream;
@@ -60,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         builder: (dialogContext) => GameDialog(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
               GameDialogHeader(
-                  title: 'TIẾN ĐỘ',
+                  title: l10n.commonProgress,
                   icon: Icons.cloud_sync_rounded,
                   onClose: () => Navigator.of(dialogContext).pop()),
               const Flexible(
@@ -112,6 +113,76 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     homeRouteObserver.unsubscribe(this);
     GameAudio.instance.setHomeActive(false);
     super.dispose();
+  }
+
+  Future<void> _nightShiftLocked() async {
+    final goToLevels = await showGameDialog<bool>(
+      context: context,
+      builder: (dialogContext) => GameDialog(
+        maxWidth: 340,
+        padding: const EdgeInsets.all(DS.spaceMd),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          GameDialogHeader(
+            title: l10n.commonNightShiftIsLocked,
+            icon: Icons.lock_rounded,
+            onClose: () => Navigator.of(dialogContext).pop(false),
+          ),
+          const SizedBox(height: DS.spaceSm),
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: DS.selectedFill,
+              shape: BoxShape.circle,
+              border: Border.all(color: DS.goldEdge, width: DS.borderStrong),
+            ),
+            child: const Icon(Icons.lock_rounded, size: 26, color: DS.goldEdge),
+          ),
+          const SizedBox(height: DS.spaceSm),
+          Text(l10n.commonNightShiftUnlockHint,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  color: DS.ink,
+                  fontSize: DS.fontBody,
+                  fontWeight: FontWeight.w700)),
+          const SizedBox(height: DS.spaceMd),
+          Row(children: [
+            Expanded(
+              child: GamePressable(
+                height: 34,
+                color: DS.cream,
+                shade: DS.wood,
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.commonLater,
+                    style: const TextStyle(
+                        color: DS.ink,
+                        fontSize: DS.fontButton,
+                        fontWeight: FontWeight.w900)),
+              ),
+            ),
+            const SizedBox(width: DS.spaceSm),
+            Expanded(
+              flex: 2,
+              child: GamePressable(
+                height: 34,
+                color: DS.gold,
+                shade: DS.goldEdge,
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.commonGoToLevels,
+                    style: const TextStyle(
+                        color: DS.ink,
+                        fontSize: DS.fontButton,
+                        fontWeight: FontWeight.w900)),
+              ),
+            ),
+          ]),
+        ]),
+      ),
+    );
+    if (goToLevels == true && mounted) {
+      await _open(const LevelSelectScreen(focusChapter: nightShiftChapter),
+          'rescue_levels');
+    }
   }
 
   Future<void> _open(Widget screen, String mode) async {
@@ -183,13 +254,13 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             onPressed: () => _open(
                 GameScreen(level: continueLevel(CampState.instance.levelStars)),
                 'rescue'),
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.play_arrow_rounded, size: 28, color: _ink),
-                SizedBox(width: DS.spaceXs),
-                Text('BẮT ĐẦU',
-                    style: TextStyle(
+                const Icon(Icons.play_arrow_rounded, size: 28, color: _ink),
+                const SizedBox(width: DS.spaceXs),
+                Text(l10n.commonStart,
+                    style: const TextStyle(
                         color: _ink,
                         fontSize: DS.fontDisplay,
                         fontWeight: FontWeight.w900,
@@ -204,7 +275,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             color: _cream,
             shade: DS.wood,
             onPressed: () => _open(const LevelSelectScreen(), 'rescue_levels'),
-            child: const _Label(Icons.grid_view_rounded, 'CHỌN MÀN'),
+            child: _Label(Icons.grid_view_rounded, l10n.commonLevels),
           ),
         ],
       );
@@ -218,32 +289,37 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
           runSpacing: 12,
           children: [
             _ModeTile(
-              title: 'CÂU CÁ',
+              title: l10n.commonFishing,
               icon: ModeIconKind.fishing,
               color: DS.modeFishing,
               onPressed: () => _open(const FishingScreen(), 'fishing'),
             ),
             _ModeTile(
-              title: 'MÈO PHIÊU LƯU',
+              title: l10n.commonCatAdventure,
               icon: ModeIconKind.adventure,
               color: DS.modeAdventure,
               onPressed: () => _open(const AdventureScreen(), 'adventure'),
             ),
             _ModeTile(
-              title: 'DẪN ĐÀN',
+              title: l10n.commonLeadHerd,
               icon: ModeIconKind.herd,
               color: DS.modeHerd,
               onPressed: () => _open(const HerdScreen(), 'herd'),
             ),
             _ModeTile(
-              title: 'CA TRỰC ĐÊM',
+              title: l10n.commonNightShift,
               icon: ModeIconKind.nightShift,
               color: DS.modeNightShift,
-              onPressed: () =>
-                  _open(const GameScreen(level: infiniteLevel), 'night_shift'),
+              locked: !nightShiftUnlocked(CampState.instance.levelStars,
+                  bestNight: CampState.instance.bestNight),
+              onPressed: nightShiftUnlocked(CampState.instance.levelStars,
+                      bestNight: CampState.instance.bestNight)
+                  ? () => _open(
+                      const GameScreen(level: infiniteLevel), 'night_shift')
+                  : _nightShiftLocked,
             ),
             _ModeTile(
-              title: 'TRẠI MÈO',
+              title: l10n.commonCatCamp,
               icon: ModeIconKind.camp,
               color: DS.modeCamp,
               onPressed: () => _open(const CampScreen(), 'camp'),
@@ -281,11 +357,13 @@ class _ModeTile extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.onPressed,
+    this.locked = false,
   });
   final String title;
   final ModeIconKind icon;
   final Color color;
   final VoidCallback onPressed;
+  final bool locked;
 
   @override
   Widget build(BuildContext context) => GamePressable(
@@ -301,8 +379,16 @@ class _ModeTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              ModeIcon(kind: icon, size: 30, onColor: true),
-              const SizedBox(height: DS.spaceSm),
+              Stack(clipBehavior: Clip.none, children: [
+                ModeIcon(kind: icon, size: 30, onColor: true),
+                if (locked)
+                  const Positioned(
+                      right: -10,
+                      bottom: -5,
+                      child:
+                          Icon(Icons.lock_rounded, size: 17, color: DS.white)),
+              ]),
+              const SizedBox(height: DS.spaceXs),
               Text(title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -312,6 +398,13 @@ class _ModeTile extends StatelessWidget {
                       fontSize: DS.fontButton,
                       fontWeight: FontWeight.w900,
                       letterSpacing: .2)),
+              if (locked)
+                Text(l10n.commonChapter5,
+                    style: const TextStyle(
+                        color: DS.white,
+                        fontSize: DS.fontMicro,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: .8)),
             ],
           ),
         ),

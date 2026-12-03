@@ -13,6 +13,7 @@ import '../night_run.dart';
 import '../night_scene.dart';
 import 'warehouse_traps.dart';
 import 'warehouse_traps_painter.dart';
+import '../../../l10n/app_language.dart';
 
 class _TrapCat {
   _TrapCat(this.cat) : size = cat.size.clone();
@@ -44,9 +45,9 @@ class WarehouseTrapsScene extends NightScene {
   @override
   bool get hasBaitInTransit => traps.slots.any((s) => s.baited || s.occupied);
   @override
-  List<String> get rules => const [
-        'Lồng bắt: mọi giống mèo đều vào lồng, không cần bế',
-        'Chốt xanh: chạm khi lồng sáng xanh; trùm nán ngắn hơn',
+  List<String> get rules => [
+        l10n.nightCageTrapsEveryBreedWalks,
+        l10n.nightGreenLockTapWhenCage,
       ];
   @override
   void onMistake() {}
@@ -142,8 +143,8 @@ class WarehouseTrapsScene extends NightScene {
     if (slot == null || !slot.canBait) {
       game.hud.showBanner([
         slot == null
-            ? 'Thả cá vào trong lồng trống'
-            : 'Ngăn này đang bận, hãy chọn ngăn khác'
+            ? l10n.nightDropFishInEmptyCage
+            : l10n.nightThisSlotIsBusyPick
       ], 1.5);
       return false;
     }
@@ -239,7 +240,7 @@ class WarehouseTrapsScene extends NightScene {
       return;
     }
     if (!_cats.containsKey(selected)) {
-      game.hud.showBanner(['Chờ mèo vào rồi mới chốt cửa'], 1.3);
+      game.hud.showBanner([l10n.nightWaitForCatToGet], 1.3);
       return;
     }
     for (final slot in traps.closingGroup(selected).toList()) {
@@ -260,8 +261,7 @@ class WarehouseTrapsScene extends NightScene {
             cat.reactToNoise();
           }
         }
-        game.hud.showBanner(
-            ['Đóng hụt! Chờ tín hiệu xanh khi mèo vào trọn lồng'], 1.8);
+        game.hud.showBanner([l10n.nightMissedWaitForGreenSignal], 1.8);
         GameAudio.instance.playRescue(GameSound.catWrong);
       }
     }

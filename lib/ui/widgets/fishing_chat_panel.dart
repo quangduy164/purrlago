@@ -7,6 +7,7 @@ import '../../online/fishing_sticker.dart';
 import 'fishing_sticker_art.dart';
 import 'game_surfaces.dart';
 import '../design.dart';
+import '../../l10n/app_language.dart';
 
 /// Block/report menu in the chat panel's dark teal style.
 Future<String?> showChatModerationMenu(
@@ -41,8 +42,8 @@ Future<String?> showChatModerationMenu(
           borderRadius: BorderRadius.circular(DS.radiusMd),
           side: const BorderSide(color: DS.chatLine)),
       items: [
-        item('block', Icons.block_rounded, 'Chặn $name', DS.chatText),
-        item('report', Icons.flag_rounded, 'Báo cáo', DS.chatError),
+        item('block', Icons.block_rounded, l10n.fishBlock(name), DS.chatText),
+        item('report', Icons.flag_rounded, l10n.fishReport, DS.chatError),
       ]);
 }
 
@@ -71,7 +72,8 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
   final _text = TextEditingController();
   bool _reconnecting = false, _boundToRoom = false, _closing = false;
   int _tab = 0;
-  static const _titles = ['Câu nói nhanh', 'Biểu cảm', 'Lịch sử'];
+  static List<String> get _titles =>
+      [l10n.fishQuickPhrases, l10n.fishEmotes, l10n.fishHistory];
   static const _icons = [
     Icons.chat_bubble_outline_rounded,
     Icons.emoji_emotions_outlined,
@@ -127,14 +129,14 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
     if (!mounted || choice == null) return;
     if (choice == 'block') {
       widget.chat.block(m.uid);
-      setState(() => _note = 'Đã chặn ${m.name}.');
+      setState(() => _note = l10n.fishBlocked(m.name));
       return;
     }
     final ok = await widget.chat.report(m);
     if (mounted) {
       setState(() => _note = ok
-          ? 'Đã gửi báo cáo và chặn ${m.name}.'
-          : 'Đã chặn ${m.name}. Chưa gửi được báo cáo, thử lại sau.');
+          ? l10n.fishReportedAndBlocked(m.name)
+          : l10n.fishBlockedCouldNotSendReport(m.name));
     }
   }
 
@@ -204,7 +206,7 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
           padding:
               const EdgeInsets.fromLTRB(DS.spaceSm, 0, DS.spaceSm, DS.spaceSm),
           children: [
-            header('Của mèo bạn'),
+            header(l10n.fishYourCatStickers),
             grid(4, 1, [
               for (var i = 0; i < emotes.length; i++)
                 cell(
@@ -215,8 +217,8 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                     enabled ? () => _send(FishingSticker.emote(cat, i)) : null)
             ]),
             header(partner == null
-                ? 'Tương tác (lại gần một bạn)'
-                : 'Tương tác với bạn gần nhất'),
+                ? l10n.fishInteractionsGetCloseToFriend
+                : l10n.fishInteractWithNearestFriend),
             grid(3, 1.3, [
               for (var i = 0; i < FishingSticker.interactions.length; i++)
                 cell(
@@ -238,7 +240,7 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
             const EdgeInsets.fromLTRB(DS.spaceSm, 0, DS.spaceSm, DS.spaceXs),
         child: Row(children: [
           Expanded(
-              child: Text(_note ?? 'Chạm tin của người khác để chặn/báo cáo',
+              child: Text(_note ?? l10n.fishTapMessageToModerate,
                   maxLines: 2,
                   style: const TextStyle(
                       color: DS.whiteSoft, fontSize: DS.fontMicro))),
@@ -250,18 +252,18 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 onPressed: () {
                   chat.unblockAll();
-                  setState(() => _note = 'Đã bỏ chặn tất cả.');
+                  setState(() => _note = l10n.fishUnblockedEveryone);
                 },
-                child: Text('Bỏ chặn (${chat.blockedCount})',
+                child: Text(l10n.fishUnblock(chat.blockedCount),
                     style: const TextStyle(
                         color: DS.chatAccent, fontSize: DS.fontCaption))),
         ]));
     if (messages.isEmpty) {
       return Column(children: [
-        const Expanded(
+        Expanded(
             child: Center(
-                child: Text('Chưa có tin nhắn',
-                    style: TextStyle(
+                child: Text(l10n.fishNoMessagesYet,
+                    style: const TextStyle(
                         color: DS.whiteSoft, fontSize: DS.fontSmall)))),
         footer,
       ]);
@@ -285,7 +287,7 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                   child: Text.rich(
                       TextSpan(children: [
                         TextSpan(
-                            text: '${m.uid == chat.uid ? 'Bạn' : m.name}: ',
+                            text: '${mine ? l10n.fishYou : m.name}: ',
                             style: TextStyle(
                                 color: m.uid == chat.uid
                                     ? DS.goldLight
@@ -385,8 +387,8 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                               : _reconnect,
                           child: Text(
                               _reconnecting || chat.connecting
-                                  ? 'Đang kết nối chat…'
-                                  : 'Thử kết nối lại',
+                                  ? l10n.fishConnectingChat
+                                  : l10n.fishTryReconnecting,
                               style: const TextStyle(color: DS.chatAccent))),
                     Padding(
                         padding: const EdgeInsets.all(DS.space6),
@@ -413,8 +415,8 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                                           fontSize: DS.fontSmall),
                                       decoration: InputDecoration(
                                           hintText: chat.ready
-                                              ? 'Nhập tin nhắn…'
-                                              : 'Chat chưa sẵn sàng',
+                                              ? l10n.fishTypeMessage
+                                              : l10n.fishChatNotReady,
                                           hintStyle: const TextStyle(
                                               color: DS.chatMuted,
                                               fontSize: DS.fontCaption),
@@ -433,7 +435,7 @@ class _FishingChatPanelState extends State<FishingChatPanel> {
                               SizedBox.square(
                                   dimension: 36,
                                   child: IconButton(
-                                      tooltip: 'Gửi tin nhắn',
+                                      tooltip: l10n.fishSendMessage,
                                       padding: EdgeInsets.zero,
                                       style: IconButton.styleFrom(
                                           backgroundColor: DS.chatHighlight,

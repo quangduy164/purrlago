@@ -14,6 +14,7 @@ import '../night_run.dart';
 import '../night_scene.dart';
 import 'harbor_flow.dart';
 import 'harbor_flow_painter.dart';
+import '../../../l10n/app_language.dart';
 
 class HarborFlowScene extends NightScene {
   HarborFlowScene(this.game, {required this.onFirstLight});
@@ -45,10 +46,10 @@ class HarborFlowScene extends NightScene {
   bool get hasBaitInTransit => _cats.isNotEmpty || _waiting.isNotEmpty;
   @override
   List<String> get rules => [
-        'Bến cùng màu: bè chỉ cập bến có màu giống cờ mèo',
-        'Cá neo bè: thả cá lên bè để giữ bè ${_anchorSeconds.toStringAsFixed(1)}s',
-        if (flow.linked) 'Cửa nối cột: một cửa đổi hướng cả cột',
-        if (flow.collisions) 'Va bè: hai bè đi sát nhau cùng quay lại',
+        l10n.nightMatchingDocksRaftsOnlyDock,
+        l10n.nightRaftAnchorFishDropFish(_anchorSeconds.toStringAsFixed(1)),
+        if (flow.linked) l10n.nightLinkedGatesOneGateTurns,
+        if (flow.collisions) l10n.nightRaftCollisionsTwoRaftsThat,
       ];
   @override
   void onMistake() {}
@@ -183,7 +184,7 @@ class HarborFlowScene extends NightScene {
         flow.near(Offset(point.dx / game.size.x, point.dy / game.size.y));
     if (raft == null ||
         (_px(raft.center) - point).distance > game.size.x * .09) {
-      game.hud.showBanner(['Thả cá lên một chiếc bè'], 1.4);
+      game.hud.showBanner([l10n.nightDropFishOntoRaft], 1.4);
       return false;
     }
     if (!free && !game.bait.spend()) return false;
@@ -235,9 +236,9 @@ class HarborFlowScene extends NightScene {
       ]);
       if (relabel == null) continue;
       if (relabel >= 0) {
-        game.hud.showBanner(
-            ['Bến ${relabel + 1} đổi sang ${CatBreed.of(cat.catType).name}'],
-            1.5);
+        game.hud.showBanner([
+          l10n.nightDockSwitchedTo(relabel + 1, CatBreed.of(cat.catType).name)
+        ], 1.5);
       }
       _waiting.remove(cat);
       final raft =
@@ -265,9 +266,9 @@ class HarborFlowScene extends NightScene {
         if (!night.assist.calm) game.stats.startles++;
         game.hud.showBanner([
           switch (event) {
-            HarborEvent.wrongDock => 'Nhầm bến! Bè phải về bến cùng màu',
-            HarborEvent.collided => 'Hai bè va nhau! Quay lại bến xuất phát',
-            _ => 'Bè lạc luồng! Quay lại bến xuất phát',
+            HarborEvent.wrongDock => l10n.nightWrongDockRaftsMustReach,
+            HarborEvent.collided => l10n.nightTwoRaftsCollidedBackTo,
+            _ => l10n.nightRaftDriftedOffCourseBack,
           }
         ], 1.4);
         GameAudio.instance.playRescue(event == HarborEvent.collided

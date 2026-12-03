@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'cat_state.dart';
+import '../../l10n/app_language.dart';
 
 class CatDialogue {
   CatDialogue({Random? random}) : _random = random ?? Random();
@@ -21,21 +22,18 @@ class CatDialogue {
 
   void react(CatState action) {
     final lines = switch (action) {
-      CatState.dashEscape => const [
-          'Đố anh bắt được em!',
-          'Nhanh tay lên nào!',
-          'Bắt hụt rồi nha!'
+      CatState.dashEscape => [
+          l10n.campSayCatchMe,
+          l10n.campQuickHurryUp,
+          l10n.campMissedMe
         ],
-      CatState.vanish => const ['Ú òa! Em đâu rồi?', 'Thoắt ẩn, thoắt hiện!'],
-      CatState.dragged => const [
-          'Nhẹ tay, em chưa mua bảo hiểm!',
-          'Đi nhờ một đoạn nha!'
+      CatState.vanish => [l10n.campPeekabooWhereAmI, l10n.campSayNowYouSee],
+      CatState.dragged => [l10n.campSayNotInsured, l10n.campMindIfIHitchRide],
+      CatState.dropWrong => [l10n.campWrongHouseHuman, l10n.campSayFengShui],
+      CatState.celebrate => [
+          l10n.campSayTakeBed,
+          l10n.campAreMealsIncludedHere
         ],
-      CatState.dropWrong => const [
-          'Nhầm nhà rồi sen ơi!',
-          'Ổ này chưa hợp phong thủy!'
-        ],
-      CatState.celebrate => const ['Chốt ổ này nha!', 'Ở đây có bao ăn không?'],
       _ => const <String>[],
     };
     if (lines.isEmpty) return;

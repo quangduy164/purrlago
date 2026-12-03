@@ -60,6 +60,7 @@ import '../widgets/fishing_shrine.dart';
 import '../widgets/fishing_bait_house.dart';
 import '../widgets/fishing_rod_house.dart';
 import '../widgets/fishing_market_art.dart';
+import '../../l10n/app_language.dart';
 
 class FishingScreen extends StatefulWidget {
   const FishingScreen({super.key});
@@ -115,9 +116,11 @@ class _FishingScreenState extends State<FishingScreen>
   String _area = '';
 
   String get _areaName => _river.island.lookout
-      ? 'Đỉnh hải đăng'
+      ? l10n.fishLighthouseTop
       : _river.island.ashore
-          ? (_river.island.onBank ? 'Dạo bờ sông' : 'Đảo dừa')
+          ? (_river.island.onBank
+              ? l10n.fishRiversideWalk
+              : l10n.fishCoconutIsland)
           : FishingRiver.sectionName(_controller.angler.dx,
               y: _controller.angler.dy);
 
@@ -394,13 +397,13 @@ class _FishingScreenState extends State<FishingScreen>
         context: navigator.context,
         builder: (context) => GameDialog(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('Đã rời phòng', style: DS.title),
+              Text(l10n.fishLeftRoom, style: DS.title),
               const SizedBox(height: DS.spaceSm),
               Text(message, style: DS.bodyText, textAlign: TextAlign.center),
               const SizedBox(height: DS.spaceLg),
               ElevatedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Đóng')),
+                  child: Text(l10n.commonClose)),
             ]))));
   }
 
@@ -478,8 +481,7 @@ class _FishingScreenState extends State<FishingScreen>
                               width: width + 6,
                               child: Row(children: [
                                 Expanded(
-                                    child: Text(
-                                        'BẢN ĐỒ · ĐÃ KHÁM PHÁ $percent%',
+                                    child: Text(l10n.fishMapExplored(percent),
                                         style: const TextStyle(
                                             color: DS.cream,
                                             fontWeight: FontWeight.w900,
@@ -491,7 +493,7 @@ class _FishingScreenState extends State<FishingScreen>
                                 const SizedBox(width: DS.spaceSm),
                                 FlatRoundButton(
                                     glyph: GameGlyph.close,
-                                    tooltip: 'Đóng bản đồ',
+                                    tooltip: l10n.fishCloseMap,
                                     onPressed: () => Navigator.pop(context)),
                               ])),
                           const SizedBox(height: DS.spaceSm),
@@ -508,7 +510,7 @@ class _FishingScreenState extends State<FishingScreen>
                                   builder: (context, _) {
                                     final code = _world.currentCode;
                                     return Row(children: [
-                                      const Expanded(
+                                      Expanded(
                                           child: FittedBox(
                                               fit: BoxFit.scaleDown,
                                               alignment: Alignment.centerLeft,
@@ -516,31 +518,34 @@ class _FishingScreenState extends State<FishingScreen>
                                                   mainAxisSize:
                                                       MainAxisSize.min,
                                                   children: [
-                                                    Icon(Icons.circle,
+                                                    const Icon(Icons.circle,
                                                         size: 7,
                                                         color: FishingMinimap
                                                             .localColor),
-                                                    SizedBox(width: DS.spaceXs),
-                                                    Text('Bạn',
-                                                        style: TextStyle(
+                                                    const SizedBox(
+                                                        width: DS.spaceXs),
+                                                    Text(l10n.fishYou,
+                                                        style: const TextStyle(
                                                             color: DS.cream,
                                                             fontSize: DS
                                                                 .fontCaption)),
-                                                    SizedBox(width: DS.spaceSm),
-                                                    Icon(Icons.circle,
+                                                    const SizedBox(
+                                                        width: DS.spaceSm),
+                                                    const Icon(Icons.circle,
                                                         size: 7,
                                                         color: FishingMinimap
                                                             .peerColor),
-                                                    SizedBox(width: DS.spaceXs),
-                                                    Text('Cùng phòng',
-                                                        style: TextStyle(
+                                                    const SizedBox(
+                                                        width: DS.spaceXs),
+                                                    Text(l10n.fishSameRoom,
+                                                        style: const TextStyle(
                                                             color: DS.cream,
                                                             fontSize: DS
                                                                 .fontCaption)),
                                                   ]))),
                                       const SizedBox(width: DS.spaceSm),
                                       Tooltip(
-                                          message: 'Sao chép mã phòng',
+                                          message: l10n.fishCopyRoomCode,
                                           child: TextButton.icon(
                                             onPressed: code == null
                                                 ? null
@@ -562,8 +567,8 @@ class _FishingScreenState extends State<FishingScreen>
                                                 size: 13),
                                             label: Text(
                                                 code == null
-                                                    ? 'Chưa có mã phòng'
-                                                    : 'Mã phòng $code',
+                                                    ? l10n.fishNoRoomCodeYet
+                                                    : l10n.fishRoomCode(code),
                                                 maxLines: 1,
                                                 style: const TextStyle(
                                                     fontSize: DS.fontSmall)),
@@ -675,7 +680,7 @@ class _FishingScreenState extends State<FishingScreen>
     if (!_choosingCat || _loadingCat) return;
     final code = FishingWorld.normalizeCode(_visitCode.text);
     if (_visitingFriend && !FishingWorld.validCode(code)) {
-      setState(() => _lobbyError = 'Mã phòng cần đủ 7 chữ số.');
+      setState(() => _lobbyError = l10n.fishRoomCodesNeed7Digits);
       return;
     }
     FocusScope.of(context).unfocus();
@@ -714,8 +719,8 @@ class _FishingScreenState extends State<FishingScreen>
       if (_visitingFriend) {
         if (!await _world.waitForOnline()) {
           if (mounted) {
-            setState(() => _lobbyError = _world.error ??
-                'Chưa kết nối được. Xóa mã phòng để chơi offline.');
+            setState(() => _lobbyError =
+                _world.error ?? l10n.fishCouldNotConnectClearRoom);
           }
           await _world.leaveGameplay();
           return;
@@ -726,8 +731,8 @@ class _FishingScreenState extends State<FishingScreen>
         if (!mounted) return;
         if (!await _world.visit(code)) {
           if (mounted) {
-            setState(
-                () => _lobbyError = _world.error ?? 'Chưa vào được phòng này.');
+            setState(() =>
+                _lobbyError = _world.error ?? l10n.fishCouldNotJoinThisRoom);
           }
           await _world.leaveGameplay();
           return;
@@ -966,7 +971,7 @@ class _FishingScreenState extends State<FishingScreen>
                                       top: padding.top + 8,
                                       child: FlatRoundButton(
                                           glyph: GameGlyph.home,
-                                          tooltip: 'Về Trang chủ',
+                                          tooltip: l10n.commonBackToHome,
                                           onPressed: () =>
                                               Navigator.pop(context))),
                                   if (!(_controller.phase ==
@@ -977,7 +982,7 @@ class _FishingScreenState extends State<FishingScreen>
                                         child: GestureDetector(
                                             onTap: _openMap,
                                             child: Tooltip(
-                                                message: 'Mở bản đồ',
+                                                message: l10n.fishOpenMap,
                                                 child: Opacity(
                                                     opacity: .9,
                                                     child: Column(children: [
@@ -1024,7 +1029,7 @@ class _FishingScreenState extends State<FishingScreen>
                                               ? .35
                                               : 1,
                                           child: FishingActionButton(
-                                              tooltip: 'Bộ sưu tập cá',
+                                              tooltip: l10n.fishFishCollection,
                                               onPressed: _controller.active
                                                   ? null
                                                   : _openCollection,
@@ -1050,7 +1055,7 @@ class _FishingScreenState extends State<FishingScreen>
                                         bottom: padding.bottom + 22,
                                         child: FishingActionButton(
                                             tool: FishingTool.boat,
-                                            tooltip: 'Về thuyền',
+                                            tooltip: l10n.fishBackToBoat,
                                             onPressed: _controller.phase ==
                                                         FishingPhase.saving ||
                                                     _controller.phase ==
@@ -1078,7 +1083,8 @@ class _FishingScreenState extends State<FishingScreen>
                                         bottom: padding.bottom + 22,
                                         child: FlatRoundButton(
                                             glyph: GameGlyph.close,
-                                            tooltip: 'Cất cần để chèo tiếp',
+                                            tooltip:
+                                                l10n.fishStowRodToKeepRowing,
                                             onPressed: _controller.cancelCast)),
                                   Positioned.fill(
                                       child: IgnorePointer(
@@ -1107,7 +1113,7 @@ class _FishingScreenState extends State<FishingScreen>
                                         bottom: padding.bottom + 22,
                                         child: FishingActionButton(
                                             tool: FishingTool.ownBoat,
-                                            tooltip: 'Về thuyền riêng',
+                                            tooltip: l10n.fishBackToOwnBoat,
                                             onPressed: !_controller.canSail ||
                                                     _world.rides.busy
                                                 ? null
@@ -1222,8 +1228,8 @@ extension on _FishingScreenState {
                                 horizontal: DS.spaceSm),
                             foregroundColor: DS.mutedText),
                         onPressed: _controller.finishTutorial,
-                        child: const Text('Bỏ qua',
-                            style: TextStyle(
+                        child: Text(l10n.commonSkip,
+                            style: const TextStyle(
                                 fontSize: DS.fontBody,
                                 fontWeight: FontWeight.w700))),
                   ])))),

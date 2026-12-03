@@ -1,3 +1,5 @@
+import '../l10n/app_language.dart';
+
 /// Counters collected during a round, used to judge [LevelGoal]s.
 class RoundStats {
   int fishUsed = 0;
@@ -59,14 +61,14 @@ class LevelGoal {
   final int value;
 
   String get label => switch (kind) {
-        GoalKind.timeLeft => 'Còn ít nhất ${value}s',
-        GoalKind.noStartle => 'Không mèo nào giật mình',
-        GoalKind.fishMax => 'Dùng tối đa $value cá',
-        GoalKind.noWrongBed => 'Không thả nhầm ổ',
-        GoalKind.rightDish => 'Không đưa sai món',
-        GoalKind.quiet => 'Không làm Himalaya sợ chạy về bụi',
-        GoalKind.noDistract => 'Không để mèo khác hất len',
-        GoalKind.onBeat => 'Chạm trùm đúng nhịp',
+        GoalKind.timeLeft => l10n.campGoalTimeLeft(value),
+        GoalKind.noStartle => l10n.campGoalNoStartle,
+        GoalKind.fishMax => l10n.campGoalFishMax(value),
+        GoalKind.noWrongBed => l10n.campGoalNoWrongBed,
+        GoalKind.rightDish => l10n.campGoalNoWrongDish,
+        GoalKind.quiet => l10n.campGoalNoScaredHimalayan,
+        GoalKind.noDistract => l10n.campGoalNoYarnKnock,
+        GoalKind.onBeat => l10n.campGoalBossRhythm,
       };
 
   bool met(RoundStats stats) => switch (kind) {

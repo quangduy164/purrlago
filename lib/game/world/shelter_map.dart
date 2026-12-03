@@ -1,4 +1,5 @@
 import 'dart:ui';
+import '../../l10n/app_language.dart';
 
 enum ShelterMapKind { garden, kitchen, hedge, playroom, attic, yard, storm }
 
@@ -7,8 +8,6 @@ enum ShelterMapKind { garden, kitchen, hedge, playroom, attic, yard, storm }
 class ShelterMap {
   const ShelterMap({
     required this.kind,
-    required this.name,
-    required this.rule,
     this.obstacles = const [],
     this.bushes = const [],
     this.bushRadius = .055,
@@ -19,10 +18,26 @@ class ShelterMap {
   });
 
   final ShelterMapKind kind;
-  final String name;
+  String get name => switch (kind) {
+        ShelterMapKind.kitchen => l10n.campMapKitchen,
+        ShelterMapKind.hedge => l10n.campMapHedge,
+        ShelterMapKind.playroom => l10n.campMapPlayroom,
+        ShelterMapKind.attic => l10n.campMapAttic,
+        ShelterMapKind.yard => l10n.campMapYard,
+        ShelterMapKind.storm => l10n.campMapStorm,
+        _ => '',
+      };
 
   /// Short line explaining this map's own rule.
-  final String rule;
+  String get rule => switch (kind) {
+        ShelterMapKind.kitchen => l10n.campMapKitchenRule,
+        ShelterMapKind.hedge => l10n.campMapHedgeRule,
+        ShelterMapKind.playroom => l10n.campMapPlayroomRule,
+        ShelterMapKind.attic => l10n.campMapAtticRule,
+        ShelterMapKind.yard => l10n.campMapYardRule,
+        ShelterMapKind.storm => l10n.campMapStormRule,
+        _ => '',
+      };
   final List<Rect> obstacles;
 
   /// Flower bushes Himalaya hides in (centres, radius as a width fraction).
@@ -40,14 +55,11 @@ class ShelterMap {
   final Rect? rack;
   final List<Rect> napMats;
 
-  static const none =
-      ShelterMap(kind: ShelterMapKind.garden, name: '', rule: '');
+  static const none = ShelterMap(kind: ShelterMapKind.garden);
 
   /// Chapter 3: a kitchen island and a serving trolley block the floor.
   static const kitchen = ShelterMap(
     kind: ShelterMapKind.kitchen,
-    name: 'Bếp ăn',
-    rule: 'Bàn bếp và xe đẩy món chắn lối đi',
     obstacles: [
       Rect.fromLTWH(.40, .34, .20, .11),
       Rect.fromLTWH(.66, .47, .07, .10),
@@ -57,8 +69,6 @@ class ShelterMap {
   /// Chapter 2: flower bushes where Himalaya cats hide until it is quiet.
   static const hedge = ShelterMap(
     kind: ShelterMapKind.hedge,
-    name: 'Vườn hoa',
-    rule: 'Himalaya trốn trong bụi hoa, đủ yên tĩnh mới ló ra',
     bushes: [
       Offset(.30, .33),
       Offset(.63, .30),
@@ -71,8 +81,6 @@ class ShelterMap {
   /// Chapter 4: a toy chest and a play tent; yarn bounces off both.
   static const playroom = ShelterMap(
     kind: ShelterMapKind.playroom,
-    name: 'Phòng chơi',
-    rule: 'Cuộn len lăn khắp phòng, nảy khỏi rương đồ chơi và lều',
     obstacles: [
       Rect.fromLTWH(.40, .32, .17, .11),
       Rect.fromLTWH(.66, .50, .07, .10),
@@ -82,8 +90,6 @@ class ShelterMap {
   /// Chapter 5: a dark attic lit only by drifting pools of moonlight.
   static const attic = ShelterMap(
     kind: ShelterMapKind.attic,
-    name: 'Gác xép',
-    rule: 'Mèo đen chỉ ra ăn cá đặt trong vệt trăng; mây trôi qua sẽ che trăng',
     obstacles: [
       Rect.fromLTWH(.40, .30, .16, .10),
       Rect.fromLTWH(.82, .36, .07, .10),
@@ -99,8 +105,6 @@ class ShelterMap {
   /// Chapter 1: a sunny front yard with a fish-drying rack.
   static const yard = ShelterMap(
     kind: ShelterMapKind.yard,
-    name: 'Sân trước',
-    rule: 'Giàn phơi rung là sắp rơi cá khô miễn phí; mèo cam lao tới ngay',
     obstacles: [Rect.fromLTWH(.40, .27, .20, .05)],
     rack: Rect.fromLTWH(.38, .19, .24, .10),
     napMats: [
@@ -112,8 +116,6 @@ class ShelterMap {
   /// Chapter 6: the rescue station on a stormy night; sandbags block.
   static const storm = ShelterMap(
     kind: ShelterMapKind.storm,
-    name: 'Trạm cứu hộ',
-    rule: 'Đêm mưa bão: nước ngập làm mèo đi chậm, không thả cá xuống nước',
     obstacles: [
       Rect.fromLTWH(.27, .40, .11, .06),
       Rect.fromLTWH(.62, .44, .11, .06),

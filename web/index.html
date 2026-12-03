@@ -35,10 +35,28 @@
 <body>
   <div id="loading" role="status">
     <img src="icons/Icon-192.png?v=purrlago-logo" alt="">
-    <p>Đang mở trại mèo…</p>
+    <p id="loading-text">Đang mở Purrlago...</p>
   </div>
-  <div id="rotate"><span>📱</span>Xoay ngang điện thoại để chơi</div>
+  <div id="rotate"><span>📱</span><div id="rotate-text">Xoay ngang điện thoại để chơi</div></div>
   <script>
+    // Flutter calls this too, so the portrait overlay follows settings immediately.
+    window.purrlagoSetLanguage = (language) => {
+      const english = language === 'en';
+      document.documentElement.lang = english ? 'en' : 'vi';
+      const loading = document.getElementById('loading-text');
+      if (loading) loading.textContent = english ? 'Opening Purrlago...' : 'Đang mở Purrlago...';
+      document.getElementById('rotate-text').textContent = english
+        ? 'Rotate your phone to landscape to play'
+        : 'Xoay ngang điện thoại để chơi';
+      document.querySelector('meta[name="description"]').content = english
+        ? 'Care for cats, go fishing and explore with friends.'
+        : 'Chăm trại mèo, câu cá và khám phá cùng bạn bè.';
+    };
+    let language = 'vi';
+    try {
+      language = JSON.parse(localStorage.getItem('flutter.app_language_v1')) === 'en' ? 'en' : 'vi';
+    } catch (_) {}
+    window.purrlagoSetLanguage(language);
     // Android Chrome can lock landscape, but only in fullscreen after a tap.
     if (matchMedia('(pointer: coarse)').matches) {
       document.addEventListener('pointerdown', async () => {

@@ -172,9 +172,7 @@ class _BackdropTiles {
     if (last != null) {
       final step = center - last;
       // A jump (teleport, entering the river) is not motion.
-      _motion = step.distance > size
-          ? Offset.zero
-          : _motion * .8 + step * .2;
+      _motion = step.distance > size ? Offset.zero : _motion * .8 + step * .2;
     }
     // Nothing new was needed this frame: render one tile just ahead of the
     // camera, before it scrolls into view, instead of two at once later.
@@ -209,7 +207,9 @@ class _BackdropTiles {
     final ahead = view.shift(Offset(dx * size, dy * size));
     for (var ty = (ahead.top / size).floor(); ty * size < ahead.bottom; ty++) {
       if (ty < 0 || ty * size >= FishingRiver.height) continue;
-      for (var tx = (ahead.left / size).floor(); tx * size < ahead.right; tx++) {
+      for (var tx = (ahead.left / size).floor();
+          tx * size < ahead.right;
+          tx++) {
         if (tx < 0 || tx * size >= FishingRiver.length) continue;
         final key = (level << 24) | (ty << 12) | tx;
         if (_cache.containsKey(key)) continue;

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../collection/fish_species.dart';
 import 'fishing_fish_art.dart';
 import '../design.dart';
+import '../../l10n/app_language.dart';
 
 class FishingCatchPopup extends StatelessWidget {
   const FishingCatchPopup(
@@ -34,8 +35,8 @@ class FishingCatchPopup extends StatelessWidget {
                     DS.spaceLg, DS.spaceLg, DS.spaceLg, DS.spaceLg),
                 child: SingleChildScrollView(
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Text('CÂU ĐƯỢC RỒI!',
-                      style: TextStyle(
+                  Text(l10n.fishCaughtIt,
+                      style: const TextStyle(
                           color: DS.ink,
                           fontSize: DS.fontTitle,
                           fontWeight: FontWeight.w900)),
@@ -67,14 +68,14 @@ class FishingCatchPopup extends StatelessWidget {
                             fontWeight: FontWeight.w900,
                             color: DS.ink)),
                     if (newRecord)
-                      const Padding(
-                        padding: EdgeInsets.only(top: DS.spaceXs),
+                      Padding(
+                        padding: const EdgeInsets.only(top: DS.spaceXs),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(Icons.emoji_events_rounded,
+                          const Icon(Icons.emoji_events_rounded,
                               color: DS.goldEdge, size: 19),
-                          SizedBox(width: DS.spaceXs),
-                          Text('KỶ LỤC MỚI!',
-                              style: TextStyle(
+                          const SizedBox(width: DS.spaceXs),
+                          Text(l10n.commonNewRecord,
+                              style: const TextStyle(
                                   color: DS.goldEdge,
                                   fontWeight: FontWeight.w900,
                                   fontSize: DS.fontBody)),
@@ -82,7 +83,7 @@ class FishingCatchPopup extends StatelessWidget {
                       ),
                   ],
                   const SizedBox(height: DS.spaceXs),
-                  Text(fish.isJunk ? 'Đồ vật thất lạc' : fish.rarity,
+                  Text(fish.isJunk ? l10n.fishLostItem : fish.rarityLabel,
                       style: const TextStyle(
                           color: DS.soft, fontSize: DS.fontBody)),
                   const SizedBox(height: DS.spaceMd),
@@ -94,7 +95,7 @@ class FishingCatchPopup extends StatelessWidget {
                       icon: const SizedBox.square(
                           dimension: 28,
                           child: CustomPaint(painter: _CastAgainIcon())),
-                      label: const Text('CÂU TIẾP'),
+                      label: Text(l10n.fishFishAgain),
                       style: DS.primary,
                     ),
                   )

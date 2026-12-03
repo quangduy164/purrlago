@@ -24,6 +24,7 @@ import 'cat_sprite.dart';
 import 'game_glyphs.dart';
 import 'round_button.dart';
 import '../../audio/game_audio.dart';
+import '../../l10n/app_language.dart';
 
 part 'fishing_cabin_ship_art.dart';
 part 'fishing_cabin_room.dart';

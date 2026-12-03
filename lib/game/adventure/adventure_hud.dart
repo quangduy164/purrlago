@@ -1,6 +1,7 @@
 import '../../ui/design.dart';
 import 'dart:math';
 import 'package:flutter/painting.dart';
+import '../../l10n/app_language.dart';
 
 typedef RouteStop = ({double at, Color color, String name});
 
@@ -175,7 +176,8 @@ void _heart(Canvas canvas, Offset c, bool full) {
   canvas.drawPath(
       shape,
       Paint()
-        ..color = full ? const Color(0xFFAD4155) : const Color(0xFFBCA98A) // art
+        ..color =
+            full ? const Color(0xFFAD4155) : const Color(0xFFBCA98A) // art
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2);
   if (full) {
@@ -233,10 +235,10 @@ void _paintBossBar(Canvas canvas, Size size, EdgeInsets padding, double health,
   final width = min(440.0, usableWidth * .6);
   final frame = Rect.fromLTWH(
       padding.left + (usableWidth - width) / 2, padding.top + 18, width, 58);
-  _label(canvas, phase == 2 ? 'RỒNG CUỒNG NỘ' : 'RỒNG LỬA',
+  _label(canvas, phase == 2 ? l10n.advEnragedDragon : l10n.advFireDragon,
       Rect.fromLTWH(frame.left + 14, frame.top + 4, width - 152, 24),
       fontSize: DS.fontHeading, color: DS.ink);
-  _label(canvas, tired ? 'MỆT! CÀO ĐI!' : 'GIAI ĐOẠN $phase',
+  _label(canvas, tired ? l10n.advTiredScratchIt : l10n.advPhase(phase),
       Rect.fromLTWH(frame.right - 130, frame.top + 6, 116, 20),
       fontSize: DS.fontCaption,
       color: tired ? DS.alert : DS.ink,

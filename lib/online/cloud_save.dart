@@ -14,6 +14,7 @@ import 'firebase_session.dart';
 import 'fishing_chat.dart';
 import 'game_account.dart';
 import 'player_name.dart';
+import '../l10n/app_language.dart';
 
 enum CloudSyncResult { none, upToDate, uploaded, downloaded, conflict, failed }
 
@@ -52,6 +53,7 @@ class CloudSave extends ChangeNotifier with WidgetsBindingObserver {
       key != FishingChat.blockedKey &&
       key != 'fishing_last_room_v1' &&
       key != 'vibration_enabled' &&
+      key != AppLanguage.key &&
       !key.startsWith('fishing_world_code_') &&
       !key.startsWith('fishing_visit_v1') &&
       !key.startsWith('audio_') &&
@@ -167,7 +169,7 @@ class CloudSave extends ChangeNotifier with WidgetsBindingObserver {
       return CloudSyncResult.conflict;
     } catch (e) {
       debugPrint('CloudSave sync: $e');
-      error = 'Chưa đồng bộ được tiến độ. Kiểm tra mạng rồi thử lại.';
+      error = l10n.commonCouldNotSyncProgressCheck;
       return CloudSyncResult.failed;
     } finally {
       busy = false;
@@ -234,7 +236,7 @@ class CloudSave extends ChangeNotifier with WidgetsBindingObserver {
       return true;
     } catch (e) {
       debugPrint('CloudSave upload: $e');
-      error = 'Chưa lưu được lên mạng. Sẽ thử lại sau.';
+      error = l10n.commonCouldNotSaveOnlineWill;
       return false;
     }
   }

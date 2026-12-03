@@ -6,6 +6,7 @@ import 'cat_sprite.dart';
 import 'fishing_menu_button.dart';
 import 'game_glyphs.dart';
 import 'paw_loader.dart';
+import '../../l10n/app_language.dart';
 
 /// Cat-choice presentation only. Entry/loading/navigation stay owned by the screen.
 class FishingCatSelection extends StatelessWidget {
@@ -36,13 +37,13 @@ class FishingCatSelection extends StatelessWidget {
           child: Column(children: [
             Row(children: [
               FishingMenuButton(
-                  tooltip: 'Về Trang chủ',
+                  tooltip: l10n.commonBackToHome,
                   onPressed: () => Navigator.pop(context),
                   child: const GameGlyphView(GameGlyph.home, size: 22)),
-              const Expanded(
-                  child: Text('CHỌN MÈO ĐI CÂU',
+              Expanded(
+                  child: Text(l10n.fishChooseCatToFish,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                           color: DS.cream,
                           fontSize: DS.fontTitle,
                           fontWeight: FontWeight.w900,
@@ -52,7 +53,7 @@ class FishingCatSelection extends StatelessWidget {
             const SizedBox(height: DS.spaceSm),
             Row(children: [
               FishingMenuButton(
-                  tooltip: 'Phòng chơi',
+                  tooltip: l10n.commonRooms,
                   onPressed: loading ? null : onOpenLobby,
                   child: const Icon(Icons.people_alt_rounded, size: 22)),
               Expanded(
@@ -62,8 +63,8 @@ class FishingCatSelection extends StatelessWidget {
                           : Text(
                               error ??
                                   (visitingFriend
-                                      ? 'Chọn một bé mèo để vào phòng'
-                                      : 'Chọn một bé mèo để bắt đầu chuyến đi câu'),
+                                      ? l10n.fishPickCatToEnterRoom
+                                      : l10n.fishPickCatToStartYour),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                   color: DS.cream, fontSize: DS.fontBody)))),
@@ -99,8 +100,8 @@ class FishingCatSelection extends StatelessWidget {
                         Text(CampState.instance.nameOf(breed.id),
                             maxLines: 1, overflow: TextOverflow.ellipsis),
                         if (breed.id == lastCat)
-                          const Text('Chuyến trước',
-                              style: TextStyle(
+                          Text(l10n.fishLastTrip,
+                              style: const TextStyle(
                                   color: DS.wood,
                                   fontSize: DS.fontCaption,
                                   fontWeight: FontWeight.w900)),

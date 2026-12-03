@@ -9,6 +9,7 @@ import '../../game/skill_glyph.dart';
 import 'game_glyphs.dart';
 import 'skill_glyphs.dart';
 import 'game_pressable.dart';
+import '../../l10n/app_language.dart';
 
 export 'game_pressable.dart' show RoundGameButton;
 
@@ -20,7 +21,7 @@ class AdventureHomeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RoundGameButton(
-        tooltip: 'Về Trang chủ',
+        tooltip: l10n.commonBackToHome,
         onPressed: onPressed,
         face: DS.gold,
         base: DS.goldEdge,

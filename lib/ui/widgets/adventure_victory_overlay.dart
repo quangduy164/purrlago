@@ -6,6 +6,7 @@ import 'cat_sprite.dart';
 import 'game_glyphs.dart';
 import 'game_surfaces.dart';
 import 'coin_icon.dart';
+import '../../l10n/app_language.dart';
 
 class AdventureVictoryOverlay extends StatelessWidget {
   const AdventureVictoryOverlay(
@@ -32,15 +33,16 @@ class AdventureVictoryOverlay extends StatelessWidget {
                   DS.spaceXl, DS.spaceLg, DS.spaceXl, DS.spaceLg),
               decoration: DS.card,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Text('CHIẾN THẮNG!',
-                    style: TextStyle(
+                Text(l10n.advVictory,
+                    style: const TextStyle(
                         color: DS.ink,
                         fontSize: DS.fontTitle,
                         fontWeight: FontWeight.w900,
                         letterSpacing: .6)),
                 const SizedBox(height: DS.spaceXs),
-                const Text('Mèo đã về nhà an toàn',
-                    style: TextStyle(color: DS.soft, fontSize: DS.fontBody)),
+                Text(l10n.advCatMadeItHomeSafely,
+                    style:
+                        const TextStyle(color: DS.soft, fontSize: DS.fontBody)),
                 const SizedBox(height: DS.spaceSm),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   CatSprite(type: game.selectedCat, size: 70),
@@ -61,7 +63,7 @@ class AdventureVictoryOverlay extends StatelessWidget {
                       child: _stat(
                           const Icon(Icons.timer_outlined,
                               color: DS.label, size: 20),
-                          'Thời gian',
+                          l10n.commonTime,
                           time)),
                   const SizedBox(width: DS.spaceSm),
                   Expanded(
@@ -70,7 +72,7 @@ class AdventureVictoryOverlay extends StatelessWidget {
                               dimension: 24,
                               child:
                                   CustomPaint(painter: _VictoryFishPainter())),
-                          'Cá thu thập',
+                          l10n.advFishCollected,
                           '${game.fish}')),
                 ]),
                 const SizedBox(height: DS.spaceSm),
@@ -85,13 +87,13 @@ class AdventureVictoryOverlay extends StatelessWidget {
                   child: Row(children: [
                     const CoinIcon(size: 24),
                     const SizedBox(width: DS.spaceSm),
-                    const Expanded(
-                        child: Text('Xu nhận được',
-                            style: TextStyle(
+                    Expanded(
+                        child: Text(l10n.advCoinsEarned,
+                            style: const TextStyle(
                                 color: DS.ink,
                                 fontSize: DS.fontBody,
                                 fontWeight: FontWeight.w800))),
-                    Text('+${game.reward} xu',
+                    Text(l10n.commonPlusCoins(game.reward),
                         style: const TextStyle(
                             color: DS.ink,
                             fontSize: DS.fontDisplay,
@@ -105,8 +107,8 @@ class AdventureVictoryOverlay extends StatelessWidget {
                     style: DS.secondary,
                     onPressed: onReplay,
                     icon: const Icon(Icons.replay_rounded, size: 20),
-                    label: const Text('Chơi lại',
-                        style: TextStyle(
+                    label: Text(l10n.commonPlayAgain,
+                        style: const TextStyle(
                             fontFamily: DS.fontTitleFamily,
                             fontSize: DS.fontButton)),
                   )),
@@ -116,8 +118,8 @@ class AdventureVictoryOverlay extends StatelessWidget {
                     style: DS.primary,
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const GameGlyphView(GameGlyph.home, size: 20),
-                    label: const Text('Trang chủ',
-                        style: TextStyle(
+                    label: Text(l10n.commonHome,
+                        style: const TextStyle(
                             fontFamily: DS.fontTitleFamily,
                             fontSize: DS.fontButton)),
                   )),

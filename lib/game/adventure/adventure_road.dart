@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/painting.dart';
+import '../../l10n/app_language.dart';
 
 /// Which roadside decoration set a stretch paints.
 enum AdventureScenery {
@@ -19,7 +20,6 @@ enum AdventureScenery {
 /// rocks and birds arrive, how wide the lane is and whether wind pushes the cat.
 class AdventureBiome {
   const AdventureBiome({
-    required this.name,
     required this.from,
     required this.sky,
     required this.grass,
@@ -39,7 +39,16 @@ class AdventureBiome {
     this.dash,
   });
 
-  final String name;
+  String get name => switch (scenery) {
+        AdventureScenery.fence => l10n.advRoadFence,
+        AdventureScenery.garden => l10n.advRoadGarden,
+        AdventureScenery.stream => l10n.advRoadStream,
+        AdventureScenery.bamboo => l10n.advRoadBamboo,
+        AdventureScenery.field => l10n.advRoadField,
+        AdventureScenery.bridge => l10n.advRoadBridge,
+        AdventureScenery.village => l10n.advRoadVillage,
+        AdventureScenery.lane => l10n.advRoadLane,
+      };
 
   /// World fraction where this stretch begins.
   final double from;
@@ -77,7 +86,6 @@ class AdventureBiome {
   static const all = <AdventureBiome>[
     // 1. Learn the basics: spikes and slow rocks on a wide dirt road.
     AdventureBiome(
-      name: 'Đường đất',
       from: 0,
       sky: Color(0xFF75C8DF),
       grass: Color(0xFF93C16C),
@@ -92,7 +100,6 @@ class AdventureBiome {
     ),
     // 2. A narrower garden path full of logs: steering, not dodging.
     AdventureBiome(
-      name: 'Vườn sau',
       from: .125,
       sky: Color(0xFF8CCFE0),
       grass: Color(0xFF79B85C),
@@ -107,7 +114,6 @@ class AdventureBiome {
     ),
     // 3. Drifting stepping stones over the stream; crabs instead of rocks.
     AdventureBiome(
-      name: 'Bờ suối',
       from: .25,
       sky: Color(0xFF9BC7D8),
       grass: Color(0xFF6FA88C),
@@ -121,7 +127,6 @@ class AdventureBiome {
     ),
     // 4. Hidden springs everywhere under the bamboo.
     AdventureBiome(
-      name: 'Rừng tre',
       from: .375,
       sky: Color(0xFF9FD3C6),
       grass: Color(0xFF5E9A55),
@@ -137,7 +142,6 @@ class AdventureBiome {
     ),
     // 5. Wide open field: birds dive constantly, nothing sits on the road.
     AdventureBiome(
-      name: 'Cánh đồng',
       from: .50,
       sky: Color(0xFF86CDEB),
       grass: Color(0xFFC6C565),
@@ -152,7 +156,6 @@ class AdventureBiome {
     ),
     // 6. Narrow bridge with gusts pushing the cat toward the rails.
     AdventureBiome(
-      name: 'Cầu gỗ',
       from: .625,
       sky: Color(0xFFA8D4E6),
       grass: Color(0xFF6FA88C),
@@ -167,7 +170,6 @@ class AdventureBiome {
     ),
     // 7. Brick village street: fast, frequent rolling rocks.
     AdventureBiome(
-      name: 'Làng nhỏ',
       from: .75,
       sky: Color(0xFFB6C6D2),
       grass: Color(0xFF87A06B),
@@ -184,7 +186,6 @@ class AdventureBiome {
     ),
     // 8. The calm lane home: no hazards, just the walk to the door.
     AdventureBiome(
-      name: 'Ngõ về nhà',
       from: .875,
       sky: Color(0xFFF2C79A),
       grass: Color(0xFF8CB86A),

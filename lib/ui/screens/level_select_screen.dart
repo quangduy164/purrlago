@@ -10,13 +10,15 @@ import '../../levels/levels.dart';
 import '../widgets/round_button.dart';
 import '../widgets/game_glyphs.dart';
 import 'game_screen.dart';
+import '../../l10n/app_language.dart';
 
 const _ink = DS.ink;
 
 /// Level map: one card per chapter, scrolling sideways. Each chapter shows the
 /// breed it teaches and its catch trait, then its levels with best stars.
 class LevelSelectScreen extends StatefulWidget {
-  const LevelSelectScreen({super.key});
+  const LevelSelectScreen({super.key, this.focusChapter});
+  final int? focusChapter;
 
   @override
   State<LevelSelectScreen> createState() => _LevelSelectScreenState();
@@ -53,13 +55,17 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
     return (stars['${next.id}'] ?? 0) == 0 ? next : null;
   }
 
-  /// Opens the screen on the chapter the player is working through.
+  /// Opens the requested chapter, or otherwise the one the player is working
+  /// through.
   void _scrollToNext() {
     if (!mounted || !_scroll.hasClients) return;
     final next = _nextLevel(CampState.instance.levelStars);
-    if (next == null) return;
-    final chapter =
-        levelChapters.indexWhere((c) => c.levels.any((l) => l.id == next.id));
+    final chapter = widget.focusChapter ??
+        (next == null
+            ? -1
+            : levelChapters
+                .indexWhere((c) => c.levels.any((l) => l.id == next.id)));
+    if (chapter < 0) return;
     final target = (chapter * (_cardWidth + _cardGap) - _cardGap)
         .clamp(0.0, _scroll.position.maxScrollExtent);
     _scroll.animateTo(target,
@@ -92,8 +98,8 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                     glyph: GameGlyph.home,
                     onPressed: () => Navigator.of(context).pop()),
                 const SizedBox(width: DS.spaceMd),
-                const Text('CHỌN MÀN',
-                    style: TextStyle(
+                Text(l10n.commonLevels,
+                    style: const TextStyle(
                         color: DS.cream,
                         fontSize: DS.fontTitle,
                         fontWeight: FontWeight.w900,
@@ -208,7 +214,7 @@ class _ChapterCard extends StatelessWidget {
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('CHƯƠNG $number',
+              Text(l10n.campChapter(number),
                   maxLines: 1,
                   style: const TextStyle(
                       color: DS.label,
@@ -224,9 +230,9 @@ class _ChapterCard extends StatelessWidget {
                       fontWeight: FontWeight.w900)),
               Text(
                   !open
-                      ? 'Chưa mở khóa'
+                      ? l10n.campLocked
                       : mixed
-                          ? 'Đủ 5 giống mèo'
+                          ? l10n.campAll5CatBreeds
                           : '${breed.name} · ${rule.trait}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -373,10 +379,10 @@ class _PlayBadge extends StatelessWidget {
           DS.space6, DS.spaceXs, DS.spaceSm, DS.spaceXs),
       decoration: BoxDecoration(
           color: DS.success, borderRadius: BorderRadius.circular(DS.radiusSm)),
-      child: const Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.play_arrow_rounded, color: DS.cream, size: 16),
-        Text('CHƠI',
-            style: TextStyle(
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.play_arrow_rounded, color: DS.cream, size: 16),
+        Text(l10n.commonPlay,
+            style: const TextStyle(
                 color: DS.cream,
                 fontSize: DS.fontCaption,
                 fontWeight: FontWeight.w900)),

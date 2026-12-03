@@ -3,6 +3,7 @@ import 'package:flutter/painting.dart';
 import 'herd_map.dart';
 import 'herd_text_cache.dart';
 import 'herd_round.dart';
+import '../../l10n/app_language.dart';
 
 /// Small train station art. Base uses the 800x375 design space; the train
 /// is drawn in pixels so carriages keep their shape on every screen.
@@ -102,8 +103,8 @@ void paintStationBase(Canvas c, HerdRound r) {
   }
   // Stop markers where the train opens its doors.
   for (final (x, name) in [
-    (HerdTrain.westX, 'GA TÂY'),
-    (HerdTrain.eastX, 'GA ĐÔNG'),
+    (HerdTrain.westX, l10n.herdWestStation),
+    (HerdTrain.eastX, l10n.herdEastStation),
   ]) {
     final at = Offset(x * 800, track.bottom + 22);
     _box(c, Rect.fromCenter(center: at, width: 64, height: 16),
@@ -260,7 +261,7 @@ void _hall(Canvas c, Rect h) {
           center: Offset(h.center.dx, h.top + 46), width: 84, height: 18),
       const Color(0xFF3F6E8C),
       4);
-  _label(c, 'GA MÈO', Offset(h.center.dx, h.top + 46), 10,
+  _label(c, l10n.herdCatStation, Offset(h.center.dx, h.top + 46), 10,
       const Color(0xFFFFFFFF));
   // Ticket windows.
   for (final dx in [-24.0, 4.0]) {

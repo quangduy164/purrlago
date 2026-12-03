@@ -4,6 +4,7 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flutter/painting.dart';
 import '../../text_cache.dart';
+import '../../../l10n/app_language.dart';
 import '../static_layer.dart';
 import '../moonlight.dart';
 import '../moonlight_art.dart';
@@ -214,8 +215,7 @@ class NightStationTrain extends PositionComponent with HasGameReference {
     // train drives in and out).
     final firstLeft = s.x * line.markX(0) + shift - carWidth / 2;
     final engineWidth = s.x * .095;
-    canvas.drawRect(
-        Rect.fromLTWH(firstLeft - 8, top + height * .62, 10, 6),
+    canvas.drawRect(Rect.fromLTWH(firstLeft - 8, top + height * .62, 10, 6),
         Paint()..color = const Color(0xFF1C2A30));
     paintStationEngine(canvas,
         Rect.fromLTWH(firstLeft - 6 - engineWidth, top, engineWidth, height));
@@ -235,7 +235,9 @@ void paintStationEngine(Canvas canvas, Rect r) {
         ..lineTo(r.left - w * .9, r.top + h * .95)
         ..close(),
       Paint()
-        ..shader = ui.Gradient.linear(Offset(r.left, 0), Offset(r.left - w * .9, 0),
+        ..shader = ui.Gradient.linear(
+            Offset(r.left, 0),
+            Offset(r.left - w * .9, 0),
             [const Color(0x55FFF0B0), const Color(0x00FFF0B0)]));
   // Pantograph on the roof.
   final arm = _stroke(const Color(0xFF1C2A30), 2);
@@ -279,8 +281,8 @@ void paintStationEngine(Canvas canvas, Rect r) {
     ..close();
   canvas.drawPath(glass, Paint()..color = const Color(0xFF9FD3E0));
   canvas.drawPath(glass, _stroke(_ink, 1.8));
-  canvas.drawLine(at(.30, .19), at(.20, .38),
-      _stroke(const Color(0xCCFFFFFF), 2));
+  canvas.drawLine(
+      at(.30, .19), at(.20, .38), _stroke(const Color(0xCCFFFFFF), 2));
   canvas.drawRRect(
       RRect.fromRectAndRadius(Rect.fromPoints(at(.48, .14), at(.70, .44)),
           const Radius.circular(3)),
@@ -397,7 +399,7 @@ class StationMarkComponent extends PositionComponent
     canvas.drawRRect(shape, _stroke(color, 3));
     canvas.drawRRect(shape, _stroke(_ink, 1));
     final label = TextCache.layout(
-        'TOA ',
+        l10n.nightTrainCar,
         const TextStyle(
             color: Color(0xFFFFF4DA),
             fontSize: 10,

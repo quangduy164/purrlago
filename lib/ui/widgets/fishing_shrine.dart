@@ -11,6 +11,7 @@ import 'fishing_art_kit.dart';
 import 'fishing_fish_art.dart';
 import 'fishing_legendary_art.dart';
 import '../../audio/game_audio.dart';
+import '../../l10n/app_language.dart';
 
 class FishingShrineView extends StatefulWidget {
   const FishingShrineView(
@@ -77,7 +78,11 @@ final List<Paint> _statueGlow = [
       ..shader = ui.Gradient.radial(
           s.at,
           105 * s.scale,
-          const [Color(0x88FFF3B0), Color(0x3380FFF2), Color(0x0080FFF2)], // art
+          const [
+            Color(0x88FFF3B0), // art
+            Color(0x3380FFF2), // art
+            Color(0x0080FFF2) // art
+          ], // art
           const [
             0,
             .45,
@@ -296,10 +301,10 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
       final ok = await FishCollection.instance.offerToShrine(fish);
       if (ok) GameAudio.instance.play(GameSound.fishingRare);
       if (mounted && !ok) {
-        setState(() => _error = 'Chưa dâng được cá, hãy thử lại.');
+        setState(() => _error = l10n.fishCouldNotOfferFishTry);
       }
     } catch (_) {
-      if (mounted) setState(() => _error = 'Chưa lưu được, hãy thử lại.');
+      if (mounted) setState(() => _error = l10n.fishCouldNotSaveTryAgain);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -330,30 +335,31 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
                           color: complete ? DS.glowStrong : DS.glowTeal,
                           blurRadius: 24)
                     ]),
-                padding: const EdgeInsets.fromLTRB(DS.spaceLg, DS.spaceMd, DS.spaceMd, DS.spaceLg),
+                padding: const EdgeInsets.fromLTRB(
+                    DS.spaceLg, DS.spaceMd, DS.spaceMd, DS.spaceLg),
                 child: SingleChildScrollView(
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Row(children: [
                     const Icon(Icons.account_balance_rounded,
                         color: DS.chatAccent, size: 24),
                     const SizedBox(width: DS.spaceSm),
-                    const Expanded(
-                        child: Text('Đền hiến tế Hang biển',
-                            style: TextStyle(
+                    Expanded(
+                        child: Text(l10n.fishShrineTitle,
+                            style: const TextStyle(
                                 color: DS.nightText,
                                 fontSize: DS.fontTitle,
                                 fontWeight: FontWeight.w900))),
                     _progressGems(n),
                     IconButton(
-                        tooltip: 'Đóng',
+                        tooltip: l10n.commonClose,
                         onPressed: _busy ? null : () => Navigator.pop(context),
                         icon: const Icon(Icons.close_rounded,
                             color: DS.nightText)),
                   ]),
                   Text(
                       complete
-                          ? 'NGHI LỄ HOÀN THÀNH'
-                          : 'Dâng mỗi loài 1 con để thắp sáng tượng của nó',
+                          ? l10n.fishRitualComplete
+                          : l10n.fishOfferOneOfEachSpecies,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           color: complete ? DS.goldLight : DS.chatMuted,
@@ -366,17 +372,16 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
                     for (final f in FishSpecies.legendary)
                       Expanded(
                           child: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: DS.spaceXs),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: DS.spaceXs),
                               child: _altar(f, collection))),
                   ]),
                   if (complete)
-                    const Padding(
-                        padding: EdgeInsets.only(top: DS.spaceSm),
-                        child: Text(
-                            'Ba tượng thần đã thức tỉnh. Đền Hang biển tỏa sáng!',
+                    Padding(
+                        padding: const EdgeInsets.only(top: DS.spaceSm),
+                        child: Text(l10n.fishThreeStatuesHaveAwakenedSea,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                                 color: DS.selectedFill,
                                 fontWeight: FontWeight.w700))),
                   if (_error != null)
@@ -415,7 +420,8 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
     final lit = collection.hasShrineOffering(f);
     final stock = collection.stockOf(f);
     return Container(
-        padding: const EdgeInsets.fromLTRB(DS.spaceSm, DS.spaceSm, DS.spaceSm, DS.spaceSm),
+        padding: const EdgeInsets.fromLTRB(
+            DS.spaceSm, DS.spaceSm, DS.spaceSm, DS.spaceSm),
         decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(DS.radiusLg),
             color: lit ? DS.tealDeep : DS.chatSurface,
@@ -446,7 +452,8 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
                             borderRadius: const BorderRadius.vertical(
                                 top: Radius.circular(DS.radiusSm))))),
                 Padding(
-                    padding: const EdgeInsets.fromLTRB(DS.space2, 0, DS.space2, DS.spaceSm),
+                    padding: const EdgeInsets.fromLTRB(
+                        DS.space2, 0, DS.space2, DS.spaceSm),
                     child: CustomPaint(
                         size: Size.infinite,
                         painter: FishingFishArt(f, locked: !lit))),
@@ -463,36 +470,38 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
                 size: 12, color: DS.chatMuted),
             const SizedBox(width: DS.spaceXs),
             Flexible(
-                child: Text('${f.habitat}${f.nightOnly ? ' (đêm)' : ''}',
+                child: Text(
+                    f.nightOnly ? l10n.fishHabitatNight(f.habitat) : f.habitat,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        const TextStyle(color: DS.chatMuted, fontSize: DS.fontBody))),
+                    style: const TextStyle(
+                        color: DS.chatMuted, fontSize: DS.fontBody))),
           ]),
           const SizedBox(height: DS.spaceSm),
           SizedBox(
             height: 34,
             width: double.infinity,
             child: lit
-                ? const DecoratedBox(
-                    decoration: BoxDecoration(
+                ? DecoratedBox(
+                    decoration: const BoxDecoration(
                         color: DS.glowSoft,
                         borderRadius:
                             BorderRadius.all(Radius.circular(DS.radiusLg))),
                     child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.local_fire_department_rounded,
+                          const Icon(Icons.local_fire_department_rounded,
                               size: 16, color: DS.goldLight),
-                          SizedBox(width: DS.spaceXs),
-                          Text('Đã dâng',
-                              style: TextStyle(
+                          const SizedBox(width: DS.spaceXs),
+                          Text(l10n.fishOffered,
+                              style: const TextStyle(
                                   color: DS.goldLight,
                                   fontWeight: FontWeight.w900)),
                         ]))
                 : ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: DS.space6),
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: DS.space6),
                         backgroundColor: DS.info,
                         foregroundColor: DS.white,
                         disabledBackgroundColor: DS.nightPanel,
@@ -502,7 +511,9 @@ class _ShrineDialogState extends State<FishingShrineDialog> {
                     onPressed: _busy || stock == 0 ? null : () => _offer(f),
                     child: FittedBox(
                         child: Text(
-                            stock == 0 ? 'Chưa có cá' : 'Dâng 1 · Còn $stock',
+                            stock == 0
+                                ? l10n.fishNoFishYet
+                                : l10n.fishOffer1Left(stock),
                             style:
                                 const TextStyle(fontWeight: FontWeight.w900)))),
           ),

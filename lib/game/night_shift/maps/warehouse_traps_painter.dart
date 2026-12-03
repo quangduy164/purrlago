@@ -8,6 +8,7 @@ import '../../components/fish_item_component.dart';
 import '../moonlight.dart';
 import '../moonlight_art.dart';
 import 'warehouse_traps.dart';
+import '../../../l10n/app_language.dart';
 
 class WarehouseBackground extends PositionComponent {
   WarehouseBackground() : super(priority: -100);
@@ -236,8 +237,8 @@ class WarehouseDoor extends PositionComponent
             ..style = PaintingStyle.stroke
             ..strokeWidth = 4);
     }
-    final name =
-        'LỒNG ${slot.cage + 1}${traps.lanes == 2 ? ' · ${slot.lane + 1}' : ''}';
+    final name = l10n.nightCageLabel(
+        slot.cage + 1, traps.lanes == 2 ? ' · ${slot.lane + 1}' : '');
     _label(c, name, Offset(body.center.dx, 1), color, font: 10);
     final button = Rect.fromLTWH(body.left, body.bottom + 8, body.width, 25);
     c.drawRRect(
@@ -249,16 +250,17 @@ class WarehouseDoor extends PositionComponent
                   ? const Color(0xFF8A6630)
                   : const Color(0xFF354B51));
     final text = ready
-        ? 'CHỐT NGAY'
+        ? l10n.nightLockNow
         : switch (slot.phase) {
-            TrapPhase.open => slot.baited ? 'CHỜ MÈO' : 'THẢ MỒI',
-            TrapPhase.approaching => 'MÈO ĐANG TỚI',
-            TrapPhase.peeking => 'MÈO DÒ ĐƯỜNG',
-            TrapPhase.entering => 'ĐANG VÀO',
-            TrapPhase.inside => 'ĐANG ĂN',
-            TrapPhase.closing => 'ĐÃ CHỐT',
-            TrapPhase.leaving => 'MÈO ĐANG RA',
-            TrapPhase.cooling => 'CHỜ ${slot.cool.ceil()}s',
+            TrapPhase.open =>
+              slot.baited ? l10n.nightWaiting : l10n.nightAddBait,
+            TrapPhase.approaching => l10n.nightCatComing,
+            TrapPhase.peeking => l10n.nightCatSniffing,
+            TrapPhase.entering => l10n.nightEntering,
+            TrapPhase.inside => l10n.nightEating,
+            TrapPhase.closing => l10n.nightLocked,
+            TrapPhase.leaving => l10n.nightCatLeaving,
+            TrapPhase.cooling => l10n.nightCageWait(slot.cool.ceil()),
           };
     _label(c, text, Offset(button.center.dx, button.top + 6),
         const Color(0xFFFFF4DA),

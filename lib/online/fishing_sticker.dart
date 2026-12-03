@@ -1,4 +1,5 @@
 import '../game/cats/cat_breed.dart';
+import '../l10n/app_language.dart';
 
 /// Chat stickers drawn per breed. They travel as plain chat text tokens:
 /// `[[s:<breed>:<index>]]` for a breed's own emote and
@@ -13,59 +14,65 @@ class FishingSticker {
   bool get interaction => target != null;
 
   static const emoteCount = 8;
-  static const interactions = ['Đập tay', 'Ôm', 'Chia cá', 'Cọ má', 'Tựa vai'];
-  static const emotes = {
-    'orange': [
-      'Liếm mép',
-      'Thèm cá',
-      'No căng bụng',
-      'Ngủ khò',
-      'Nháy mắt',
-      'Gặm cá',
-      'Đói quá',
-      'Chào nha'
-    ],
-    'black': [
-      'Ẩn mình',
-      'Hứ',
-      'Bí ẩn',
-      'Lén nhìn',
-      'Ngại đỏ mặt',
-      'Giật mình',
-      'Che mặt',
-      'Ngáp'
-    ],
-    'himalaya': [
-      'Xấu hổ',
-      'Hết hồn',
-      'Rưng rưng',
-      'Rụt rè chào',
-      'Ôm gối',
-      'Trốn tuyết',
-      'Phù',
-      'Bẽn lẽn'
-    ],
-    'scottish': [
-      'Chê',
-      'Ta đây',
-      'Uống trà',
-      'Được đấy',
-      'Ngầu',
-      'Cạn lời',
-      'Cục bột',
-      'Dỗi'
-    ],
-    'calico': [
-      'Lè lưỡi',
-      'Cười lăn',
-      'Vồ len',
-      'Nhảy cẫng',
-      'Chữ V',
-      'Mắt sao',
-      'Bleh',
-      'Tung tim'
-    ],
-  };
+  static List<String> get interactions => [
+        l10n.fishInteract1,
+        l10n.fishInteract2,
+        l10n.fishInteract3,
+        l10n.fishInteract4,
+        l10n.fishInteract5,
+      ];
+  static Map<String, List<String>> get emotes => {
+        'orange': [
+          l10n.fishEmoteOrange1,
+          l10n.fishEmoteOrange2,
+          l10n.fishEmoteOrange3,
+          l10n.fishEmoteOrange4,
+          l10n.fishEmoteOrange5,
+          l10n.fishEmoteOrange6,
+          l10n.fishEmoteOrange7,
+          l10n.fishEmoteOrange8,
+        ],
+        'black': [
+          l10n.fishEmoteBlack1,
+          l10n.fishEmoteBlack2,
+          l10n.fishEmoteBlack3,
+          l10n.fishEmoteBlack4,
+          l10n.fishEmoteBlack5,
+          l10n.fishEmoteBlack6,
+          l10n.fishEmoteBlack7,
+          l10n.fishEmoteBlack8,
+        ],
+        'himalaya': [
+          l10n.fishEmoteHimalaya1,
+          l10n.fishEmoteHimalaya2,
+          l10n.fishEmoteHimalaya3,
+          l10n.fishEmoteHimalaya4,
+          l10n.fishEmoteHimalaya5,
+          l10n.fishEmoteHimalaya6,
+          l10n.fishEmoteHimalaya7,
+          l10n.fishEmoteHimalaya8,
+        ],
+        'scottish': [
+          l10n.fishEmoteScottish1,
+          l10n.fishEmoteScottish2,
+          l10n.fishEmoteScottish3,
+          l10n.fishEmoteScottish4,
+          l10n.fishEmoteScottish5,
+          l10n.fishEmoteScottish6,
+          l10n.fishEmoteScottish7,
+          l10n.fishEmoteScottish8,
+        ],
+        'calico': [
+          l10n.fishEmoteCalico1,
+          l10n.fishEmoteCalico2,
+          l10n.fishEmoteCalico3,
+          l10n.fishEmoteCalico4,
+          l10n.fishEmoteCalico5,
+          l10n.fishEmoteCalico6,
+          l10n.fishEmoteCalico7,
+          l10n.fishEmoteCalico8,
+        ],
+      };
 
   static String emoteSheet(String breed) =>
       'assets/images/${CatBreed.of(breed).sheet('emotes')}';

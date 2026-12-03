@@ -18,6 +18,7 @@ import '../cats/cat_dialogue.dart';
 import '../cats/cat_catch_rule.dart';
 import '../cats/cat_assist.dart';
 import '../cats/dish.dart';
+import '../../l10n/app_language.dart';
 
 part 'cat_catch_behaviour.dart';
 
@@ -299,19 +300,18 @@ class CatComponent extends SpriteAnimationGroupComponent<CatState>
   }
 
   /// Garden bushes: a Himalaya that judged it quiet enough steps out.
-  void emergeFromCover(Vector2 spot,
-      {String line = 'Yên tĩnh rồi… ló ra chút thôi'}) {
+  void emergeFromCover(Vector2 spot, {String? line}) {
     hiddenInCover = false;
     trapManaged = false;
     position.setFrom(spot);
     _pickNextAction();
-    _dialogue.say(line);
+    _dialogue.say(line ?? l10n.campQuietPeek);
   }
 
   /// Garden bushes: noise sends a shy cat running back to cover.
   void flinch() {
     _setState(CatState.dashEscape);
-    _dialogue.say('Ồn quá! Về bụi thôi!');
+    _dialogue.say(l10n.campTooNoisyBackToBush);
   }
 
   void revealFromCover(Vector2 spot) {
@@ -319,7 +319,7 @@ class CatComponent extends SpriteAnimationGroupComponent<CatState>
     trapManaged = false;
     position.setFrom(spot);
     bless();
-    _dialogue.say('Bị tìm thấy rồi!');
+    _dialogue.say(l10n.campFoundMe);
   }
 
   void rescueFromTrap() {
@@ -360,7 +360,7 @@ class CatComponent extends SpriteAnimationGroupComponent<CatState>
       return;
     }
     _dodge();
-    _dialogue.say('Ồn quá!');
+    _dialogue.say(l10n.campTooNoisy);
   }
 
   /// A bolt the player caused; counts against the "no startle" goal.

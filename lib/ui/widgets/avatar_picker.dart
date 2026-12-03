@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../camp/player_avatar.dart';
 import '../design.dart';
 import 'game_surfaces.dart';
+import '../../l10n/app_language.dart';
 
 /// Round avatar image with the gold rim used across the account UI.
 class AvatarImage extends StatelessWidget {
@@ -39,7 +40,7 @@ Future<void> showAvatarPicker(BuildContext context) => showGameDialog<void>(
         maxWidth: 460,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           GameDialogHeader(
-              title: 'CHỌN AVATAR',
+              title: l10n.commonChooseAvatar,
               icon: Icons.face_rounded,
               onClose: () => Navigator.of(dialogContext).pop()),
           const SizedBox(height: DS.spaceSm),
